@@ -253,6 +253,7 @@ function renderMember() {
   const parts = [];
   if (S.adminKey) parts.push(roleSwitch('member'));
   parts.push(nextCard());
+  parts.push(roomCard());
   const open = d.rules.openStartHour <= 0 && d.rules.openEndHour >= 24 ? 'Open 24 hours' : 'Open ' + pad(d.rules.openStartHour) + ':00 to ' + pad(d.rules.openEndHour) + ':00 WIB';
   const dayCard = (ms, title, emptyMsg, withOpen, note) => {
     const sl = slotsFor(ms);
@@ -286,6 +287,15 @@ function slotRow(s) {
   const tag = s.state === 'free' ? 'button' : 'div';
   return el(tag, { class: 'slot ' + s.state, type: tag === 'button' ? 'button' : null, onclick: s.state === 'free' ? () => openBook(s.t) : null }, el('span', { class: 't' }, hm(s.t)), el('span', { class: 's' }, label));
 }
+function roomBtn(cls) {
+  const l = S.data && typeof S.data.roomLink === 'string' ? S.data.roomLink : '';
+  return /^https:\/\//i.test(l) ? el('a', { class: 'btn ' + (cls || ''), style: 'text-decoration:none;display:inline-flex;align-items:center;justify-self:start', href: l, target: '_blank', rel: 'noopener' }, 'Open my Zoom room') : null;
+}
+function roomCard() {
+  const btn = roomBtn('sm ghost');
+  return el('div', { class: 'card' }, el('div', { class: 'row sb' }, el('h2', null, 'Your room'), btn),
+    btn ? el('div', { class: 'small muted' }, 'Book your time first, then open your room at your booked time.') : el('div', { class: 'muted' }, "Your room link isn't set yet. Please ask AJ."));
+}
 function nextCard() {
   const b = liveMine().sort((a, c) => a.start - c.start)[0], d = S.data;
   if (!b) return el('div', { class: 'card hl' }, el('h2', null, 'No session booked'), el('div', { class: 'muted' }, 'Pick a free time below. It is yours straight away, no need to ask anyone.'));
@@ -294,6 +304,7 @@ function nextCard() {
   const kids = [el('div', { class: 'row sb' }, el('h2', null, live ? 'Your session is on' : 'Your next session'), el('span', { class: 'tag active' }, live ? 'Now' : 'Booked')),
     el('div', null, el('div', { class: 'mono', style: 'font-size:1.35rem;font-weight:700' }, hm(b.start) + ' – ' + hm(b.end)), el('div', { class: 'muted' }, dayName(b.start, true) + (live ? ' · ' + left + ' min left' : toStart < 90 ? ' · starts in ' + Math.max(toStart, 0) + ' min' : '')))];
   if (live && left <= d.rules.wrapUpMin) kids.push(el('div', { class: 'banner warn' }, 'Ends in ' + left + ' min. Please wrap up so the next person can start on time.'));
+  kids.push(roomBtn('') || el('div', { class: 'muted small' }, "Your room link isn't set yet. Please ask AJ."));
   kids.push(el('div', { class: 'row' },
     live ? el('button', { class: 'btn sm', onclick: () => act('extend', b.id, 'Extended by 30 minutes.') }, '+30 min') : null,
     el('button', { class: 'btn sm ghost', onclick: () => downloadIcs(b) }, 'Add to calendar'),
@@ -439,8 +450,9 @@ function adminMembers() {
     el('div', { class: 'kv' }, el('span', { class: 'k' }, 'Link'), el('span', { class: 'v' }, link), el('button', { class: 'btn sm ghost', onclick: ev => copy(link, ev.target) }, 'Copy')),
     el('a', { class: 'btn sm', style: 'text-decoration:none;display:inline-flex;align-items:center;justify-self:start', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, 'Send on WhatsApp')),
   el('div', { class: 'card' }, el('h2', null, 'Members (' + active + ')'),
-    a.members.length ? a.members.map(m => el('div', { class: 'item' }, el('div', { class: 'row sb' }, el('div', null, el('b', null, m.name), m.hasSecret ? el('div', { class: 'small muted' }, 'Has a secret word') : null), el('span', { class: 'tag ' + (m.status === 'active' ? 'active' : 'bad') }, m.status === 'active' ? 'Active' : 'Removed')),
+    a.members.length ? a.members.map(m => el('div', { class: 'item' }, el('div', { class: 'row sb' }, el('div', null, el('b', null, m.name), m.hasSecret ? el('div', { class: 'small muted' }, 'Has a secret word') : null, el('div', { class: 'small muted', style: 'overflow-wrap:anywhere' }, typeof m.roomLink === 'string' && m.roomLink ? m.roomLink : 'No room link')), el('span', { class: 'tag ' + (m.status === 'active' ? 'active' : 'bad') }, m.status === 'active' ? 'Active' : 'Removed')),
       el('div', { class: 'row' }, el('button', { class: 'btn sm ghost', onclick: () => renameMember(m) }, 'Rename'),
+        el('button', { class: 'btn sm ghost', onclick: () => editLink(m) }, 'Edit link'),
         m.hasSecret ? el('button', { class: 'btn sm ghost', onclick: () => clearSecret(m) }, 'Clear secret word') : null,
         m.status === 'active' ? el('button', { class: 'btn sm warn', onclick: () => revokeMember(m) }, 'Remove') : el('button', { class: 'btn sm ghost', onclick: () => restoreMember(m) }, 'Restore')))) : el('div', { class: 'muted' }, 'Nobody yet. Members appear here the first time they type their name.'))];
 }
@@ -450,6 +462,11 @@ async function copy(text, btn) {
 }
 async function memberAct(a, m, extra, okMsg) { try { await api(Object.assign({ a, id: m.id }, extra || {})); if (okMsg) flash(okMsg, 3000); await refresh(true); } catch (e) { showError(e); } }
 function renameMember(m) { const n = prompt('New name for ' + m.name + ' (a secret word, if any, is cleared)', m.name); if (n && n !== m.name) memberAct('a_member_rename', m, { name: n }, 'Renamed.'); }
+function editLink(m) {
+  const v = prompt('Zoom room link for ' + m.name + ' (leave empty to clear)', m.roomLink || 'https://');
+  if (v === null) return;
+  memberAct('a_member_link', m, { link: v.trim() === 'https://' ? '' : v }, 'Room link saved.');
+}
 function clearSecret(m) { if (confirm('Clear the secret word for ' + m.name + '? They can then sign in with just their name.')) memberAct('a_member_reset', m, null, 'Secret word cleared.'); }
 function revokeMember(m) { if (confirm('Remove ' + m.name + '? Their upcoming bookings are cancelled and their name stops working. History is kept.')) memberAct('a_member_revoke', m, null, 'Removed.'); }
 function restoreMember(m) { memberAct('a_member_restore', m, null, 'Restored.'); }

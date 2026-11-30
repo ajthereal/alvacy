@@ -197,4 +197,32 @@ test('garbage requests return JSON errors, never HTML', () => {
   assert.strictEqual(env.call({ a: 'nope', n: 'x' }).ok, false);
 });
 
+test('room links: each member only ever gets their own; admin sees all; bad links refused', () => {
+  const idOf = n => A({ a: 'a_view' }).members.filter(m => m.name === n)[0].id;
+  const LA = 'https://us02web.zoom.us/j/1111111111?pwd=aaa', LB = 'https://zoom.us/j/2222222222';
+  assert(A({ a: 'a_member_link', id: idOf('Ann Alpha'), link: ' ' + LA + ' ' }).ok);
+  assert(A({ a: 'a_member_link', id: idOf('Cat Gamma'), link: LB }).ok);
+  const va = as(ann, { a: 'view' }), vc = as(cat, { a: 'view' }), vb = as(bob, { a: 'view' });
+  assert.strictEqual(va.roomLink, LA); assert.strictEqual(vc.roomLink, LB); assert.strictEqual(vb.roomLink, '');
+  assert(!JSON.stringify(vc).includes('1111111111') && !JSON.stringify(vb).includes('1111111111') && !JSON.stringify(vb).includes('2222222222'));
+  assert(!JSON.stringify(va).includes('2222222222') && !/Cat|Gamma/.test(JSON.stringify(va)));
+  const ad = A({ a: 'a_view' }).members;
+  assert.strictEqual(ad.filter(m => m.name === 'Ann Alpha')[0].roomLink, LA);
+  assert.strictEqual(ad.filter(m => m.name === 'Cat Gamma')[0].roomLink, LB);
+  ['http://zoom.us/j/1', 'https://example.com/j/1', 'javascript:zoom.us', 'https://zoom.us/j/1 x', 'https://zoom.us/' + 'a'.repeat(300)].forEach(bad => {
+    const r = A({ a: 'a_member_link', id: idOf('Bob Beta'), link: bad });
+    assert.strictEqual(r.ok, false); assert.strictEqual(r.msg, 'That does not look like a Zoom link.');
+  });
+  assert.strictEqual(call_noadmin({ a: 'a_member_link', id: idOf('Bob Beta'), link: LB }).ok, false);
+  assert(A({ a: 'a_member_link', id: idOf('Cat Gamma'), link: '' }).ok);
+  assert.strictEqual(as(cat, { a: 'view' }).roomLink, '');
+});
+function call_noadmin(d) { return env.call(Object.assign({ k: 'wrong' }, d)); }
+test('a new member is written with 8 columns and an empty roomLink', () => {
+  env.call({ a: 'join', n: 'Dan Delta' });
+  const row = env.sheets['Members']._data.filter(r => r[1] === 'Dan Delta')[0];
+  assert.strictEqual(row.length, 8); assert.strictEqual(row[7], '');
+  assert.strictEqual(env.sheets['Members']._data[0][7], 'roomLink');
+});
+
 console.log('\n' + passed + ' passed' + (process.exitCode ? ', some FAILED' : ''));

@@ -18,7 +18,7 @@ const ZR_SLOT = 30 * 60000;
 const ZR_WIB = 7 * 3600000;
 const ZR_TAB = { settings: 'Settings', members: 'Members', bookings: 'Bookings', log: 'Log', start: 'Start here' };
 const ZR_BK = ['id', 'memberId', 'member', 'startMs', 'endMs', 'start (WIB)', 'end (WIB)', 'status', 'kind', 'label', 'created', 'updated', 'endedAt'];
-const ZR_MB = ['id', 'name', 'nameKey', 'secretHash', 'status', 'created', 'updated'];
+const ZR_MB = ['id', 'name', 'nameKey', 'secretHash', 'status', 'created', 'updated', 'roomLink'];
 const ZR_DEFAULTS = { maxDurationMin: '180', maxFuture: '5', wrapUpMin: '10', openStartHour: '0', openEndHour: '24', daysAhead: '60' };
 const ZR_NUM = ['maxDurationMin', 'maxFuture', 'wrapUpMin', 'openStartHour', 'openEndHour', 'daysAhead'];
 
@@ -144,7 +144,7 @@ function zrJoin_(d) {
     const m = zrFindMember_(key);
     if (m) { zrCheckMember_(m, d.s); return { ok: true, name: m.name, created: false }; }
     const iso = new Date().toISOString();
-    const nm = zrAppendRow_(ZR_TAB.members, ZR_MB, { id: Utilities.getUuid(), name: name, nameKey: key, secretHash: zrSecretHash_(key, d.s), status: 'active', created: iso, updated: iso });
+    const nm = zrAppendRow_(ZR_TAB.members, ZR_MB, { id: Utilities.getUuid(), name: name, nameKey: key, secretHash: zrSecretHash_(key, d.s), status: 'active', created: iso, updated: iso, roomLink: '' });
     zrLog_(name, 'join', nm.id, d.s ? 'with secret word' : 'name only');
     return { ok: true, name: name, created: true };
   });
@@ -173,7 +173,7 @@ function zrMemberView_(m, now, s, bks) {
     .map(b => zrMine_(b, now)).sort((a, b) => a.start - b.start).slice(-40);
   const others = bks.filter(b => b.memberId !== m.id && zrLive_(b, now)).map(b => [zrNum_(b, 'startMs'), zrNum_(b, 'endMs')]);
   return {
-    ok: true, v: ZR_VERSION, now: now, name: m.name,
+    ok: true, v: ZR_VERSION, now: now, name: m.name, roomLink: String(m.roomLink || ''),
     busy: zrMerge_(others), mine: mine,
     rules: { slotMin: 30, maxDurationMin: s.maxDurationMin, wrapUpMin: s.wrapUpMin, daysAhead: s.daysAhead,
       openStartHour: s.openStartHour, openEndHour: s.openEndHour, maxFuture: s.maxFuture, tz: 'WIB' }
@@ -266,7 +266,7 @@ function zrAdminView_(now) {
   }
   return {
     ok: true, v: ZR_VERSION, now: now, settings: s, conflicts: conflicts,
-    members: zrTable_(ZR_TAB.members, ZR_MB).map(m => ({ id: m.id, name: m.name, status: m.status, created: m.created, hasSecret: !!m.secretHash })),
+    members: zrTable_(ZR_TAB.members, ZR_MB).map(m => ({ id: m.id, name: m.name, status: m.status, created: m.created, hasSecret: !!m.secretHash, roomLink: String(m.roomLink || '') })),
     bookings: bks.map(b => ({
       id: b.id, memberId: b.memberId, member: b.member, start: zrNum_(b, 'startMs'), end: zrNum_(b, 'endMs'),
       status: zrEffStatus_(b, now), kind: b.kind, label: b.label
@@ -341,6 +341,13 @@ function zrAdminMember_(d) {
       zrLog_('admin', 'member-restore', m.id, m.name);
       return { ok: true };
     }
+    if (d.a === 'a_member_link') {
+      const link = String(d.link == null ? '' : d.link).trim();
+      if (link.length > 300 || (link && !(/^https:\/\//i.test(link) && /zoom\.us/i.test(link) && !/\s/.test(link)))) zrFail_('BAD', 'That does not look like a Zoom link.');
+      m.roomLink = link; m.updated = iso; zrWriteRow_(ZR_TAB.members, ZR_MB, m);
+      zrLog_('admin', 'member-link', m.id, m.name + (link ? ' (link set)' : ' (link cleared)'));
+      return { ok: true };
+    }
     zrFail_('BAD', 'Unknown member action.');
   });
 }
@@ -383,7 +390,7 @@ function zrHandle_(d) {
       case 'a_block': return zrAdminBlock_(d);
       case 'a_cancel': return zrAdminCancel_(d);
       case 'a_settings': return zrAdminSettings_(d);
-      case 'a_member_rename': case 'a_member_reset': case 'a_member_revoke': case 'a_member_restore': return zrAdminMember_(d);
+      case 'a_member_rename': case 'a_member_reset': case 'a_member_revoke': case 'a_member_restore': case 'a_member_link': return zrAdminMember_(d);
       default: break;
     }
   }
