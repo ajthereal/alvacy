@@ -158,7 +158,6 @@
   "Otot dilatih": "Train your muscle",
   "Latihan beban minimal 3 kali seminggu, ditambah 150 menit aktivitas aerobik sedang per minggu.": "Resistance training at least 3 times a week, plus 150 minutes of moderate aerobic activity per week.",
   "Body composition diukur": "Measure body composition",
-  "Bukan cuma timbangan. Alat bioimpedance (body composition scan) praktis untuk memantau otot berulang kali, dan itu yang kita pakai di program ini.": "Not just the scale. A bioimpedance device (body composition scan) is practical for tracking muscle repeatedly, and it's what we use in this program.",
   "Tiga hal ini yang dikerjakan sistem dan coaching di bawah.": "These three are what the system and coaching below work on.",
   "Poin protein, latihan, dan pengukuran mengacu ke": "The points on protein, training, and measurement refer to ",
   "Sumber 3": "Source 3",
@@ -384,7 +383,8 @@
   "Halo AJ, aku penasaran soal jadi coach.": "Hi AJ, I’m curious about becoming a coach.",
   "Tanya soal jadi coach": "Ask about becoming a coach",
   "Video aku di YouTube →": "My videos on YouTube →",
-  "Nu Skin, Product Information Page ageLOC® TRME® System (Singapura), daftar 22 referensi.": "Nu Skin, Product Information Page ageLOC® TRME® System (Singapore), list of 22 references."
+  "Nu Skin, Product Information Page ageLOC® TRME® System (Singapura), daftar 22 referensi.": "Nu Skin, Product Information Page ageLOC® TRME® System (Singapore), list of 22 references.",
+  "Kita pakai alat bioimpedance (body composition scan), jadi otot kamu bisa dipantau berkali-kali selama program.": "We use a bioimpedance body composition scan, so your muscle can be tracked again and again during the program."
  },
  "zh": {
   "AJ Jonathan · Kenapa Badan Tetap Bandel · #transformwithST": "AJ Jonathan · 为什么你的身体依然不听话 · #transformwithST",
@@ -545,7 +545,6 @@
   "Otot dilatih": "锻炼肌肉",
   "Latihan beban minimal 3 kali seminggu, ditambah 150 menit aktivitas aerobik sedang per minggu.": "每周至少3次阻力训练，另加每周150分钟中等强度有氧运动。",
   "Body composition diukur": "测量身体成分",
-  "Bukan cuma timbangan. Alat bioimpedance (body composition scan) praktis untuk memantau otot berulang kali, dan itu yang kita pakai di program ini.": "不只看体重秤。生物电阻抗仪器（body composition scan）很适合反复追踪肌肉变化，也是本方案使用的工具。",
   "Tiga hal ini yang dikerjakan sistem dan coaching di bawah.": "下面的系统和教练，做的就是这三件事。",
   "Poin protein, latihan, dan pengukuran mengacu ke": "关于蛋白质、训练和测量的要点，参考自",
   "Sumber 3": "来源 3",
@@ -771,6 +770,7 @@
   "Halo AJ, aku penasaran soal jadi coach.": "你好AJ，我想了解一下怎么成为教练。",
   "Tanya soal jadi coach": "问问怎么成为教练",
   "Video aku di YouTube →": "我的 YouTube 视频 →",
-  "Nu Skin, Product Information Page ageLOC® TRME® System (Singapura), daftar 22 referensi.": "Nu Skin, Product Information Page ageLOC® TRME® System（新加坡），22篇参考文献列表。"
+  "Nu Skin, Product Information Page ageLOC® TRME® System (Singapura), daftar 22 referensi.": "Nu Skin, Product Information Page ageLOC® TRME® System（新加坡），22篇参考文献列表。",
+  "Kita pakai alat bioimpedance (body composition scan), jadi otot kamu bisa dipantau berkali-kali selama program.": "我们使用生物电阻抗身体成分测量仪，所以在整个计划中可以反复追踪你的肌肉。"
  }
 }
