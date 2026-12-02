@@ -13,7 +13,7 @@
 <link rel="icon" href="/images/icon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png?v=3" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F6F3EC">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="#transformwithST">
 <meta property="og:title" content="Kalkulator Kalori Harian untuk Turun Berat Badan · #transformwithST">
@@ -149,7 +149,7 @@
 .opt[aria-pressed="true"] em{color:var(--accent)}
 .err{font-size:.82rem;font-weight:700;color:var(--bad);background:var(--bad-soft);border-radius:10px;padding:8px 11px}
 
-.res{background:#111111;color:#F3F3F1;border-radius:24px;padding:22px;display:grid;gap:16px}
+.res{background:var(--head);color:var(--bg);border-radius:6px;padding:22px;display:grid;gap:16px}
 .res .label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;opacity:.8}
 .res .big{font-family:var(--f-display);font-weight:700;font-size:3.1rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .res .big small{font-size:1rem;font-weight:600;opacity:.8;margin-left:5px;font-family:var(--f-body);letter-spacing:0}
@@ -210,7 +210,6 @@ details.src ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:
 
 <main class="wrap">
 <section class="intro">
-  <p class="kicker" data-i18n="kicker">Kalkulator kalori · gratis</p>
   <h1 data-i18n="h1">Turun berapa kg, <em>kapan?</em></h1>
   <p class="lede" data-i18n="lede">Hitung jatah kalori harian kamu, target protein, dan perkiraan tanggal sampai berat target. Pace-nya aman, bukan diet ekstrem.</p>
 </section>
@@ -241,12 +240,11 @@ details.src ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:
       <div><div class="label" data-i18n="resLbl">Jatah kalori kamu</div><div class="big" id="rK">1.830<small>kkal/hari</small></div><div class="sub" id="rKsub">Kebutuhan kamu ±2.380 kkal, dikurangi 550 kkal</div></div>
       <div class="pair">
         <div><div class="label" data-i18n="protLbl">Protein</div><div class="mid" id="rP">115<small>g/hari</small></div></div>
-        <div><div class="label" data-i18n="dateLbl">Sampai target</div><div class="mid" id="rD">Mei 2027</div><div class="sub" id="rW">±26 minggu</div></div>
+        <div><div class="label" data-i18n="dateLbl">Sampai target</div><div class="mid" id="rD">Jun 2027</div><div class="sub" id="rW">±26 minggu</div></div>
       </div>
       <div class="msg" id="rMsg">Timbang seminggu sekali di jam yang sama, lalu update berat kamu di sini. Jatah kalorinya ikut menyesuaikan.</div>
     </div>
     <div class="meta-card">
-      <p class="kicker" style="color:var(--warm)" data-i18n="mK">Penting dibaca</p>
       <h3 data-i18n="mH">Defisit kalori aja nggak membereskan metabolisme.</h3>
       <p data-i18n="mP">Angka di atas itu matematika energi. Kalau metabolisme kamu lagi nggak beres, makan lebih sedikit bisa bikin badan makin hemat energi, dan yang hilang malah otot. Hasilnya berat stuck, terus balik lagi.</p>
       <ul><li data-i18n="m1">Otot yang berkurang bikin pembakaran harian ikut turun.</li><li data-i18n="m2">Kurang tidur dan stres bikin gampang lapar dan lemak lebih gampang disimpan.</li><li data-i18n="m3">Pola gula darah yang naik-turun bikin lemas, ngantuk, dan ngidam manis.</li></ul>
@@ -264,9 +262,9 @@ details.src ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:
   <text class="axis" x="28" y="14" text-anchor="end">85</text>
   <text class="axis" x="28" y="130" text-anchor="end">72</text>
   <text class="axis" x="34" y="144">Sekarang</text>
-  <text class="axis" x="332" y="144" text-anchor="end">Mei 2027</text>
+  <text class="axis" x="332" y="144" text-anchor="end">Jun 2027</text>
  </svg></div>
-      <ul class="miles" id="miles"><li><b>85 kg</b><span>Sekarang</span></li><li><b>80 kg</b><span>Feb 2027</span></li><li><b>75 kg</b><span>Apr 2027</span></li><li class="goal"><b>72 kg · Target</b><span>Mei 2027</span></li></ul>
+      <ul class="miles" id="miles"><li><b>85 kg</b><span>Sekarang</span></li><li><b>80 kg</b><span>Feb 2027</span></li><li><b>75 kg</b><span>Apr 2027</span></li><li class="goal"><b>72 kg · Target</b><span>Jun 2027</span></li></ul>
       <div class="actions"><button class="btn primary small" id="copyBtn" data-i18n="copy">Salin hasil</button><a class="btn quiet small" href="../tools/#padang" data-i18n="usePadang">Pakai di Padang builder →</a></div>
       <p class="note" data-i18n="saveNote">Isian kamu tersimpan di HP/laptop ini saja, jadi minggu depan tinggal update berat.</p>
     </div>
@@ -274,7 +272,6 @@ details.src ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:
 </section>
 
 <section class="cta">
-  <p class="kicker" data-i18n="ctaK">Konsultasi</p>
   <h2 data-i18n="ctaH">Mau tahu kenapa badan kamu susah turun?</h2>
   <p data-i18n="ctaP">Coach kamu bantu cek pola makan, tidur, stres, dan komposisi badan pakai timbangan Omron (lemak, otot, lemak visceral, metabolisme). Dari situ baru disusun program 90 hari yang cocok sama jadwal kamu.</p>
   <div class="row"><a class="btn primary js-wa" target="_blank" rel="noopener" href="https://wa.me/628170241185?text=Halo%20Coach%20AJ%2C%20aku%20habis%20pakai%20kalkulator%20kalori%20di%20alvacy.com.%20Jatah%20aku%201.830%20kkal%2Fhari%2C%20target%2072%20kg.%20Aku%20mau%20konsultasi%20soal%20metabolisme%20dan%20program%20yang%20cocok%20buat%20aku."><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg><span data-i18n="waBtn">Konsultasi via WhatsApp</span></a><a class="btn quiet js-test" id="ctaTest" href="../test/" data-i18n="ctaBtn">Cek umur badan aku</a></div>
@@ -308,10 +305,10 @@ details.src ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:
 </main>
 
 <footer class="site-foot"><div class="wrap">
-  <nav><a href="../" data-i18n="navHome">Beranda</a><a href="../test/" data-i18n="navTest">Body Age Assessment</a><a href="../tools/" data-i18n="navTools">Tools gratis</a><a href="../privacy/" data-i18n="navPriv">Kebijakan Privasi</a></nav>
+  <nav><a href="../" data-i18n="navHome">Beranda</a><a href="../test/" data-i18n="navTest">Body Age Assessment</a><a href="../tools/" data-i18n="navTools">Tools gratis</a><a href="https://www.youtube.com/@ajjonathanong" target="_blank" rel="noopener">YouTube</a><a href="../privacy/" data-i18n="navPriv">Kebijakan Privasi</a></nav>
   <span data-i18n="footer">© #transformwithST. Konten edukasi, bukan nasihat medis. Hasil tiap orang beda-beda.</span>
 </div></footer>
-<div class="bbar" id="bbar"><div class="v"><small data-i18n="resLbl">Jatah kalori kamu</small><br><b id="bbK">1.830 kkal/hari</b> <small id="bbD">· Mei 2027</small></div><button id="bbGo" data-i18n="bbBtn">Lihat hasil</button></div>
+<div class="bbar" id="bbar"><div class="v"><small data-i18n="resLbl">Jatah kalori kamu</small><br><b id="bbK">1.830 kkal/hari</b> <small id="bbD">· Jun 2027</small></div><button id="bbGo" data-i18n="bbBtn">Lihat hasil</button></div>
 <div class="toast" id="toast" hidden=""></div>
 
 <script src="/data/coaches.js"></script>
@@ -323,7 +320,6 @@ const KCAL_PER_KG=7700, FLOOR={m:1500,f:1200}, PROT_PER_KG=1.6;
 const T={
  id:{
   tagline:c=>'',navHome:'Beranda',navPriv:'Kebijakan Privasi',navTools:'Tools gratis',navTest:'Body Age Assessment',
-  kicker:'Kalkulator kalori · gratis',
   h1:'Turun berapa kg, <em>kapan?</em>',
   lede:'Hitung jatah kalori harian kamu, target protein, dan perkiraan tanggal sampai berat target. Pace-nya aman, bukan diet ekstrem.',
   q1:'Kenalan dulu',sexLbl:'Jenis kelamin',male:'Pria',female:'Wanita',ageLbl:'Umur',yr:'tahun',htLbl:'Tinggi badan',wtLbl:'Berat sekarang',goalLbl:'Berat target',
@@ -350,7 +346,7 @@ const T={
   errNum:'Cek lagi angka umur, tinggi, dan berat kamu.',
   share:(k,p,g,d)=>`Jatah kalori aku: ${k} kkal/hari · protein ${p} g/hari · target ${g} kg sekitar ${d}`,
   copied:'Tersalin',copyFail:'Gagal menyalin',
-  mK:'Penting dibaca',mH:'Defisit kalori aja nggak membereskan metabolisme.',
+  mH:'Defisit kalori aja nggak membereskan metabolisme.',
   mP:'Angka di atas itu matematika energi. Kalau metabolisme kamu lagi nggak beres, makan lebih sedikit bisa bikin badan makin hemat energi, dan yang hilang malah otot. Hasilnya berat stuck, terus balik lagi.',
   m1:'Otot yang berkurang bikin pembakaran harian ikut turun.',
   m2:'Kurang tidur dan stres bikin gampang lapar dan lemak lebih gampang disimpan.',
@@ -358,7 +354,7 @@ const T={
   mClose:'Makanya sebelum mulai defisit, ngobrol dulu sama coach buat cari tahu apa yang sebenarnya nahan progress kamu.',
   waBtn:'Konsultasi via WhatsApp',mTest:'Cek umur badan dulu',waNote:'Gratis dan tanpa kewajiban apa-apa.',
   waMsg:(c,k,g)=>`Halo ${c}, aku habis pakai kalkulator kalori di alvacy.com.${k?` Jatah aku ${k} kkal/hari, target ${g} kg.`:''} Aku mau konsultasi soal metabolisme dan program yang cocok buat aku.`,
-  ctaK:'Konsultasi',ctaH:'Mau tahu kenapa badan kamu susah turun?',
+  ctaH:'Mau tahu kenapa badan kamu susah turun?',
   ctaP:'Coach kamu bantu cek pola makan, tidur, stres, dan komposisi badan pakai timbangan Omron (lemak, otot, lemak visceral, metabolisme). Dari situ baru disusun program 90 hari yang cocok sama jadwal kamu.',
   ctaBtn:'Cek umur badan aku',
   e1h:'Cara hitung kebutuhan kalori harian',
@@ -381,7 +377,6 @@ const T={
  },
  en:{
   tagline:c=>'',navHome:'Home',navPriv:'Privacy Policy',navTools:'Free tools',navTest:'Body Age Assessment',
-  kicker:'Calorie calculator · free',
   h1:'How much can you lose, <em>and by when?</em>',
   lede:'Work out your daily calories, protein target, and an estimated date to reach your goal weight. A safe pace, not a crash diet.',
   q1:'About you',sexLbl:'Sex',male:'Male',female:'Female',ageLbl:'Age',yr:'years',htLbl:'Height',wtLbl:'Current weight',goalLbl:'Goal weight',
@@ -408,7 +403,7 @@ const T={
   errNum:'Check your age, height, and weight again.',
   share:(k,p,g,d)=>`My daily calories: ${k} kcal · protein ${p} g/day · goal ${g} kg around ${d}`,
   copied:'Copied',copyFail:'Couldn’t copy',
-  mK:'Please read',mH:'A calorie deficit alone doesn’t fix your metabolism.',
+  mH:'A calorie deficit alone doesn’t fix your metabolism.',
   mP:'The numbers above are energy math. If your metabolism isn’t working well, eating less can make your body save energy, and what you lose is muscle. The result: the scale gets stuck, then the weight comes back.',
   m1:'Losing muscle lowers how much you burn every day.',
   m2:'Short sleep and stress make you hungrier and make fat easier to store.',
@@ -416,7 +411,7 @@ const T={
   mClose:'So before you start a deficit, talk to a coach to find out what’s really holding your progress back.',
   waBtn:'Consult on WhatsApp',mTest:'Check my body age first',waNote:'Free, with no obligation.',
   waMsg:(c,k,g)=>`Hi ${c}, I just used the calorie calculator on alvacy.com.${k?` My daily calories are ${k} kcal, goal ${g} kg.`:''} I’d like to talk about my metabolism and a program that fits me.`,
-  ctaK:'Consultation',ctaH:'Want to know why your body won’t budge?',
+  ctaH:'Want to know why your body won’t budge?',
   ctaP:'Your coach checks your eating, sleep, stress, and body composition on an Omron scale (fat, muscle, visceral fat, metabolism). Then you get a 90-day program built around your schedule.',
   ctaBtn:'Check my body age',
   e1h:'How daily calorie needs are calculated',

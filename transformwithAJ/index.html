@@ -17,10 +17,10 @@
 <link rel="icon" href="/images/icon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png?v=2" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F6F3EC">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="#transformwithST">
-<meta property="og:title" content="AJ Jonathan · Diet sudah, olahraga sudah, badan tetap bandel?">
+<meta property="og:title" content="AJ Jonathan · Udah diet, udah olahraga, kok badan masih bandel?">
 <meta property="og:description" content="Siapa aku, kenapa cara biasa sering mentok, dan apa yang bisa aku bantu buat kamu.">
 <meta property="og:url" content="https://alvacy.com/transformwithAJ/">
 <meta property="og:image" content="https://alvacy.com/images/og-aj-profil.png?v=1">
@@ -42,7 +42,7 @@ try{localStorage.setItem('alv-coach','aj')}catch(e){}
 <link rel="stylesheet" href="/assets/results.css?v=1795742322">
 <style>
 .lang{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--cloud);border:1px solid var(--cloud-line)}
-.site-nav .lang a{font-size:.74rem;font-weight:700;letter-spacing:.02em;padding:5px 8px;border-radius:99px;color:var(--muted);line-height:1}
+.site-nav .lang a{min-height:28px;display:inline-flex;align-items:center;font-size:.75rem;font-weight:700;letter-spacing:.02em;padding:5px 8px;border-radius:99px;color:var(--muted);line-height:1}
 .site-nav .lang a[aria-current]{background:var(--surface);color:var(--head);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 html[lang^="zh"] body{font-family:"Inter Tight","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif}
 html[lang^="zh"] h1,html[lang^="zh"] h2,html[lang^="zh"] h3,html[lang^="zh"] b,html[lang^="zh"] blockquote,html[lang^="zh"] .lede{letter-spacing:0!important}
@@ -51,7 +51,8 @@ html[lang^="zh"] p,html[lang^="zh"] li,html[lang^="zh"] dd{line-height:1.75}
 .btn.primary{background:var(--pop);color:var(--pop-ink);box-shadow:0 6px 18px var(--pop-glow)}
 .btn.primary:hover{background:var(--pop-hover)}
 section{padding-block:clamp(56px,10vw,112px)}
-.head{display:grid;gap:14px;max-width:720px;margin:0 auto clamp(28px,5vw,48px);text-align:center;justify-items:center}
+.head{display:grid;gap:14px;max-width:1120px;margin:0 auto clamp(28px,5vw,48px);text-align:left;justify-items:start}
+.head h2,.head h3,.head .lede{max-width:720px}
 .head .lede{max-width:580px}
 .src-ref{font-size:.78rem;color:var(--muted);line-height:1.4}
 .src-ref a{color:var(--muted)}
@@ -62,10 +63,10 @@ section{padding-block:clamp(56px,10vw,112px)}
 @media (max-width:1152px){ .trail{margin-inline:12px;padding-inline:8px} }
 .segs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
 .segs a{display:block;height:18px;position:relative;-webkit-tap-highlight-color:transparent}
-.segs a::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:99px;background:rgba(0,0,0,.14)}
+.segs a::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:99px;background:rgba(23,37,84,.14)}
 .segs i{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:99px;background:var(--pop);transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
 .segs a[aria-current="step"]::before{background:rgba(0,0,0,.26)}
-.where{margin:0;font-size:.74rem;line-height:1;color:var(--head);background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:99px;padding:6px 12px;box-shadow:var(--lift);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.where{margin:0;font-size:.75rem;line-height:1;color:var(--head);background:rgba(246,243,236,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:99px;padding:6px 12px;box-shadow:var(--lift);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .where b{font-family:var(--f-mono);font-weight:500}
 .where span{color:var(--muted)}
 .readtime{font-size:.85rem;color:var(--muted)}
@@ -80,20 +81,16 @@ section{padding-block:clamp(56px,10vw,112px)}
 
 /* hero: bidang sky dengan cahaya yang bergerak, kartu hasil naik dari tepi bawah */
 .hero-wrap{padding:12px 12px 0}
-.hero{position:relative;max-width:1240px;margin:0 auto;border-radius:var(--r-lg);background:var(--sky);border:1px solid var(--sky-line);box-shadow:var(--rim);
-  padding:clamp(48px,9vw,104px) 20px 0;display:grid;justify-items:center;text-align:center;gap:20px;overflow:hidden;isolation:isolate}
-.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.75;pointer-events:none}
-.hero::before{width:560px;height:560px;left:-120px;top:20%;background:radial-gradient(circle,#BFD3FA 0%,rgba(191,211,250,0) 70%);animation:drift1 16s ease-in-out infinite alternate}
-.hero::after{width:520px;height:520px;right:-120px;top:-6%;background:radial-gradient(circle,#FFD9B8 0%,rgba(255,217,184,0) 70%);animation:drift2 19s ease-in-out infinite alternate}
+.hero{position:relative;max-width:1120px;margin:0 auto;padding:clamp(32px,8vw,96px) 8px 0;display:grid;justify-items:start;text-align:left;gap:20px;overflow:hidden;isolation:isolate}
+.hero h1{font-size:clamp(2.9rem,12vw,5rem);line-height:.98}
 @keyframes drift1{to{transform:translate(120px,-60px) scale(1.15)}}
 @keyframes drift2{to{transform:translate(-140px,80px) scale(1.1)}}
 .hero h1{max-width:900px}
-.hero h1 em{font-style:normal;color:var(--hl)}
 .hero .lede{max-width:640px}
-.hero .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
-.hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:.85rem;color:var(--muted)}
+.hero .ctas{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin-top:4px}
+.hero .meta{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;font-size:.85rem;color:var(--muted)}
 .hero .meta span{display:inline-flex;align-items:center;gap:6px}
-.hero .meta span::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--d-teal)}
+.hero .meta span::before{content:"";width:5px;height:5px;border-radius:99px;background:var(--em)}
 .hstage{position:relative;width:min(100%,430px);margin-top:clamp(20px,4vw,40px)}
 .device{width:100%;background:var(--surface);border:1px solid var(--sky-line);border-bottom:0;
   border-radius:40px 40px 0 0;box-shadow:var(--lift-img),inset 0 0 24px var(--surface);padding:26px 24px 28px;display:grid;gap:16px;text-align:left}
@@ -111,10 +108,10 @@ section{padding-block:clamp(56px,10vw,112px)}
 .score p.verdict{font-size:.92rem;font-weight:600;color:var(--head);line-height:1.35;margin-top:4px}
 .ideals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ibx{display:grid;gap:3px;padding:10px 10px 9px;border-radius:14px;background:var(--cloud);border:1px solid var(--cloud-line)}
-.ibx span{font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ibx span{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .ibx b{font-family:var(--f-mono);font-weight:500;font-size:1.05rem;color:var(--head);letter-spacing:-.03em;white-space:nowrap}
-.ibx b small{font-size:.62rem;color:var(--muted);letter-spacing:0}
-.ibx em{font-style:normal;font-size:.7rem;color:var(--muted);white-space:nowrap}
+.ibx b small{font-size:.75rem;color:var(--muted);letter-spacing:0}
+.ibx em{font-style:normal;font-size:.75rem;color:var(--muted);white-space:nowrap}
 .device .foot{font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 .ring{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--v));transition:stroke-dashoffset 1.6s var(--ease)}
 .js .device:not(.in) .ring{stroke-dashoffset:100}
@@ -155,8 +152,9 @@ section{padding-block:clamp(56px,10vw,112px)}
 @media (max-width:760px){ .me{grid-template-columns:1fr} .ba figure:last-child{transform:none} }
 
 /* bukti: enam jalan */
-.sub{text-align:center;max-width:660px;margin:clamp(56px,8vw,96px) auto clamp(24px,4vw,36px);display:grid;gap:12px;justify-items:center}
-.sub h3{font-size:clamp(1.5rem,3.4vw,2.2rem);letter-spacing:-.03em;line-height:1.12}
+.sub{text-align:left;max-width:1120px;margin:clamp(56px,8vw,96px) auto clamp(24px,4vw,36px);display:grid;gap:12px;justify-items:start}
+.sub h3,.common h3,.head h3,.proof-h h3{font-family:var(--f-serif)!important;font-weight:400!important;font-size:clamp(2rem,7.4vw,2.8rem)!important;letter-spacing:-.01em!important;line-height:1.02!important}
+.sub p{max-width:660px}
 .sub p{color:var(--muted)}
 .bars{display:grid;gap:12px}
 .bar{display:grid;gap:5px}
@@ -180,7 +178,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .mp h3{font-size:clamp(1.4rem,3vw,1.9rem);letter-spacing:-.03em;line-height:1.12}
 .mp-sub{font-size:.9rem;color:var(--muted);margin-top:4px}
 .mp dl{margin:18px 0 0;display:grid;gap:16px}
-.mp dt{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.mp dt{font-size:.75rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .mp dd{margin:3px 0 0;font-size:.97rem;line-height:1.55;color:var(--ink)}
 .mp-data{display:grid;gap:14px;align-content:start;padding:clamp(18px,2.5vw,26px);background:var(--cloud);border:1px solid var(--cloud-line);border-radius:var(--r);box-shadow:var(--rim)}
 .mp-data p{font-size:.92rem;line-height:1.55;color:var(--ink)}
@@ -195,7 +193,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .trio>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
 .trio .v{font-family:var(--f-mono);font-size:1.5rem;letter-spacing:-.04em;color:var(--head)}
 .trio p{font-size:.86rem!important;line-height:1.4!important;color:var(--muted)!important}
-.mp .tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--pop);color:var(--pop-ink);margin-bottom:10px}
+.mp .tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--pop);color:var(--pop-ink);margin-bottom:10px}
 .mp.me-panel{background:#111111;border-color:#111111}
 .mp.me-panel h3{color:#fff}
 .mp.me-panel .mp-sub,.mp.me-panel dt{color:#9FB0D6}
@@ -208,14 +206,14 @@ section{padding-block:clamp(56px,10vw,112px)}
 .ways.tabs-on .mp.on{display:grid;animation:mpin .5s var(--ease)}
 @keyframes mpin{from{opacity:0;transform:translateY(12px)}}
 .js .reveal:not(.in) .bar .t i{transform:scaleX(0)}
-.pivot{margin:clamp(20px,3vw,32px) auto 0;max-width:860px;text-align:center;padding:clamp(26px,4vw,40px);background:var(--sky);border:1px solid var(--sky-line);border-radius:var(--r-lg);box-shadow:var(--rim)}
-.pivot p{font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.45;font-weight:600;letter-spacing:-.02em;color:var(--head)}
-.pivot p em{font-style:normal;color:var(--hl)}
+.pivot{margin:clamp(20px,3vw,32px) auto 0;max-width:860px;text-align:left;padding:clamp(26px,4vw,40px);background:var(--sky);border:1px solid var(--sky-line);border-radius:var(--r-lg);box-shadow:var(--rim)}
+.pivot p{font-family:var(--f-serif);font-size:clamp(1.6rem,5.6vw,2.2rem);line-height:1.2;font-weight:400;color:var(--head)}
+.pivot p em{font-style:italic;color:var(--em)}
 
 /* aging */
 .age{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .agec{padding:26px;display:grid;gap:12px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-.agec .tag{justify-self:start;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--cloud);color:var(--muted)}
+.agec .tag{justify-self:start;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--cloud);color:var(--muted)}
 .agec .tag.hot{background:var(--warm-soft);color:var(--hl)}
 .agec p{font-size:.95rem;line-height:1.55}
 @media (max-width:900px){ .age{grid-template-columns:1fr} }
@@ -250,7 +248,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .zl{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
 .zl span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .zl .g::before{background:#34D399}.zl .a::before{background:#FBBF24}.zl .r::before{background:#F87171}
-.take{margin:clamp(28px,4vw,44px) auto 0;max-width:820px;text-align:center;font-size:clamp(1.1rem,2.2vw,1.35rem);line-height:1.5;font-weight:600;letter-spacing:-.015em;color:var(--head)}
+.take{margin:clamp(28px,4vw,44px) auto 0;max-width:1120px;text-align:left;font-family:var(--f-serif);font-style:italic;font-size:clamp(1.6rem,5.6vw,2.2rem);line-height:1.2;font-weight:400;color:var(--head)}
 
 /* TRME */
 .trme{position:relative;max-width:1120px;margin:0 auto;padding:clamp(26px,4vw,52px);border-radius:var(--r-lg);background:linear-gradient(135deg,#E8F0FD 0%,#EDEAFB 55%,#FDEFE4 100%);border:1px solid var(--sky-line);box-shadow:var(--rim);display:grid;gap:clamp(24px,4vw,40px)}
@@ -290,7 +288,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:clamp(36px,6vw,64px)}
 .cc{padding:28px;display:grid;gap:12px;align-content:start;background:var(--cloud);border:1px solid var(--cloud-line);border-radius:var(--r);box-shadow:var(--rim);transition:transform .3s var(--ease)}
 .cc:hover{transform:translateY(-4px)}
-.cc .n{font-family:var(--f-mono);font-size:.9rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 12px;justify-self:start}
+.cc .n{font-family:var(--f-mono);font-size:.85rem;color:var(--head);justify-self:start}
 .cc h3{font-size:1.3rem;letter-spacing:-.025em;margin-top:4px}
 .cc p{font-size:.95rem;color:var(--muted);line-height:1.55}
 @media (max-width:860px){ .cgrid{grid-template-columns:1fr} }
@@ -334,12 +332,16 @@ section{padding-block:clamp(56px,10vw,112px)}
 #hasil{padding-top:0}
 
 /* penutup */
-.door{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:#111111;color:#F3F3F1;border-radius:var(--r-lg);padding:clamp(28px,5vw,56px)}
-.door h2{color:#fff;font-size:clamp(1.8rem,4.4vw,2.8rem)}
-.door p{color:#C9C9C5;margin-top:12px;max-width:34em}
+.door{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--head);color:var(--bg);border-radius:var(--r-lg);padding:clamp(28px,5vw,56px)}
+.door h2{color:var(--bg);font-size:clamp(1.8rem,4.4vw,2.8rem)}
+.door p{color:rgba(246,243,236,.82);margin-top:12px;max-width:34em}
 .door .btns{display:grid;gap:10px}
-.door .btn.quiet{background:transparent;border-color:#8A8A86;color:#F3F3F1}
-.door .btn.quiet:hover{border-color:#F3F3F1}
+.door .btn.primary{background:var(--bg);color:var(--head)}
+.door .btn.primary:hover{background:#FFFFFF;color:var(--head)}
+.door .btn.quiet{background:transparent;border-color:rgba(246,243,236,.6);color:var(--bg)}
+.door .btn.quiet:hover{border-color:var(--bg);background:rgba(246,243,236,.1);color:var(--bg)}
+.door .tlink{color:var(--bg);justify-self:start}
+.door :focus-visible{outline-color:var(--bg)}
 @media (max-width:760px){ .door{grid-template-columns:1fr} }
 .biz{max-width:1120px;margin:12px auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:clamp(24px,4vw,40px)}
 .biz h3{font-size:1.4rem;letter-spacing:-.025em;margin-top:6px}
@@ -390,9 +392,9 @@ section{padding-block:clamp(56px,10vw,112px)}
 .pill.aw.c3{background:linear-gradient(170deg,#F5F2FD,#E6E0FA)}
 .pill.aw.c4{background:linear-gradient(170deg,#F0FAF6,#D9F0E6)}
 .pill.rk{background:linear-gradient(170deg,#0E7C86,#0F9B8E);color:#fff;border-color:transparent}
-.pill.rk .tg{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:auto}
+.pill.rk .tg{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:auto}
 .pill.sc{background:linear-gradient(170deg,#1E3A8A,#111111);color:#fff;border-color:transparent}
-.pill.sc .tg{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.14);margin-bottom:auto}
+.pill.sc .tg{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.14);margin-bottom:auto}
 .pill:hover{transform:translateY(-3px)}
 .wall.in .pill:hover{transform:translateY(-3px)}
 .wallnote{font-size:.85rem;line-height:1.5;color:var(--muted);max-width:760px}
@@ -412,7 +414,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .proof .rl li{padding-left:14px;position:relative}
 .proof .rl li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--d-teal)}
 .proof .al b{color:var(--head);font-weight:600}
-.proof .lv{display:inline-block;margin-right:6px;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--cloud);border:1px solid var(--cloud-line);color:var(--accent);white-space:nowrap}
+.proof .lv{display:inline-block;margin-right:6px;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--cloud);border:1px solid var(--cloud-line);color:var(--accent);white-space:nowrap}
 .proof .rg{margin-top:8px;color:var(--head)}
 .proof .small{font-size:.8rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){ .pill{opacity:1;transform:none;transition:none} }
@@ -422,11 +424,11 @@ section{padding-block:clamp(56px,10vw,112px)}
 .exec .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .exec figure{margin:0;position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:.8;background:var(--surface);box-shadow:var(--lift-img)}
 .exec img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
-.exec figcaption{position:absolute;left:8px;top:8px;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--head)}
+.exec figcaption{position:absolute;left:8px;top:8px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--head)}
 .exec.tall figure{aspect-ratio:.545}.exec.tall img{object-position:50% 100%}
 .exec+.exec{margin-top:16px}
 .exec .copy{display:grid;gap:12px}
-.exec .xn{font-family:var(--f-mono);font-size:clamp(2.8rem,7vw,4.2rem);letter-spacing:-.05em;color:var(--head);line-height:1}
+.exec .xn{font-family:var(--f-serif);font-size:clamp(3.4rem,12vw,5rem);letter-spacing:-.01em;color:var(--em);line-height:1}
 .exec .xn small{font-size:1.1rem;color:var(--muted);letter-spacing:0}
 .exec h3{font-size:clamp(1.25rem,2.6vw,1.6rem);letter-spacing:-.02em}
 .exec p{color:var(--muted);line-height:1.55;font-size:.95rem}
@@ -443,7 +445,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 <header class="site-top"><div class="wrap">
   <a class="logo" href="/transformwithAJ/"><b>AJ Jonathan</b><span>#transformwithST</span></a>
   <nav class="site-nav">
-    <a href="#dicoba" class="hide-sm">Yang sudah dicoba</a>
+    <a href="#dicoba" class="hide-sm">Yang udah dicoba</a>
     <a href="#aging" class="hide-sm">Yang berubah</a>
     <a href="#coaching" class="hide-sm">Cara kerjaku</a>
     <a href="#hasil" class="hide-sm">Hasil</a>
@@ -460,9 +462,8 @@ section{padding-block:clamp(56px,10vw,112px)}
 
 <!-- HERO -->
 <div class="hero-wrap"><div class="hero">
-  <p class="kicker">Hai, aku AJ · Coach #transformwithST</p>
-  <h1>Diet sudah, olahraga sudah. Kenapa badan <em>tetap bandel?</em></h1>
-  <p class="lede">Karena seiring umur bertambah, yang berubah adalah komposisi badanmu, dan itu jarang tersentuh oleh diet yang cuma mengatur kalori atau jam makan. Aku bantu mengukur dan membenahinya lewat nutrisi dan lifestyle coaching. My own story? Aku turun 18 kg.</p>
+  <h1>Udah diet, udah olahraga, kok badan <em>masih bandel?</em></h1>
+  <p class="lede">Soalnya makin umur nambah, yang berubah itu komposisi badan kamu, dan itu jarang kesentuh sama diet yang cuma ngatur kalori atau jam makan. Aku bantu ngukur dan benerin itu lewat nutrisi dan lifestyle coaching. My own story? Aku turun 18 kg.</p>
   <div class="ctas">
     <a class="btn primary" href="https://wa.me/628170241185?text=Halo%20AJ%2C%20aku%20baru%20buka%20halaman%20profil%20kamu%20dan%20mau%20ngobrol.">Ngobrol lewat WhatsApp</a>
     <a class="btn quiet" href="/aj/?utm_source=profil-aj&amp;utm_medium=halaman">Cek body age gratis</a>
@@ -500,7 +501,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 
 <!-- 1. YANG SUDAH DICOBA -->
 <section id="dicoba"><div class="wrap">
-  <div class="head"><p class="kicker">Aku juga pernah di posisimu</p><h2>Aku sudah coba semuanya.</h2><p class="lede">Tiap istriku hamil, aku ikutan “hamil”. Sampai akhirnya kegemukan, dan aku coba turunin sendiri.</p></div>
+  <div class="head"><h2>Aku udah coba semuanya.</h2><p class="lede">Tiap istriku hamil, aku ikutan “hamil”. Sampai akhirnya kegemukan, dan aku coba turunin sendiri.</p></div>
   <div class="me">
     <div class="ba reveal">
       <figure><img src="/images/results/aj-before.jpg" width="470" height="588" loading="lazy" alt="Foto AJ sebelum program"><figcaption>Before</figcaption></figure>
@@ -513,7 +514,7 @@ section{padding-block:clamp(56px,10vw,112px)}
     </div>
   </div>
 
-  <div class="sub" id="jalan"><p class="kicker">Cara yang paling banyak dipakai</p><h3>Enam jalan, dan apa kata datanya.</h3><p>Semua punya tempatnya. Tap satu per satu untuk lihat apa yang dikerjakan, apa kata penelitian, dan apa yang sering kurang.</p></div>
+  <div class="sub" id="jalan"><h3>Enam jalan, dan apa kata datanya.</h3><p>Semua punya tempatnya. Tap satu per satu untuk lihat apa yang dikerjakan, apa kata penelitian, dan apa yang sering kurang.</p></div>
 
   <div class="ways reveal" id="ways">
     <div class="tabs" role="tablist" aria-label="Cara menurunkan berat badan">
@@ -530,28 +531,28 @@ section{padding-block:clamp(56px,10vw,112px)}
       <div class="mp-main"><h3>Olahraga</h3><p class="mp-sub">Lari, gym, kelas, apa pun yang bikin badan bergerak.</p>
         <dl>
           <div><dt>Yang dikerjakan</dt><dd>Membakar energi dan menjaga jantung serta otot. Hampir semua orang memang disarankan melakukannya.</dd></div>
-          <div><dt>Yang sering kurang</dt><dd>Olahraga tidak mengatur apa yang kamu makan, dan angka timbangan bergeser sedikit. Makanya banyak yang merasa “sudah rajin olahraga tapi badan tidak berubah”.</dd></div>
+          <div><dt>Yang sering kurang</dt><dd>Olahraga nggak mengatur apa yang kamu makan, dan angka timbangan bergeser sedikit. Makanya banyak yang merasa “udah rajin olahraga tapi badan nggak berubah”.</dd></div>
         </dl></div>
-      <div class="mp-data"><p class="mp-l">Kata penelitian</p><div class="bignum">−<span data-count="1.0" data-dec="1">1,0</span><small> kg</small></div><p>tambahan penurunan berat saat olahraga ditambahkan ke diet, dibanding diet saja. Olahraga tetap memperbaiki faktor risiko jantung walau berat tidak turun. <span class="src-ref"><a href="#sumber">Sumber 8</a></span></p></div>
+      <div class="mp-data"><p class="mp-l">Kata penelitian</p><div class="bignum">−<span data-count="1.0" data-dec="1">1,0</span><small> kg</small></div><p>tambahan penurunan berat saat olahraga ditambahkan ke diet, dibanding diet aja. Olahraga tetap memperbaiki faktor risiko jantung walau berat nggak turun. <span class="src-ref"><a href="#sumber">Sumber 8</a></span></p></div>
     </article>
 
     <article class="mp" id="p-if" role="tabpanel">
       <div class="mp-main"><h3>Intermittent fasting (IF)</h3><p class="mp-sub">Makan hanya di eating window tertentu, misalnya 16:8.</p>
         <dl>
           <div><dt>Yang dikerjakan</dt><dd>Mengatur kapan kamu makan, supaya total kalori otomatis lebih sedikit.</dd></div>
-          <div><dt>Yang sering kurang</dt><dd>Eating window mengatur kapan, bukan apa dan seberapa cukup. Protein dan otot tidak otomatis terjaga, dan hilangnya lean mass sejalan dengan diet kalori biasa.</dd></div>
+          <div><dt>Yang sering kurang</dt><dd>Eating window mengatur kapan, bukan apa dan seberapa cukup. Protein dan otot nggak otomatis terjaga, dan hilangnya lean mass sejalan dengan diet kalori biasa.</dd></div>
         </dl></div>
       <div class="mp-data"><p class="mp-l">Kata penelitian · 139 orang, 12 bulan</p>
         <div class="bars"><div class="bar"><div class="l"><span>Eating window + kurangi kalori</span><b>−8,0 kg</b></div><div class="t"><i style="--w:100%"></i></div></div>
-        <div class="bar two"><div class="l"><span>Kurangi kalori saja</span><b>−6,3 kg</b></div><div class="t"><i style="--w:78.8%"></i></div></div></div>
-        <p>Selisih 1,8 kg, <b>secara statistik tidak bermakna</b>. <span class="src-ref"><a href="#sumber">Sumber 6</a></span></p></div>
+        <div class="bar two"><div class="l"><span>Kurangi kalori aja</span><b>−6,3 kg</b></div><div class="t"><i style="--w:78.8%"></i></div></div></div>
+        <p>Selisih 1,8 kg, <b>secara statistik nggak bermakna</b>. <span class="src-ref"><a href="#sumber">Sumber 6</a></span></p></div>
     </article>
 
     <article class="mp" id="p-omad" role="tabpanel">
       <div class="mp-main"><h3>OMAD</h3><p class="mp-sub">Semua kalori dalam satu kali makan sehari.</p>
         <dl>
           <div><dt>Yang dikerjakan</dt><dd>Menekan total makan lewat eating window yang sangat sempit.</dd></div>
-          <div><dt>Yang sering kurang</dt><dd>Datanya masih studi kecil dan pendek, pada orang sehat berat normal. Belum ada bukti jangka panjang bahwa ini aman dan efektif untuk kebanyakan orang.</dd></div>
+          <div><dt>Yang sering kurang</dt><dd>Datanya masih studi kecil dan pendek, pada orang sehat berat normal. Belom ada bukti jangka panjang bahwa ini aman dan efektif untuk kebanyakan orang.</dd></div>
           <div><dt>Pengalamanku</dt><dd>Aku pernah OMAD. Turun, tapi gampang banget naik lagi.</dd></div>
         </dl></div>
       <div class="mp-data"><p class="mp-l">Kata penelitian · studi kecil</p>
@@ -601,28 +602,28 @@ section{padding-block:clamp(56px,10vw,112px)}
         <dl>
           <div><dt>Yang dikerjakan</dt><dd>Mengukur lemak, otot, visceral fat, dan body age. Memakai sistem TRME dengan pola makan dan protein yang sesuai dengan kehidupanmu. Menemani sampai kebiasaannya jadi.</dd></div>
           <div><dt>Cocok kalau</dt><dd>Kamu punya masalah metabolisme, super sibuk, dan mau turun lemak sambil menjaga otot.</dd></div>
-          <div><dt>Perlu diingat</dt><dd>Aku bukan dokter dan tidak mengobati penyakit. Kalau kamu punya kondisi medis atau minum obat rutin, ngobrol dulu dengan dokter kamu.</dd></div>
+          <div><dt>Perlu diingat</dt><dd>Aku bukan dokter dan nggak mengobati penyakit. Kalau kamu punya kondisi medis atau minum obat rutin, ngobrol dulu dengan dokter kamu.</dd></div>
         </dl></div>
-      <div class="mp-data"><p class="mp-l">Bisa jalan bareng yang lain</p><p>Aku tidak melawan dokter, obat, atau olahraga. Bagian yang aku kerjakan adalah yang paling sering hilang, yaitu mengukur isi badan dan menemani harian. Sisanya bisa kamu putuskan bareng dokter kamu.</p></div>
+      <div class="mp-data"><p class="mp-l">Bisa jalan bareng yang lain</p><p>Aku nggak melawan dokter, obat, atau olahraga. Bagian yang aku kerjakan adalah yang paling sering hilang, yaitu mengukur isi badan dan menemani harian. Sisanya bisa kamu putuskan bareng dokter kamu.</p></div>
     </article>
   </div>
 
-  <div class="pivot reveal"><p>Enam jalan, enam cara kerja, dan hasil rata-rata yang tidak jauh beda. Jadi kunci hasilnya ada di tempat lain, dan <em>tempatnya ada di dalam badanmu.</em></p></div>
+  <div class="pivot reveal"><p>Enam jalan, enam cara kerja, dan hasil rata-rata yang nggak jauh beda. Jadi kunci hasilnya ada di tempat lain, dan <em>tempatnya ada di dalam badanmu.</em></p></div>
 </div></section>
 
 <!-- 2. YANG BERUBAH -->
 <section id="aging" style="padding-top:0"><div class="wrap">
-  <div class="head"><p class="kicker">Yang sebenarnya berubah</p><h2>Yang menua itu isi badanmu.</h2><p class="lede">“Body age” bukan istilah marketing. Alat ukur body composition seperti Omron menghitungnya dari resting metabolic rate (RMR) kamu, sebagai panduan metabolic age. <span class="src-ref"><a href="#sumber">Sumber 11</a></span></p></div>
+  <div class="head"><h2>Yang menua itu isi badanmu.</h2><p class="lede">Body age itu angka beneran dari timbangan body composition. Alat kayak Omron ngitungnya dari resting metabolic rate (RMR) kamu, sebagai panduan metabolic age. <span class="src-ref"><a href="#sumber">Sumber 11</a></span></p></div>
 
   <div class="age">
-    <article class="agec reveal"><span class="tag">Mitos dulu</span><div class="bignum">20–50<small>an</small></div><p>Metabolisme tidak mendadak melambat di umur 30. Data lebih dari 6.600 orang dari 29 negara menunjukkan pengeluaran energi harian cukup stabil dari usia 20-an sampai 50-an. Baru turun sekitar 0,7% per tahun setelah usia 60. <span class="src-ref"><a href="#sumber">Sumber 9</a></span></p></article>
+    <article class="agec reveal"><span class="tag">Mitos dulu</span><div class="bignum">20–50<small>an</small></div><p>Metabolisme nggak mendadak melambat di umur 30. Data lebih dari 6.600 orang dari 29 negara menunjukkan pengeluaran energi harian cukup stabil dari usia 20-an sampai 50-an. Baru turun sekitar 0,7% per tahun setelah usia 60. <span class="src-ref"><a href="#sumber">Sumber 9</a></span></p></article>
     <article class="agec reveal"><span class="tag hot">Yang bergeser</span><div class="bignum">0,4–0,5<small>% / tahun</small></div><p>Massa otot orang di atas 65 tahun lebih rendah dari dewasa muda, rata-rata 0,47% per tahun pada pria dan 0,37% pada wanita. Kekuatan turun 2 sampai 5 kali lebih cepat dari massanya. <span class="src-ref"><a href="#sumber">Sumber 10</a></span></p></article>
     <article class="agec reveal"><span class="tag">Kenapa itu penting</span><div class="bignum">60–70<small>%</small></div><p>Sekitar 60 sampai 70% energi harian kita habis untuk metabolisme dasar, dan otot adalah salah satu penyumbang terbesarnya. Otot yang menyusut membuat “mesin” badan makin kecil. <span class="src-ref"><a href="#sumber">Sumber 11 dan 13</a></span></p></article>
   </div>
 
   <div class="lab">
     <div class="labc reveal">
-      <div><h3>Berat sama, isi beda</h3><p class="s">Dua orang bisa sama-sama 70 kg di timbangan. Yang satu lebih banyak lemak dan lebih sedikit otot. Timbangan tidak bisa membedakannya.</p></div>
+      <div><h3>Berat sama, isi beda</h3><p class="s">Dua orang bisa sama-sama 70 kg di timbangan. Yang satu lebih banyak lemak dan lebih sedikit otot. Timbangan nggak bisa membedakannya.</p></div>
       <div class="stk">
         <div><div class="who"><b>Orang A</b><span>70 kg</span></div><div class="seg"><i class="lean" style="--w:71.4%">lean mass 50</i><i class="fat" style="--w:28.6%">fat 20</i></div></div>
         <div><div class="who"><b>Orang B</b><span>70 kg</span></div><div class="seg"><i class="lean" style="--w:57.1%">lean mass 40</i><i class="fat" style="--w:42.9%">fat 30</i></div></div>
@@ -640,12 +641,11 @@ section{padding-block:clamp(56px,10vw,112px)}
     </div>
   </div>
 
-  <p class="take reveal">Makanya aku tidak mulai dari timbangan. Aku mulai dari mengukur isi badanmu, dari body fat, otot, visceral fat, sampai body age.</p>
+  <p class="take reveal">Makanya aku nggak mulai dari timbangan. Aku mulai dari mengukur isi badanmu, dari body fat, otot, visceral fat, sampai body age.</p>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
   <div class="common reveal">
-    <p class="kicker">Yang sama untuk semua jalan</p>
     <h3>Tiga hal yang menentukan hasilnya bertahan</h3>
     <div class="cg">
       <div><b>Protein cukup</b><p>Joint guideline organisasi obesitas dan gizi (2025) mengusulkan 1,2 sampai 1,6 gram per kg berat badan per hari saat menurunkan berat.</p></div>
@@ -661,8 +661,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 <section id="trme" style="padding-top:0"><div class="wrap">
   <div class="trme">
     <div class="intro reveal">
-      <p class="kicker">Yang aku pakai</p>
-      <h2>Sistem yang menyasar isi badanmu, bukan cuma timbangan.</h2>
+      <h2>Ini yang aku pakai sendiri, dan yang aku pakai <em>buat klien.</em></h2>
       <p>Aku memakai ageLOC® TRME® dari Nu Skin, program 90 hari yang menggabungkan suplemen, pola makan, dan aktivitas. Menurut Nu Skin, program ini menyasar tiga area weight management, yaitu metabolisme, otot, dan appetite control. Programnya dikembangkan dengan platform riset ageLOC milik mereka. <span class="src-ref"><a href="#sumber">Sumber 12 dan 13</a></span></p>
     </div>
 
@@ -714,7 +713,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 
     <div class="proof">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lau" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 42C9 36 6 23 11 9"/><path d="M29 42c10-6 13-19 8-33"/></g><g fill="currentColor"><ellipse cx="10" cy="15" rx="2" ry="4.2" transform="rotate(-25 10 15)"/><ellipse cx="9" cy="24" rx="2" ry="4.2" transform="rotate(-10 9 24)"/><ellipse cx="12" cy="33" rx="2" ry="4.2" transform="rotate(15 12 33)"/><ellipse cx="38" cy="15" rx="2" ry="4.2" transform="rotate(25 38 15)"/><ellipse cx="39" cy="24" rx="2" ry="4.2" transform="rotate(10 39 24)"/><ellipse cx="36" cy="33" rx="2" ry="4.2" transform="rotate(-15 36 33)"/></g></symbol></svg>
-      <div class="proof-h reveal"><p class="kicker">Science dan pengakuan</p><h3>Bukan cuma klaim. Ini yang bisa kamu cek sendiri.</h3></div>
+      <div class="proof-h reveal"><h3>Sumbernya aku taruh semua di bawah. Cek sendiri ya.</h3></div>
       <div class="wall reveal" role="list" aria-label="Published science dan award Nu Skin">
         <div class="wcol"><article class="pill aw m c1" style="--i:0"><svg class="lau" viewBox="0 0 48 48" aria-hidden="true"><use href="#lau"/></svg><span class="yr">2023 sampai 2026</span><b>NewBeauty Awards</b><span class="t">ageLOC LumiSpa iO, Best Facial Cleansing Device, 4 tahun berturut-turut</span></article><article class="pill aw s c3" style="--i:1"><svg class="lau" viewBox="0 0 48 48" aria-hidden="true"><use href="#lau"/></svg><span class="yr">2026</span><b>Gold, Health &amp; Wellness Awards</b><span class="t">LumiSpa iO, Best Device of the Year</span></article><article class="pill aw s c2" style="--i:2"><svg class="lau" viewBox="0 0 48 48" aria-hidden="true"><use href="#lau"/></svg><span class="yr">2023</span><b>Gold, Editor's Choice</b><span class="t">ageLOC TR90 (TRME), Global Makeup Awards ASIA</span></article></div>
         <div class="wcol"><article class="pill sc l" style="--i:3"><span class="tg">Science</span><span class="big">−5,1<small style="font-size:1rem"> cm</small></span><b>Vietnam Medical Journal, 2023</b><span class="t">ageLOC TR90 (TRME), 60 peserta, 90 hari, rata-rata lingkar pinggang</span></article><article class="pill rk m" style="--i:4"><span class="tg">Euromonitor</span><span class="big">#1</span><b>South Korea</b><span class="t">3 tahun berturut-turut, Pharmanex Weight Management and Wellbeing brand, 2021 sampai 2023</span></article></div>
@@ -934,7 +933,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 <li><b>Best Places to Work (tahun ke-6 berturut-turut)</b> · Nu Skin · <i>Direct Selling News</i></li>
 <li><b>Beauty device system brand, tahun ke-4 (2017 sampai 2020)</b> · Nu Skin · <i>Euromonitor International</i></li>
 </ul></details>
-          <p class="small">Beberapa entri yang datanya tidak konsisten di halaman sumber sengaja tidak dimasukkan. Award untuk tenaga kerja dan HR di Hong Kong (misalnya Manpower Developer, Good Employer Charter, Good MPF Employer) tidak ditampilkan di sini. Level tidak tertulis berarti halaman sumber tidak mencantumkan level.</p>
+          <p class="small">Beberapa entri yang datanya nggak konsisten di halaman sumber sengaja nggak dimasukkan. Award untuk tenaga kerja dan HR di Hong Kong (misalnya Manpower Developer, Good Employer Charter, Good MPF Employer) nggak ditampilkan di sini. Level nggak tertulis berarti halaman sumber nggak mencantumkan level.</p>
         </div>
       </details>
     </div>
@@ -943,14 +942,14 @@ section{padding-block:clamp(56px,10vw,112px)}
 
 <!-- 4. COACHING -->
 <section id="coaching" style="padding-top:0"><div class="wrap">
-  <div class="head"><p class="kicker">Yang membedakan</p><h2>Produknya cuma separuh cerita.</h2><p class="lede">Suplemen tidak membangun kebiasaan, dan program yang bagus tidak jalan kalau tidak ada yang menemani. Di sinilah aku bekerja.</p></div>
+  <div class="head"><h2>Produknya cuma separuh cerita.</h2><p class="lede">Jujur, produknya cuma separuh. Separuhnya lagi kebiasaan, dan itu yang aku temenin 90 hari.</p></div>
   <div class="cgrid">
-    <article class="cc reveal"><span class="n">01</span><h3>Diukur, bukan ditebak</h3><p>Body fat, otot, visceral fat, dan body age diukur pakai Omron HBF-375. Jadi progresmu kelihatan dari data, bukan dari perasaan.</p></article>
-    <article class="cc reveal"><span class="n">02</span><h3>Disesuaikan jadwalmu</h3><p>Pola makan dan protein yang muat di sela meeting, perjalanan dinas, dan urusan keluarga. Program yang cuma bagus di atas kertas tidak akan jalan.</p></article>
-    <article class="cc reveal"><span class="n">03</span><h3>Ditemani sampai jadi kebiasaan</h3><p>Ada check-in rutin dan ada yang menjawab saat kamu mentok. Ini bagian yang dulu tidak aku punya waktu turun sendiri.</p></article>
+    <article class="cc reveal"><span class="n">01</span><h3>Kita scan dulu badan kamu</h3><p>Body fat, otot, visceral fat, dan body age diukur pakai Omron HBF-375. Jadi progresmu kelihatan dari data, bukan dari perasaan.</p></article>
+    <article class="cc reveal"><span class="n">02</span><h3>Menunya ngikutin jadwal meeting kamu</h3><p>Pola makan dan protein yang muat di sela meeting, perjalanan dinas, dan urusan keluarga. Program yang cuma bagus di atas kertas nggak akan jalan.</p></article>
+    <article class="cc reveal"><span class="n">03</span><h3>Tiap minggu aku cek progress kamu</h3><p>Ada check-in rutin dan ada yang menjawab saat kamu mentok. Ini bagian yang dulu nggak aku punya waktu turun sendiri.</p></article>
   </div>
 
-  <div class="head" style="margin-bottom:clamp(20px,3vw,32px)"><p class="kicker">90 hari bareng aku</p><h3 style="font-size:clamp(1.5rem,3.4vw,2.2rem);letter-spacing:-.03em;line-height:1.12">Begini jalannya.</h3></div>
+  <div class="head" style="margin-bottom:clamp(20px,3vw,32px)"><h3>Begini jalannya.</h3></div>
   <div class="path reveal" id="path">
     <div class="node"><span class="dot">1</span><span class="when">Hari 0</span><h3>Baseline scan</h3><p>Body age, lemak, otot, dan visceral fat. Mulai dari tes gratis 3 menit.</p></div>
     <div class="node"><span class="dot">2</span><span class="when">Hari 1 sampai 15</span><h3>JumpStart</h3><p>Fase awal sistem TRME. Kita mulai ritme makan dan protein yang cocok untukmu.</p></div>
@@ -962,7 +961,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 
 <!-- 6. HASIL -->
 <section id="hasil" style="padding-top:0"><div>
-  <div class="head wrap"><p class="kicker">Hasil para coach kami</p><h2>Mereka juga mulai dari titik yang sama.</h2><p class="lede">Foto asli, angka asli, dan cerita mereka sendiri. Tap foto atau tarik garisnya buat bandingin.</p></div>
+  <div class="head wrap"><h2>Mereka juga mulai dari titik yang sama.</h2><p class="lede">Foto asli, angka asli, dan cerita mereka sendiri. Tap foto atau tarik garisnya buat bandingin.</p></div>
   <div id="results"></div>
   <div class="wrap"><div class="exec reveal">
     <div class="pair">
@@ -970,7 +969,6 @@ section{padding-block:clamp(56px,10vw,112px)}
       <figure><img src="/images/results/damai-after.jpg" width="640" height="800" loading="lazy" alt="Damai Putra Fitryan sesudah, 82 kg"><figcaption>After</figcaption></figure>
     </div>
     <div class="copy">
-      <p class="kicker">Coach #transformwithST</p>
       <div class="xn">−<span data-count="43" data-dec="0">43</span><small> kg</small></div>
       <h3>Damai Putra Fitryan, dulu music producer.</h3>
       <p>Waktu Covid, 4 temannya meninggal karena obesitas dan komorbid. Dia memutuskan berubah demi istri dan anaknya.</p>
@@ -983,7 +981,6 @@ section{padding-block:clamp(56px,10vw,112px)}
       <figure><img src="/images/results/carl-after.jpg" width="560" height="1003" loading="lazy" alt="Carl Garcia sesudah, 15 Juli 2026, 82,4 kg"><figcaption>After</figcaption></figure>
     </div>
     <div class="copy">
-      <p class="kicker">Dari tim manajemen Nu Skin</p>
       <div class="xn">−<span data-count="37.4" data-dec="1">37,4</span><small> kg</small></div>
       <h3>Turun dalam 6 bulan.</h3>
       <p><span class="nm">Carl Garcia</span>, Regional VP of Sales SEA &amp; Pacific, Nu Skin. 119,8 kg pada 15 Januari 2026, 82,4 kg pada 15 Juli 2026.</p>
@@ -1002,25 +999,25 @@ section{padding-block:clamp(56px,10vw,112px)}
     <div class="btns">
       <a class="btn primary" href="https://wa.me/628170241185?text=Halo%20AJ%2C%20aku%20baru%20buka%20halaman%20profil%20kamu%20dan%20mau%20ngobrol.">Chat AJ di WhatsApp</a>
       <a class="btn quiet" href="/aj/?utm_source=profil-aj&amp;utm_medium=halaman">Cek body age gratis</a>
+      <a class="tlink" href="https://www.youtube.com/@ajjonathanong" target="_blank" rel="noopener">Video aku di YouTube →</a>
     </div>
   </div>
   <div class="biz cloud reveal">
     <div>
-      <p class="kicker">Peluang</p>
-      <h3>Setiap orang berhak untuk peluang yang dinamis.</h3>
-      <p>Sebagian orang yang pernah memakai ini tertarik ikut membangun bisnisnya. Kalau itu kamu, kita bahas terbuka, dan hasil tiap orang berbeda. Peluang yang dinamis ini terbuka untuk siapa saja.</p>
+      <h3>Banyak klienku akhirnya ikut jadi coach.</h3>
+      <p>Penasaran gimana jalannya? Tanya aja ke aku.</p>
     </div>
-    <a class="btn quiet" href="https://wa.me/628170241185?text=Halo%20AJ%2C%20aku%20tertarik%20ngobrol%20soal%20peluangnya.">Ngobrol soal peluangnya</a>
+    <a class="btn quiet" href="https://wa.me/628170241185?text=Halo%20AJ%2C%20aku%20penasaran%20soal%20jadi%20coach.">Tanya soal jadi coach</a>
   </div>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
-  <div class="head"><p class="kicker">FAQ</p><h2>Sebelum kamu tanya.</h2></div>
+  <div class="head"><h2>Sebelum kamu tanya.</h2></div>
   <div class="faq">
-    <details><summary>TRME itu obat anti-aging?</summary><p>Bukan. TRME adalah weight management program dari Nu Skin yang berisi suplemen, pola makan, dan aktivitas. Yang aku jelaskan di halaman ini adalah aging dari body composition, yaitu otot dan lemak, yang bisa diukur. Aku tidak mengklaim TRME membalik aging atau mengobati penyakit.</p></details>
+    <details><summary>TRME itu obat anti-aging?</summary><p>Bukan. TRME adalah weight management program dari Nu Skin yang berisi suplemen, pola makan, dan aktivitas. Yang aku jelaskan di halaman ini adalah aging dari body composition, yaitu otot dan lemak, yang bisa diukur. Aku nggak mengklaim TRME membalik aging atau mengobati penyakit.</p></details>
     <details><summary>Aku sedang atau berencana pakai GLP-1. Masih cocok?</summary><p>Keputusan soal obat ada di kamu dan dokter kamu. Yang bisa aku bantu adalah bagian kebiasaannya, yaitu protein, gerak, dan mengukur body composition. Guideline para ahli juga menyarankan protein cukup dan latihan beban bersama terapi ini. Soal obatnya, ikuti arahan dokter. <a href="https://wa.me/628170241185?text=Halo%20AJ%2C%20aku%20lagi%20mempertimbangkan%20GLP-1%20dan%20mau%20ngobrol%20soal%20kebiasaan%20yang%20perlu%20aku%20bangun.">Tanya aku lewat WhatsApp</a></p></details>
     <details><summary>Ini pengganti dokter atau dokter gizi?</summary><p>Bukan. Aku coach, bukan tenaga medis. Kalau kamu punya kondisi medis, sedang hamil, atau minum obat rutin, mulai dari dokter kamu. Keduanya bisa berjalan berdampingan.</p></details>
-    <details><summary>Kenapa aku harus percaya?</summary><p>Nggak perlu percaya begitu saja. Lihat angka dan foto asli di atas, termasuk hasil para coach lain. Aku juga terbuka bahwa aku Distributor Nu Skin Resmi dan bahwa studi TRME yang kusebut adalah studi internal Nu Skin. Ukur dulu, baru ubah, jadi progresnya kelihatan dari data.</p></details>
+    <details><summary>Kenapa aku harus percaya?</summary><p>Nggak perlu percaya begitu aja. Lihat angka dan foto asli di atas, termasuk hasil para coach lain. Aku juga terbuka bahwa aku Distributor Nu Skin Resmi dan bahwa studi TRME yang kusebut adalah studi internal Nu Skin. Ukur dulu, baru ubah, jadi progresnya kelihatan dari data.</p></details>
   </div>
 </div></section>
 
@@ -1040,10 +1037,10 @@ section{padding-block:clamp(56px,10vw,112px)}
       <li>Pontzer H, et al. Daily energy expenditure through the human life course. Science, 2021. <a href="https://dupri.duke.edu/news-events/news/pontzer-and-colleagues-explore-how-metabolism-changes-throughout-life-course" rel="noopener">Ringkasan Duke</a></li>
       <li>Sarcopenia, dynapenia, and the impact of advancing age on human skeletal muscle size and strength; a quantitative review. Frontiers in Physiology, 2012. <a href="https://pubmed.ncbi.nlm.nih.gov/22934016/" rel="noopener">PubMed</a></li>
       <li>Omron Healthcare Asia Pacific, FAQ pengelolaan berat badan: definisi body age, metabolisme istirahat, dan skala visceral fat. <a href="https://www.omronhealthcare-ap.com/ap/faqs/weight-management" rel="noopener">omronhealthcare-ap.com</a></li>
-      <li>Nu Skin, Product Information Page ageLOC TRMe 90-Day Program (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/MY_ageLOC-TRME%20SYSTEM-PIP.pdf" rel="noopener">nuskin.com</a></li>
-      <li>Nu Skin, TRMe Program Training (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/TRME-Program-Training_MY_Final_EN.pdf" rel="noopener">nuskin.com</a></li>
+      <li>Nu Skin, Product Information Page ageLOC® TRME® 90-Day Program (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/MY_ageLOC-TRME%20SYSTEM-PIP.pdf" rel="noopener">nuskin.com</a></li>
+      <li>Nu Skin, TRME® Program Training (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/TRME-Program-Training_MY_Final_EN.pdf" rel="noopener">nuskin.com</a></li>
       <li>Nu Skin (2023). A Clinical Study in Healthy Volunteers (BMI ≥ 27,5 dan ≤ 40 kg/m²) to Assess the Efficacy and Safety of a 12-Week Weight Management Program. Studi internal Nu Skin, 64 peserta.</li>
-      <li>Nu Skin, Product Information Page ageLOC TRMe System (Singapura), daftar 22 referensi. <a href="https://www.nuskin.com/content/dam/sea/sg/products/PIP/ageLOC-TRME%20SYSTEM-PIP%20SG.pdf" rel="noopener">nuskin.com</a></li>
+      <li>Nu Skin, Product Information Page ageLOC® TRME® System (Singapura), daftar 22 referensi. <a href="https://www.nuskin.com/content/dam/sea/sg/products/PIP/ageLOC-TRME%20SYSTEM-PIP%20SG.pdf" rel="noopener">nuskin.com</a></li>
       <li>Vũ MH, Nguyễn TLP, Nguyễn TTT. Hiệu quả hỗ trợ giảm cân của bộ sản phẩm thực phẩm chức năng ageLOC TR90 trên người thừa cân, béo phì nguyên phát. Tạp chí Y học Việt Nam (Vietnam Medical Journal), 2023. 60 peserta, 90 hari, tanpa kelompok pembanding. Abstrak tidak mencantumkan pendanaan. <a href="https://tapchiyhocvietnam.vn/index.php/vmj/article/view/4590" rel="noopener">tapchiyhocvietnam.vn</a></li>
       <li>Nu Skin, Product, Workplace and Humanitarian Awards. Euromonitor: tahun peringkat tidak dicantumkan di halaman tersebut. <a href="https://www.nuskin.com/content/corpcom/en_US/newsroom/news1/Nu-Skin-Awards.html" rel="noopener">nuskin.com</a></li>
       <li>Liputan6, Nu Skin rilis program pengelolaan berat badan teruji klinis (kutipan Dr. Joseph Chang, Chairman Nu Skin Scientific Advisory Board). <a href="https://www.liputan6.com/citizen6/read/5877496/tren-gaya-hidup-sehat-nu-skin-rilis-program-pengelolaan-berat-badan-teruji-klinis" rel="noopener">liputan6.com</a></li>
@@ -1051,7 +1048,7 @@ section{padding-block:clamp(56px,10vw,112px)}
       <li>Nu Skin Hong Kong, Company Awards (daftar lengkap award produk dan perusahaan, 2020 sampai 2026). Beberapa entri di halaman itu saling bertentangan dan tidak aku masukkan. <a href="https://www.nuskin.com/en_HK/about/company/Company_Awards.html" rel="noopener">nuskin.com</a></li>
     </ol>
   </details>
-  <nav><a href="/">#transformwithST</a><a href="/privacy/">Privacy Policy</a></nav>
+  <nav><a href="/">#transformwithST</a><a href="https://www.youtube.com/@ajjonathanong" target="_blank" rel="noopener">YouTube</a><a href="/privacy/">Privacy Policy</a></nav>
   <span>© #transformwithST. Konten edukasi, bukan nasihat medis. Suplemen bukan obat. Hasil tiap orang beda-beda.</span>
 </div></footer>
 

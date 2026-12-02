@@ -1,21 +1,22 @@
 /* Colour palettes for the #transformwithST pages. One block per palette.
    A coach picks theirs with `palette:'rose'` in assets/site.js (COACHES). To add a palette, copy a block,
    rename it, change the colours. Nothing else needs to change.
-   head = headlines (kept near black on every palette), ink = body text, accent/cta = links and pill buttons,
-   accent-soft = a pale tint of the accent, sky/cloud = soft panels (neutral grey on every palette),
-   pop = the one bright accent used by the product pages (main button, highlighted phrase). */
-:root{ /* sky: the default blue */
-  --head:#111111;--ink:#1C1C1C;--accent:#2F55D4;--accent-soft:#EEF1FB;--cta:#2F55D4;--cta-hover:#2547B8;--cta-ink:#FFFFFF;
-  --sky:#F3F3F1;--sky-line:#E2E2DE;--cloud:#F3F3F1;--cloud-line:#E2E2DE;--lift:0 1px 2px rgba(0,0,0,.05);
-  --pop:#F97316;--pop-hover:#FB8B33;--pop-ink:#172554;--pop-glow:rgba(249,115,22,.28);--hl:#2F55D4;--d-orange:#F97316;
+   head = headlines, ink = body text, accent/cta = links and pill buttons, accent-soft = a pale tint of the accent,
+   sky/cloud = soft panels (warm sand on every palette), em = the italic emphasis colour in headlines,
+   pop = the main button on the product pages. The default ("sky", AJ's) is the Editorial look: navy on off-white,
+   orange italic emphasis. */
+:root{ /* sky: the default, Editorial navy */
+  --head:#172554;--ink:#1d2640;--accent:#172554;--accent-soft:#EEEAE0;--cta:#172554;--cta-hover:#24357a;--cta-ink:#F6F3EC;
+  --sky:#EEEAE0;--sky-line:rgba(23,37,84,.14);--cloud:#EEEAE0;--cloud-line:rgba(23,37,84,.14);--lift:none;
+  --pop:#172554;--pop-hover:#24357a;--pop-ink:#F6F3EC;--pop-glow:transparent;--hl:#172554;--em:#EA6A12;--d-orange:#EA6A12;
 }
 :root[data-palette="rose"]{ /* rose */
-  --head:#111111;--ink:#1C1C1C;--accent:#C2417A;--accent-soft:#FBEEF4;--cta:#C2417A;--cta-hover:#A8346A;--cta-ink:#FFFFFF;
-  --sky:#F3F3F1;--sky-line:#E2E2DE;--cloud:#F3F3F1;--cloud-line:#E2E2DE;--lift:0 1px 2px rgba(0,0,0,.05);
-  --pop:#F4845F;--pop-hover:#F79877;--pop-ink:#3B1A2B;--pop-glow:rgba(244,132,95,.30);--hl:#C2417A;--d-orange:#F4845F;
+  --head:#3B1A2B;--ink:#2A1F26;--accent:#A8346A;--accent-soft:#F6E6EC;--cta:#A8346A;--cta-hover:#8E2B59;--cta-ink:#FFFFFF;
+  --sky:#EEEAE0;--sky-line:rgba(59,26,43,.14);--cloud:#EEEAE0;--cloud-line:rgba(59,26,43,.14);--lift:none;
+  --pop:#A8346A;--pop-hover:#8E2B59;--pop-ink:#FFFFFF;--pop-glow:transparent;--hl:#A8346A;--em:#C2417A;--d-orange:#F4845F;
 }
 :root[data-palette="sage"]{ /* sage green */
-  --head:#111111;--ink:#1C1C1C;--accent:#267657;--accent-soft:#E9F3EE;--cta:#267657;--cta-hover:#1F6048;--cta-ink:#FFFFFF;
-  --sky:#F3F3F1;--sky-line:#E2E2DE;--cloud:#F3F3F1;--cloud-line:#E2E2DE;--lift:0 1px 2px rgba(0,0,0,.05);
-  --pop:#F97316;--pop-hover:#FB8B33;--pop-ink:#16372C;--pop-glow:rgba(249,115,22,.28);--hl:#267657;--d-orange:#F97316;
+  --head:#16372C;--ink:#1F2A25;--accent:#1F6048;--accent-soft:#E3EEE6;--cta:#1F6048;--cta-hover:#174D3A;--cta-ink:#FFFFFF;
+  --sky:#EEEAE0;--sky-line:rgba(22,55,44,.14);--cloud:#EEEAE0;--cloud-line:rgba(22,55,44,.14);--lift:none;
+  --pop:#1F6048;--pop-hover:#174D3A;--pop-ink:#FFFFFF;--pop-glow:transparent;--hl:#1F6048;--em:#C2410C;--d-orange:#EA6A12;
 }

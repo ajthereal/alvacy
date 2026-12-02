@@ -18,7 +18,7 @@
 <link href="/images/icon.svg?v=2" rel="icon" type="image/svg+xml"/>
 <link href="/images/icon-192.png?v=2" rel="icon" sizes="192x192" type="image/png"/>
 <link href="/images/apple-touch-icon.png?v=2" rel="apple-touch-icon"/>
-<meta content="#1E3A8A" name="theme-color"/>
+<meta content="#F6F3EC" name="theme-color"/>
 <meta content="profile" property="og:type"/>
 <meta content="#transformwithST" property="og:site_name"/>
 <meta content="AJ Jonathan · 饮食运动都做了，身体还是不听话？" property="og:title"/>
@@ -43,7 +43,7 @@ try{localStorage.setItem('alv-coach','aj')}catch(e){}
 <link href="/assets/results.css?v=1795742322" rel="stylesheet"/>
 <style>
 .lang{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--cloud);border:1px solid var(--cloud-line)}
-.site-nav .lang a{font-size:.74rem;font-weight:700;letter-spacing:.02em;padding:5px 8px;border-radius:99px;color:var(--muted);line-height:1}
+.site-nav .lang a{min-height:28px;display:inline-flex;align-items:center;font-size:.75rem;font-weight:700;letter-spacing:.02em;padding:5px 8px;border-radius:99px;color:var(--muted);line-height:1}
 .site-nav .lang a[aria-current]{background:var(--surface);color:var(--head);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 html[lang^="zh"] body{font-family:"Inter Tight","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif}
 html[lang^="zh"] h1,html[lang^="zh"] h2,html[lang^="zh"] h3,html[lang^="zh"] b,html[lang^="zh"] blockquote,html[lang^="zh"] .lede{letter-spacing:0!important}
@@ -52,7 +52,8 @@ html[lang^="zh"] p,html[lang^="zh"] li,html[lang^="zh"] dd{line-height:1.75}
 .btn.primary{background:var(--pop);color:var(--pop-ink);box-shadow:0 6px 18px var(--pop-glow)}
 .btn.primary:hover{background:var(--pop-hover)}
 section{padding-block:clamp(56px,10vw,112px)}
-.head{display:grid;gap:14px;max-width:720px;margin:0 auto clamp(28px,5vw,48px);text-align:center;justify-items:center}
+.head{display:grid;gap:14px;max-width:1120px;margin:0 auto clamp(28px,5vw,48px);text-align:left;justify-items:start}
+.head h2,.head h3,.head .lede{max-width:720px}
 .head .lede{max-width:580px}
 .src-ref{font-size:.78rem;color:var(--muted);line-height:1.4}
 .src-ref a{color:var(--muted)}
@@ -63,10 +64,10 @@ section{padding-block:clamp(56px,10vw,112px)}
 @media (max-width:1152px){ .trail{margin-inline:12px;padding-inline:8px} }
 .segs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
 .segs a{display:block;height:18px;position:relative;-webkit-tap-highlight-color:transparent}
-.segs a::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:99px;background:rgba(0,0,0,.14)}
+.segs a::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:99px;background:rgba(23,37,84,.14)}
 .segs i{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:99px;background:var(--pop);transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
 .segs a[aria-current="step"]::before{background:rgba(0,0,0,.26)}
-.where{margin:0;font-size:.74rem;line-height:1;color:var(--head);background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:99px;padding:6px 12px;box-shadow:var(--lift);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.where{margin:0;font-size:.75rem;line-height:1;color:var(--head);background:rgba(246,243,236,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:99px;padding:6px 12px;box-shadow:var(--lift);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .where b{font-family:var(--f-mono);font-weight:500}
 .where span{color:var(--muted)}
 .readtime{font-size:.85rem;color:var(--muted)}
@@ -81,20 +82,16 @@ section{padding-block:clamp(56px,10vw,112px)}
 
 /* hero: bidang sky dengan cahaya yang bergerak, kartu hasil naik dari tepi bawah */
 .hero-wrap{padding:12px 12px 0}
-.hero{position:relative;max-width:1240px;margin:0 auto;border-radius:var(--r-lg);background:var(--sky);border:1px solid var(--sky-line);box-shadow:var(--rim);
-  padding:clamp(48px,9vw,104px) 20px 0;display:grid;justify-items:center;text-align:center;gap:20px;overflow:hidden;isolation:isolate}
-.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.75;pointer-events:none}
-.hero::before{width:560px;height:560px;left:-120px;top:20%;background:radial-gradient(circle,#BFD3FA 0%,rgba(191,211,250,0) 70%);animation:drift1 16s ease-in-out infinite alternate}
-.hero::after{width:520px;height:520px;right:-120px;top:-6%;background:radial-gradient(circle,#FFD9B8 0%,rgba(255,217,184,0) 70%);animation:drift2 19s ease-in-out infinite alternate}
+.hero{position:relative;max-width:1120px;margin:0 auto;padding:clamp(32px,8vw,96px) 8px 0;display:grid;justify-items:start;text-align:left;gap:20px;overflow:hidden;isolation:isolate}
+.hero h1{font-size:clamp(2.9rem,12vw,5rem);line-height:.98}
 @keyframes drift1{to{transform:translate(120px,-60px) scale(1.15)}}
 @keyframes drift2{to{transform:translate(-140px,80px) scale(1.1)}}
 .hero h1{max-width:900px}
-.hero h1 em{font-style:normal;color:var(--hl)}
 .hero .lede{max-width:640px}
-.hero .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
-.hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:.85rem;color:var(--muted)}
+.hero .ctas{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin-top:4px}
+.hero .meta{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;font-size:.85rem;color:var(--muted)}
 .hero .meta span{display:inline-flex;align-items:center;gap:6px}
-.hero .meta span::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--d-teal)}
+.hero .meta span::before{content:"";width:5px;height:5px;border-radius:99px;background:var(--em)}
 .hstage{position:relative;width:min(100%,430px);margin-top:clamp(20px,4vw,40px)}
 .device{width:100%;background:var(--surface);border:1px solid var(--sky-line);border-bottom:0;
   border-radius:40px 40px 0 0;box-shadow:var(--lift-img),inset 0 0 24px var(--surface);padding:26px 24px 28px;display:grid;gap:16px;text-align:left}
@@ -112,13 +109,18 @@ section{padding-block:clamp(56px,10vw,112px)}
 .score p.verdict{font-size:.92rem;font-weight:600;color:var(--head);line-height:1.35;margin-top:4px}
 .ideals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ibx{display:grid;gap:3px;padding:10px 10px 9px;border-radius:14px;background:var(--cloud);border:1px solid var(--cloud-line)}
-.ibx span{font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ibx span{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .ibx b{font-family:var(--f-mono);font-weight:500;font-size:1.05rem;color:var(--head);letter-spacing:-.03em;white-space:nowrap}
-.ibx b small{font-size:.62rem;color:var(--muted);letter-spacing:0}
-.ibx em{font-style:normal;font-size:.7rem;color:var(--muted);white-space:nowrap}
+.ibx b small{font-size:.75rem;color:var(--muted);letter-spacing:0}
+.ibx em{font-style:normal;font-size:.75rem;color:var(--muted);white-space:nowrap}
 .device .foot{font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 .ring{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--v));transition:stroke-dashoffset 1.6s var(--ease)}
 .js .device:not(.in) .ring{stroke-dashoffset:100}
+.lcd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.device .lcd .lcd-num svg{height:64px}
+.device .lcd .lcd-row svg{height:20px;display:inline-block;vertical-align:middle}
+.device .lcd .lcd-d{display:inline-block}
+.device .lcd .lcd-row>span{display:flex;align-items:center;gap:6px}
 .fchip{position:absolute;display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.92);border:1px solid var(--sky-line);box-shadow:var(--lift-img);
   font-size:.82rem;color:var(--muted);text-align:left;line-height:1.3;animation:bob 6s ease-in-out infinite}
 .fchip b{display:block;font-family:var(--f-mono);font-weight:500;font-size:1.05rem;color:var(--head);letter-spacing:-.03em}
@@ -151,8 +153,9 @@ section{padding-block:clamp(56px,10vw,112px)}
 @media (max-width:760px){ .me{grid-template-columns:1fr} .ba figure:last-child{transform:none} }
 
 /* bukti: enam jalan */
-.sub{text-align:center;max-width:660px;margin:clamp(56px,8vw,96px) auto clamp(24px,4vw,36px);display:grid;gap:12px;justify-items:center}
-.sub h3{font-size:clamp(1.5rem,3.4vw,2.2rem);letter-spacing:-.03em;line-height:1.12}
+.sub{text-align:left;max-width:1120px;margin:clamp(56px,8vw,96px) auto clamp(24px,4vw,36px);display:grid;gap:12px;justify-items:start}
+.sub h3,.common h3,.head h3,.proof-h h3{font-family:var(--f-serif)!important;font-weight:400!important;font-size:clamp(2rem,7.4vw,2.8rem)!important;letter-spacing:-.01em!important;line-height:1.02!important}
+.sub p{max-width:660px}
 .sub p{color:var(--muted)}
 .bars{display:grid;gap:12px}
 .bar{display:grid;gap:5px}
@@ -176,7 +179,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .mp h3{font-size:clamp(1.4rem,3vw,1.9rem);letter-spacing:-.03em;line-height:1.12}
 .mp-sub{font-size:.9rem;color:var(--muted);margin-top:4px}
 .mp dl{margin:18px 0 0;display:grid;gap:16px}
-.mp dt{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.mp dt{font-size:.75rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .mp dd{margin:3px 0 0;font-size:.97rem;line-height:1.55;color:var(--ink)}
 .mp-data{display:grid;gap:14px;align-content:start;padding:clamp(18px,2.5vw,26px);background:var(--cloud);border:1px solid var(--cloud-line);border-radius:var(--r);box-shadow:var(--rim)}
 .mp-data p{font-size:.92rem;line-height:1.55;color:var(--ink)}
@@ -191,7 +194,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .trio>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
 .trio .v{font-family:var(--f-mono);font-size:1.5rem;letter-spacing:-.04em;color:var(--head)}
 .trio p{font-size:.86rem!important;line-height:1.4!important;color:var(--muted)!important}
-.mp .tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--pop);color:var(--pop-ink);margin-bottom:10px}
+.mp .tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--pop);color:var(--pop-ink);margin-bottom:10px}
 .mp.me-panel{background:#111111;border-color:#111111}
 .mp.me-panel h3{color:#fff}
 .mp.me-panel .mp-sub,.mp.me-panel dt{color:#9FB0D6}
@@ -204,14 +207,14 @@ section{padding-block:clamp(56px,10vw,112px)}
 .ways.tabs-on .mp.on{display:grid;animation:mpin .5s var(--ease)}
 @keyframes mpin{from{opacity:0;transform:translateY(12px)}}
 .js .reveal:not(.in) .bar .t i{transform:scaleX(0)}
-.pivot{margin:clamp(20px,3vw,32px) auto 0;max-width:860px;text-align:center;padding:clamp(26px,4vw,40px);background:var(--sky);border:1px solid var(--sky-line);border-radius:var(--r-lg);box-shadow:var(--rim)}
-.pivot p{font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.45;font-weight:600;letter-spacing:-.02em;color:var(--head)}
-.pivot p em{font-style:normal;color:var(--hl)}
+.pivot{margin:clamp(20px,3vw,32px) auto 0;max-width:860px;text-align:left;padding:clamp(26px,4vw,40px);background:var(--sky);border:1px solid var(--sky-line);border-radius:var(--r-lg);box-shadow:var(--rim)}
+.pivot p{font-family:var(--f-serif);font-size:clamp(1.6rem,5.6vw,2.2rem);line-height:1.2;font-weight:400;color:var(--head)}
+.pivot p em{font-style:italic;color:var(--em)}
 
 /* aging */
 .age{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .agec{padding:26px;display:grid;gap:12px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-.agec .tag{justify-self:start;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--cloud);color:var(--muted)}
+.agec .tag{justify-self:start;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--cloud);color:var(--muted)}
 .agec .tag.hot{background:var(--warm-soft);color:var(--hl)}
 .agec p{font-size:.95rem;line-height:1.55}
 @media (max-width:900px){ .age{grid-template-columns:1fr} }
@@ -246,7 +249,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .zl{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
 .zl span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .zl .g::before{background:#34D399}.zl .a::before{background:#FBBF24}.zl .r::before{background:#F87171}
-.take{margin:clamp(28px,4vw,44px) auto 0;max-width:820px;text-align:center;font-size:clamp(1.1rem,2.2vw,1.35rem);line-height:1.5;font-weight:600;letter-spacing:-.015em;color:var(--head)}
+.take{margin:clamp(28px,4vw,44px) auto 0;max-width:1120px;text-align:left;font-family:var(--f-serif);font-style:italic;font-size:clamp(1.6rem,5.6vw,2.2rem);line-height:1.2;font-weight:400;color:var(--head)}
 
 /* TRME */
 .trme{position:relative;max-width:1120px;margin:0 auto;padding:clamp(26px,4vw,52px);border-radius:var(--r-lg);background:linear-gradient(135deg,#E8F0FD 0%,#EDEAFB 55%,#FDEFE4 100%);border:1px solid var(--sky-line);box-shadow:var(--rim);display:grid;gap:clamp(24px,4vw,40px)}
@@ -286,7 +289,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:clamp(36px,6vw,64px)}
 .cc{padding:28px;display:grid;gap:12px;align-content:start;background:var(--cloud);border:1px solid var(--cloud-line);border-radius:var(--r);box-shadow:var(--rim);transition:transform .3s var(--ease)}
 .cc:hover{transform:translateY(-4px)}
-.cc .n{font-family:var(--f-mono);font-size:.9rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 12px;justify-self:start}
+.cc .n{font-family:var(--f-mono);font-size:.85rem;color:var(--head);justify-self:start}
 .cc h3{font-size:1.3rem;letter-spacing:-.025em;margin-top:4px}
 .cc p{font-size:.95rem;color:var(--muted);line-height:1.55}
 @media (max-width:860px){ .cgrid{grid-template-columns:1fr} }
@@ -330,12 +333,16 @@ section{padding-block:clamp(56px,10vw,112px)}
 #hasil{padding-top:0}
 
 /* penutup */
-.door{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:#111111;color:#F3F3F1;border-radius:var(--r-lg);padding:clamp(28px,5vw,56px)}
-.door h2{color:#fff;font-size:clamp(1.8rem,4.4vw,2.8rem)}
-.door p{color:#C9C9C5;margin-top:12px;max-width:34em}
+.door{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--head);color:var(--bg);border-radius:var(--r-lg);padding:clamp(28px,5vw,56px)}
+.door h2{color:var(--bg);font-size:clamp(1.8rem,4.4vw,2.8rem)}
+.door p{color:rgba(246,243,236,.82);margin-top:12px;max-width:34em}
 .door .btns{display:grid;gap:10px}
-.door .btn.quiet{background:transparent;border-color:#8A8A86;color:#F3F3F1}
-.door .btn.quiet:hover{border-color:#F3F3F1}
+.door .btn.primary{background:var(--bg);color:var(--head)}
+.door .btn.primary:hover{background:#FFFFFF;color:var(--head)}
+.door .btn.quiet{background:transparent;border-color:rgba(246,243,236,.6);color:var(--bg)}
+.door .btn.quiet:hover{border-color:var(--bg);background:rgba(246,243,236,.1);color:var(--bg)}
+.door .tlink{color:var(--bg);justify-self:start}
+.door :focus-visible{outline-color:var(--bg)}
 @media (max-width:760px){ .door{grid-template-columns:1fr} }
 .biz{max-width:1120px;margin:12px auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:clamp(24px,4vw,40px)}
 .biz h3{font-size:1.4rem;letter-spacing:-.025em;margin-top:6px}
@@ -386,9 +393,9 @@ section{padding-block:clamp(56px,10vw,112px)}
 .pill.aw.c3{background:linear-gradient(170deg,#F5F2FD,#E6E0FA)}
 .pill.aw.c4{background:linear-gradient(170deg,#F0FAF6,#D9F0E6)}
 .pill.rk{background:linear-gradient(170deg,#0E7C86,#0F9B8E);color:#fff;border-color:transparent}
-.pill.rk .tg{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:auto}
+.pill.rk .tg{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:auto}
 .pill.sc{background:linear-gradient(170deg,#1E3A8A,#111111);color:#fff;border-color:transparent}
-.pill.sc .tg{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.14);margin-bottom:auto}
+.pill.sc .tg{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.14);margin-bottom:auto}
 .pill:hover{transform:translateY(-3px)}
 .wall.in .pill:hover{transform:translateY(-3px)}
 .wallnote{font-size:.85rem;line-height:1.5;color:var(--muted);max-width:760px}
@@ -408,7 +415,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 .proof .rl li{padding-left:14px;position:relative}
 .proof .rl li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--d-teal)}
 .proof .al b{color:var(--head);font-weight:600}
-.proof .lv{display:inline-block;margin-right:6px;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--cloud);border:1px solid var(--cloud-line);color:var(--accent);white-space:nowrap}
+.proof .lv{display:inline-block;margin-right:6px;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--cloud);border:1px solid var(--cloud-line);color:var(--accent);white-space:nowrap}
 .proof .rg{margin-top:8px;color:var(--head)}
 .proof .small{font-size:.8rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){ .pill{opacity:1;transform:none;transition:none} }
@@ -418,11 +425,11 @@ section{padding-block:clamp(56px,10vw,112px)}
 .exec .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .exec figure{margin:0;position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:.8;background:var(--surface);box-shadow:var(--lift-img)}
 .exec img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
-.exec figcaption{position:absolute;left:8px;top:8px;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--head)}
+.exec figcaption{position:absolute;left:8px;top:8px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--head)}
 .exec.tall figure{aspect-ratio:.545}.exec.tall img{object-position:50% 100%}
 .exec+.exec{margin-top:16px}
 .exec .copy{display:grid;gap:12px}
-.exec .xn{font-family:var(--f-mono);font-size:clamp(2.8rem,7vw,4.2rem);letter-spacing:-.05em;color:var(--head);line-height:1}
+.exec .xn{font-family:var(--f-serif);font-size:clamp(3.4rem,12vw,5rem);letter-spacing:-.01em;color:var(--em);line-height:1}
 .exec .xn small{font-size:1.1rem;color:var(--muted);letter-spacing:0}
 .exec h3{font-size:clamp(1.25rem,2.6vw,1.6rem);letter-spacing:-.02em}
 .exec p{color:var(--muted);line-height:1.55;font-size:.95rem}
@@ -453,8 +460,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 <main>
 <!-- HERO -->
 <div class="hero-wrap"><div class="hero">
-<p class="kicker">你好，我是AJ · #transformwithST 教练</p>
-<h1>饮食控制了，运动也做了，为什么身体 <em>还是不听话？</em></h1>
+<h1>饮食控制了，运动也做了，身体却 <em>还是不听话？</em></h1>
 <p class="lede">因为随着年龄增长，真正改变的是你的身体成分（body composition），而只管热量或进食时间的饮食法很少触及这一点。我通过营养和生活方式教练，帮你测量并改善它。我自己的故事？我瘦了18公斤。</p>
 <div class="ctas">
 <a class="btn primary" href="https://wa.me/628170241185?text=%E4%BD%A0%E5%A5%BDAJ%EF%BC%8C%E6%88%91%E5%88%9A%E6%89%93%E5%BC%80%E4%BD%A0%E7%9A%84%E4%B8%AA%E4%BA%BA%E9%A1%B5%E9%9D%A2%EF%BC%8C%E6%83%B3%E8%81%8A%E8%81%8A%E3%80%82">通过WhatsApp聊聊</a>
@@ -468,6 +474,10 @@ section{padding-block:clamp(56px,10vw,112px)}
 <div aria-label="AJ的真实成果" class="device reveal" role="group">
 <div class="top"><span class="label">AJ的真实成果</span><span class="who">90天</span></div>
 <div class="prof"><img alt="AJ的照片" height="192" src="/images/coach-aj-face.jpg" width="192"/><div><b>AJ Jonathan Ong</b><span>#transformwithST 教练</span></div></div>
+<div class="lcd" id="ajLcd">
+<div class="lcd-num"><span data-from="85.1" data-lcd="" data-to="67"><span class="lcd-sr">67</span><span aria-hidden="true" class="lcd-d"></span></span><span class="u">kg</span></div>
+<div class="lcd-row"><span>体脂率 <span data-from="23.7" data-lcd="" data-to="9.9"><span class="lcd-sr">9.9</span><span aria-hidden="true" class="lcd-d"></span></span> %</span><span>内脏脂肪 <span data-from="13.5" data-lcd="" data-to="5.5"><span class="lcd-sr">5.5</span><span aria-hidden="true" class="lcd-d"></span></span></span><span>Omron HBF-375</span></div>
+</div>
 <div class="score">
 <svg aria-label="Body fat turun dari 23,7 persen menjadi 9,9 persen" role="img" viewbox="0 0 112 112"><circle cx="56" cy="56" fill="none" r="48" stroke="var(--d-track)" stroke-width="10"></circle><circle class="ring" cx="56" cy="56" fill="none" pathlength="100" r="48" stroke="var(--d-orange)" stroke-linecap="round" stroke-opacity=".38" stroke-width="10" style="--v:23.7" transform="rotate(-90 56 56)"></circle><circle class="ring" cx="56" cy="56" fill="none" pathlength="100" r="48" stroke="var(--d-teal)" stroke-linecap="round" stroke-width="10" style="--v:9.9" transform="rotate(-90 56 56)"></circle></svg>
 <div><div class="big"><span data-count="9.9" data-dec="1" data-from="23.7">9.9</span><small>%</small></div><p class="verdict">体脂率原为23.7%，肌肉增加。</p></div>
@@ -487,7 +497,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></div>
 <!-- 1. YANG SUDAH DICOBA -->
 <section id="dicoba"><div class="wrap">
-<div class="head"><p class="kicker">我也曾站在你的位置</p><h2>我什么方法都试过。</h2><p class="lede">每次太太怀孕，我也跟着“怀孕”。后来越来越胖，我就自己试着减。</p></div>
+<div class="head"><h2>我什么方法都试过。</h2><p class="lede">每次太太怀孕，我也跟着“怀孕”。后来越来越胖，我就自己试着减。</p></div>
 <div class="me">
 <div class="ba reveal">
 <figure><img alt="AJ在方案开始前的照片" height="588" loading="lazy" src="/images/results/aj-before.jpg" width="470"/><figcaption>之前</figcaption></figure>
@@ -499,7 +509,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 <p class="who">AJ Jonathan Ong，#transformwithST Master Coach。</p>
 </div>
 </div>
-<div class="sub" id="jalan"><p class="kicker">最常见的做法</p><h3>六条路，数据怎么说。</h3><p>每一种都有它的位置。逐个点开，看它做什么、研究怎么说、常缺少什么。</p></div>
+<div class="sub" id="jalan"><h3>六条路，数据怎么说。</h3><p>每一种都有它的位置。逐个点开，看它做什么、研究怎么说、常缺少什么。</p></div>
 <div class="ways reveal" id="ways">
 <div aria-label="减重的方法" class="tabs" role="tablist">
 <button data-t="olahraga" role="tab" type="button">运动</button>
@@ -588,7 +598,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></section>
 <!-- 2. YANG BERUBAH -->
 <section id="aging" style="padding-top:0"><div class="wrap">
-<div class="head"><p class="kicker">真正在变的是什么</p><h2>老化的是你身体的内在成分。</h2><p class="lede">“Body age”不是营销用语。像 Omron 这样的身体成分测量仪，是根据你的静息代谢率（RMR）来计算，作为代谢年龄的参考。 <span class="src-ref"><a href="#sumber">来源 11</a></span></p></div>
+<div class="head"><h2>老化的是你身体的内在成分。</h2><p class="lede">Body age 是身体成分秤给出的真实数字。像 Omron 这样的设备根据你的静息代谢率（RMR）计算，作为代谢年龄的参考。 <span class="src-ref"><a href="#sumber">来源 11</a></span></p></div>
 <div class="age">
 <article class="agec reveal"><span class="tag">先破除迷思</span><div class="bignum">20–50<small>岁</small></div><p>代谢不会在30岁突然变慢。来自29个国家、超过6,600人的数据显示，每日能量消耗从20多岁到50多岁相当稳定，60岁以后才每年下降约0.7%。 <span class="src-ref"><a href="#sumber">来源 9</a></span></p></article>
 <article class="agec reveal"><span class="tag hot">真正改变的</span><div class="bignum">0.4–0.5<small>% / 年</small></div><p>65岁以上者的肌肉量低于年轻成人，平均每年男性下降0.47%、女性0.37%。力量的下降速度比肌肉量快2到5倍。 <span class="src-ref"><a href="#sumber">来源 10</a></span></p></article>
@@ -617,7 +627,6 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></section>
 <section style="padding-top:0"><div class="wrap">
 <div class="common reveal">
-<p class="kicker">适用于每一条路</p>
 <h3>决定成果能否持久的三件事</h3>
 <div class="cg">
 <div><b>蛋白质充足</b><p>肥胖与营养相关组织的联合指南（2025）建议，减重期间每天每公斤体重摄取1.2到1.6克蛋白质。</p></div>
@@ -632,8 +641,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 <section id="trme" style="padding-top:0"><div class="wrap">
 <div class="trme">
 <div class="intro reveal">
-<p class="kicker">我使用的</p>
-<h2>针对身体内在成分的系统，而不只是体重秤。</h2>
+<h2>这是我自己在用的，也是我 <em>给客户用的。</em></h2>
 <p>我使用 Nu Skin 的 ageLOC® TRME®，这是结合营养补充品、饮食模式和活动的90天方案。据 Nu Skin 表示，该方案针对体重管理的三个方面：代谢、肌肉和食欲控制。方案是依托他们的 ageLOC 研究平台开发的。 <span class="src-ref"><a href="#sumber">来源 12 和 13</a></span></p>
 </div>
 <div class="reveal">
@@ -682,7 +690,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div>
 <div class="proof">
 <svg aria-hidden="true" height="0" style="position:absolute" width="0"><symbol id="lau" viewbox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"><path d="M19 42C9 36 6 23 11 9"></path><path d="M29 42c10-6 13-19 8-33"></path></g><g fill="currentColor"><ellipse cx="10" cy="15" rx="2" ry="4.2" transform="rotate(-25 10 15)"></ellipse><ellipse cx="9" cy="24" rx="2" ry="4.2" transform="rotate(-10 9 24)"></ellipse><ellipse cx="12" cy="33" rx="2" ry="4.2" transform="rotate(15 12 33)"></ellipse><ellipse cx="38" cy="15" rx="2" ry="4.2" transform="rotate(25 38 15)"></ellipse><ellipse cx="39" cy="24" rx="2" ry="4.2" transform="rotate(10 39 24)"></ellipse><ellipse cx="36" cy="33" rx="2" ry="4.2" transform="rotate(-15 36 33)"></ellipse></g></symbol></svg>
-<div class="proof-h reveal"><p class="kicker">科学与肯定</p><h3>不只是说说而已。以下都可以自己查证。</h3></div>
+<div class="proof-h reveal"><h3>所有来源我都放在下面了，你可以自己查。</h3></div>
 <div aria-label="已发表的科学研究与 Nu Skin 奖项" class="wall reveal" role="list">
 <div class="wcol"><article class="pill aw m c1" style="--i:0"><svg aria-hidden="true" class="lau" viewbox="0 0 48 48"><use href="#lau"></use></svg><span class="yr">2023至2026</span><b>NewBeauty Awards</b><span class="t">ageLOC LumiSpa iO，Best Facial Cleansing Device，连续4年</span></article><article class="pill aw s c3" style="--i:1"><svg aria-hidden="true" class="lau" viewbox="0 0 48 48"><use href="#lau"></use></svg><span class="yr">2026</span><b>Gold, Health &amp; Wellness Awards</b><span class="t">LumiSpa iO, Best Device of the Year</span></article><article class="pill aw s c2" style="--i:2"><svg aria-hidden="true" class="lau" viewbox="0 0 48 48"><use href="#lau"></use></svg><span class="yr">2023</span><b>Gold, Editor's Choice</b><span class="t">ageLOC TR90 (TRME), Global Makeup Awards ASIA</span></article></div>
 <div class="wcol"><article class="pill sc l" style="--i:3"><span class="tg">科学</span><span class="big">−5.1<small style="font-size:1rem"> 厘米</small></span><b>Vietnam Medical Journal, 2023</b><span class="t">ageLOC TR90 (TRME)，60名参与者，90天，平均腰围</span></article><article class="pill rk m" style="--i:4"><span class="tg">Euromonitor</span><span class="big">#1</span><b>韩国</b><span class="t">连续3年，Pharmanex Weight Management and Wellbeing brand，2021至2023</span></article></div>
@@ -910,13 +918,13 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></section>
 <!-- 4. COACHING -->
 <section id="coaching" style="padding-top:0"><div class="wrap">
-<div class="head"><p class="kicker">我的不同之处</p><h2>产品只是故事的一半。</h2><p class="lede">营养补充品无法养成习惯，再好的方案，没有人陪伴也走不下去。我就是在这里发挥作用。</p></div>
+<div class="head"><h2>产品只是故事的一半。</h2><p class="lede">说实话，产品只占一半。另一半是习惯，这就是我陪你走完的90天。</p></div>
 <div class="cgrid">
-<article class="cc reveal"><span class="n">01</span><h3>靠测量，不靠猜</h3><p>体脂率、肌肉、内脏脂肪和 body age 都用 Omron HBF-375 测量。你的进步看数据，而不是看感觉。</p></article>
-<article class="cc reveal"><span class="n">02</span><h3>配合你的日程</h3><p>饮食模式和蛋白质安排，能塞进会议、出差和家庭事务之间。只在纸面上好看的方案，根本执行不下去。</p></article>
-<article class="cc reveal"><span class="n">03</span><h3>陪伴到成为习惯</h3><p>有定期的 check-in，卡关时有人回答你。这是我当年自己减重时没有的部分。</p></article>
+<article class="cc reveal"><span class="n">01</span><h3>我们先扫描你的身体</h3><p>体脂率、肌肉、内脏脂肪和 body age 都用 Omron HBF-375 测量。你的进步看数据，而不是看感觉。</p></article>
+<article class="cc reveal"><span class="n">02</span><h3>饮食跟着你的会议日程走</h3><p>饮食模式和蛋白质安排，能塞进会议、出差和家庭事务之间。只在纸面上好看的方案，根本执行不下去。</p></article>
+<article class="cc reveal"><span class="n">03</span><h3>每周我都会检查你的进度</h3><p>有定期的 check-in，卡关时有人回答你。这是我当年自己减重时没有的部分。</p></article>
 </div>
-<div class="head" style="margin-bottom:clamp(20px,3vw,32px)"><p class="kicker">和我一起的90天</p><h3 style="font-size:clamp(1.5rem,3.4vw,2.2rem);letter-spacing:-.03em;line-height:1.12">流程是这样的。</h3></div>
+<div class="head" style="margin-bottom:clamp(20px,3vw,32px)"><h3>流程是这样的。</h3></div>
 <div class="path reveal" id="path">
 <div class="node"><span class="dot">1</span><span class="when">第0天</span><h3>Baseline scan（基线检测）</h3><p>body age、脂肪、肌肉和内脏脂肪。从免费的3分钟测试开始。</p></div>
 <div class="node"><span class="dot">2</span><span class="when">第1至15天</span><h3>JumpStart</h3><p>TRME 系统的起始阶段。我们开始建立适合你的饮食和蛋白质节奏。</p></div>
@@ -927,7 +935,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></section>
 <!-- 6. HASIL -->
 <section id="hasil" style="padding-top:0"><div>
-<div class="head wrap"><p class="kicker">我们教练的成果</p><h2>他们也是从同样的起点出发。</h2><p class="lede">真实照片、真实数据，以及他们自己的故事。点击照片或拖动分隔线来对比。</p></div>
+<div class="head wrap"><h2>他们也是从同样的起点出发。</h2><p class="lede">真实照片、真实数据，以及他们自己的故事。点击照片或拖动分隔线来对比。</p></div>
 <div id="results"></div>
 <div class="wrap"><div class="exec reveal">
 <div class="pair">
@@ -935,7 +943,6 @@ section{padding-block:clamp(56px,10vw,112px)}
 <figure><img alt="Damai Putra Fitryan 之后，82公斤" height="800" loading="lazy" src="/images/results/damai-after.jpg" width="640"/><figcaption>之后</figcaption></figure>
 </div>
 <div class="copy">
-<p class="kicker">#transformwithST 教练</p>
 <div class="xn">−<span data-count="43" data-dec="0">43</span><small> kg</small></div>
 <h3>Damai Putra Fitryan，前音乐制作人。</h3>
 <p>新冠期间，他有4位朋友因肥胖及并发症离世。他决定为了妻子和孩子改变自己。</p>
@@ -948,7 +955,6 @@ section{padding-block:clamp(56px,10vw,112px)}
 <figure><img alt="Carl Garcia 之后，2026年7月15日，82.4公斤" height="1003" loading="lazy" src="/images/results/carl-after.jpg" width="560"/><figcaption>之后</figcaption></figure>
 </div>
 <div class="copy">
-<p class="kicker">来自 Nu Skin 管理团队</p>
 <div class="xn">−<span data-count="37.4" data-dec="1">37.4</span><small> kg</small></div>
 <h3>6个月内减去。</h3>
 <p><span class="nm">Carl Garcia</span>，Nu Skin 东南亚及太平洋区销售区域副总裁（Regional VP of Sales SEA &amp; Pacific）。2026年1月15日体重119.8公斤，2026年7月15日82.4公斤。</p>
@@ -966,19 +972,19 @@ section{padding-block:clamp(56px,10vw,112px)}
 <div class="btns">
 <a class="btn primary" href="https://wa.me/628170241185?text=%E4%BD%A0%E5%A5%BDAJ%EF%BC%8C%E6%88%91%E5%88%9A%E6%89%93%E5%BC%80%E4%BD%A0%E7%9A%84%E4%B8%AA%E4%BA%BA%E9%A1%B5%E9%9D%A2%EF%BC%8C%E6%83%B3%E8%81%8A%E8%81%8A%E3%80%82">在WhatsApp上聊聊 AJ</a>
 <a class="btn quiet" href="/en/test/?utm_source=profil-aj&amp;utm_medium=halaman#aj">免费测 body age</a>
+<a class="tlink" href="https://www.youtube.com/@ajjonathanong" rel="noopener" target="_blank">我的 YouTube 视频 →</a>
 </div>
 </div>
 <div class="biz cloud reveal">
 <div>
-<p class="kicker">机会</p>
-<h3>每个人都值得拥有一个充满活力的机会。</h3>
-<p>一些用过的人有兴趣一起把这个事业做起来。如果你也是，我们可以坦诚地谈，而且每个人的结果不同。这个充满活力的机会对任何人开放。</p>
+<h3>我的很多客户后来也成了教练。</h3>
+<p>好奇是怎么走过来的？直接问我就好。</p>
 </div>
-<a class="btn quiet" href="https://wa.me/628170241185?text=%E4%BD%A0%E5%A5%BDAJ%EF%BC%8C%E6%88%91%E6%9C%89%E5%85%B4%E8%B6%A3%E8%81%8A%E8%81%8A%E8%BF%99%E4%B8%AA%E6%9C%BA%E4%BC%9A%E3%80%82">聊聊这个机会</a>
+<a class="btn quiet" href="https://wa.me/628170241185?text=%E4%BD%A0%E5%A5%BDAJ%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%E4%B8%80%E4%B8%8B%E6%80%8E%E4%B9%88%E6%88%90%E4%B8%BA%E6%95%99%E7%BB%83%E3%80%82">问问怎么成为教练</a>
 </div>
 </div></section>
 <section style="padding-top:0"><div class="wrap">
-<div class="head"><p class="kicker">FAQ</p><h2>在你开口问之前。</h2></div>
+<div class="head"><h2>在你开口问之前。</h2></div>
 <div class="faq">
 <details><summary>TRME 是抗衰老药物吗？</summary><p>不是。TRME 是 Nu Skin 的体重管理方案，包含营养补充品、饮食模式和活动。我在本页说明的是身体成分（也就是肌肉和脂肪）的老化，这是可以测量的。我不声称 TRME 能逆转衰老或治疗疾病。</p></details>
 <details><summary>我正在用或打算用 GLP-1，还适合吗？</summary><p>用药的决定在你和你的医生。我能帮上的是习惯方面：蛋白质、运动，以及测量身体成分。专家指南也建议在这类治疗期间摄取足够蛋白质并做阻力训练。至于药物，请遵从医生的指示。 <a href="https://wa.me/628170241185?text=%E4%BD%A0%E5%A5%BDAJ%EF%BC%8C%E6%88%91%E6%AD%A3%E5%9C%A8%E8%80%83%E8%99%91%20GLP-1%EF%BC%8C%E6%83%B3%E8%81%8A%E8%81%8A%E6%88%91%E9%9C%80%E8%A6%81%E5%BB%BA%E7%AB%8B%E7%9A%84%E4%B9%A0%E6%83%AF%E3%80%82">在WhatsApp上问我</a></p></details>
@@ -1001,10 +1007,10 @@ section{padding-block:clamp(56px,10vw,112px)}
 <li>Pontzer H, et al. Daily energy expenditure through the human life course. Science, 2021. <a href="https://dupri.duke.edu/news-events/news/pontzer-and-colleagues-explore-how-metabolism-changes-throughout-life-course" rel="noopener">Duke 摘要</a></li>
 <li>Sarcopenia, dynapenia, and the impact of advancing age on human skeletal muscle size and strength; a quantitative review. Frontiers in Physiology, 2012. <a href="https://pubmed.ncbi.nlm.nih.gov/22934016/" rel="noopener">PubMed</a></li>
 <li>Omron Healthcare Asia Pacific，体重管理常见问题：body age、静息代谢和内脏脂肪标准的定义。 <a href="https://www.omronhealthcare-ap.com/ap/faqs/weight-management" rel="noopener">omronhealthcare-ap.com</a></li>
-<li>Nu Skin, Product Information Page ageLOC TRMe 90-Day Program (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/MY_ageLOC-TRME%20SYSTEM-PIP.pdf" rel="noopener">nuskin.com</a></li>
-<li>Nu Skin, TRMe Program Training (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/TRME-Program-Training_MY_Final_EN.pdf" rel="noopener">nuskin.com</a></li>
+<li>Nu Skin, Product Information Page ageLOC® TRME® 90-Day Program (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/MY_ageLOC-TRME%20SYSTEM-PIP.pdf" rel="noopener">nuskin.com</a></li>
+<li>Nu Skin, TRME® Program Training (Malaysia). <a href="https://www.nuskin.com/content/dam/sea/my/one_stop_directory/TRME-Program-Training_MY_Final_EN.pdf" rel="noopener">nuskin.com</a></li>
 <li>Nu Skin (2023). A Clinical Study in Healthy Volunteers (BMI ≥ 27.5 and ≤ 40 kg/m²) to Assess the Efficacy and Safety of a 12-Week Weight Management Program. Nu Skin 内部研究，64名参与者。</li>
-<li>Nu Skin, Product Information Page ageLOC TRMe System（新加坡），22篇参考文献列表。 <a href="https://www.nuskin.com/content/dam/sea/sg/products/PIP/ageLOC-TRME%20SYSTEM-PIP%20SG.pdf" rel="noopener">nuskin.com</a></li>
+<li>Nu Skin, Product Information Page ageLOC® TRME® System（新加坡），22篇参考文献列表。 <a href="https://www.nuskin.com/content/dam/sea/sg/products/PIP/ageLOC-TRME%20SYSTEM-PIP%20SG.pdf" rel="noopener">nuskin.com</a></li>
 <li>Vũ MH, Nguyễn TLP, Nguyễn TTT. Hiệu quả hỗ trợ giảm cân của bộ sản phẩm thực phẩm chức năng ageLOC TR90 trên người thừa cân, béo phì nguyên phát. Tạp chí Y học Việt Nam (Vietnam Medical Journal), 2023。60名参与者，90天，无对照组。摘要未说明资助来源。 <a href="https://tapchiyhocvietnam.vn/index.php/vmj/article/view/4590" rel="noopener">tapchiyhocvietnam.vn</a></li>
 <li>Nu Skin, Product, Workplace and Humanitarian Awards。Euromonitor：该页面未注明排名年份。 <a href="https://www.nuskin.com/content/corpcom/en_US/newsroom/news1/Nu-Skin-Awards.html" rel="noopener">nuskin.com</a></li>
 <li>Liputan6，Nu Skin 推出经临床测试的体重管理方案（引述 Nu Skin Scientific Advisory Board 主席 Dr. Joseph Chang）。 <a href="https://www.liputan6.com/citizen6/read/5877496/tren-gaya-hidup-sehat-nu-skin-rilis-program-pengelolaan-berat-badan-teruji-klinis" rel="noopener">liputan6.com</a></li>
@@ -1012,13 +1018,14 @@ section{padding-block:clamp(56px,10vw,112px)}
 <li>Nu Skin Hong Kong, Company Awards（产品与公司奖项完整列表，2020至2026）。该页面上部分条目互相矛盾，我没有收录。 <a href="https://www.nuskin.com/en_HK/about/company/Company_Awards.html" rel="noopener">nuskin.com</a></li>
 </ol>
 </details>
-<nav><a href="/en/">#transformwithST</a><a href="/en/privacy/">隐私政策</a></nav>
+<nav><a href="/en/">#transformwithST</a><a href="https://www.youtube.com/@ajjonathanong" rel="noopener" target="_blank">YouTube</a><a href="/en/privacy/">隐私政策</a></nav>
 <span>© #transformwithST。教育性内容，并非医疗建议。营养补充品不是药物。每个人的结果不同。</span>
 </div></footer>
 <div aria-hidden="false" class="dock"><a class="btn primary" href="https://wa.me/628170241185?text=%E4%BD%A0%E5%A5%BDAJ%EF%BC%8C%E6%88%91%E5%88%9A%E6%89%93%E5%BC%80%E4%BD%A0%E7%9A%84%E4%B8%AA%E4%BA%BA%E9%A1%B5%E9%9D%A2%EF%BC%8C%E6%83%B3%E8%81%8A%E8%81%8A%E3%80%82">在WhatsApp上聊聊 AJ</a></div>
 <script>window.TWA_I18N={"rl": "zh", "dec": ".", "wpm": 460, "cjk": true, "ch": ["故事", "六条路", "什么在老化", "TRME", "教练", "成果", "聊聊"], "start": "开始 · 共7部分 · <span>约 {n} 分钟</span>", "step": "<b>第 {i}/7 部分</b> · {ch}{last} <span>· {t}</span>", "last": " · 最后一部分", "end": "已读完", "lt1": "快读完了", "rem": "还剩约 {n} 分钟"};</script>
 <script src="/data/coaches.js"></script>
 <script src="/assets/site.js?v=1795742322"></script>
+<script src="/assets/lcd.js?v=1795742322"></script>
 <script src="/assets/results.js?v=1795742322"></script>
 <script>
 var I=window.TWA_I18N||{rl:'id',dec:',',wpm:250,cjk:false,ch:['Cerita','Enam jalan','Yang menua','TRME','Coaching','Hasil','Ngobrol'],start:'Mulai · 7 bagian · <span>± {n} menit</span>',step:'<b>{i} dari 7</b> · {ch}{last} <span>· {t}</span>',last:' · bagian terakhir',end:'Sudah di akhir',lt1:'hampir selesai',rem:'± {n} menit lagi'};
@@ -1089,6 +1096,26 @@ ALVResults.mount(document.getElementById('results'));ALVResults.render(I.rl);
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run(e.target);io.unobserve(e.target)}})},{threshold:.6});
     els.forEach(function(el){el.textContent=fmt(parseFloat(el.dataset.from||0),+(el.dataset.dec||0));io.observe(el)});
   }
+})();
+/* LCD readout in the hero card: counts down from the start to the end numbers once, when it scrolls into view. Reduced motion: final numbers. */
+(function(){
+  var box=document.getElementById('ajLcd');
+  if(!box||!window.ALVLCD)return;
+  var cells=[].slice.call(box.querySelectorAll('[data-lcd]'));
+  function draw(p){
+    cells.forEach(function(c){
+      var from=parseFloat(c.dataset.from),to=parseFloat(c.dataset.to),w=String(Math.floor(Math.max(from,to))).length+1;
+      c.querySelector('.lcd-d').innerHTML=ALVLCD.seg(ALVLCD.fmt(from+(to-from)*p,w,1));
+    });
+  }
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window)){draw(1);return}
+  draw(0);
+  var seen=false;
+  new IntersectionObserver(function(es,o){es.forEach(function(e){
+    if(!e.isIntersecting||seen)return;seen=true;o.disconnect();
+    var t0=null;function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1600);draw(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(step)}
+    requestAnimationFrame(step);
+  })},{threshold:.6}).observe(box);
 })();
 </script>
 </body>

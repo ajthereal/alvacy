@@ -13,7 +13,7 @@
 <link rel="icon" href="/images/icon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png?v=3" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F6F3EC">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="#transformwithST">
 <meta property="og:title" content="What’s For Lunch? Menu Makan Siang, Gojek &amp; Client Dinner yang Lebih Ringan · #transformwithST">
@@ -106,12 +106,12 @@
 <style>
 .intro{padding-block:clamp(28px,6vw,56px) 18px;display:grid;gap:14px;max-width:780px}
 .intro h1 em{font-style:normal;color:var(--hl)}
-.pick{display:grid;gap:22px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);box-shadow:var(--lift)}
+.pick{display:grid;gap:22px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,28px);box-shadow:var(--lift)}
 .ask{display:flex;align-items:center;gap:10px}
 .ask .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.78rem;font-weight:800;flex:none}
 .ask h2{font-size:1.2rem;letter-spacing:-.02em}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mode{border:1.5px solid var(--line);background:var(--bg);border-radius:18px;padding:14px 14px 15px;text-align:left;display:grid;gap:4px;align-content:start;transition:border-color .15s,background .15s,transform .15s}
+.mode{border:1.5px solid var(--line);background:var(--bg);border-radius:6px;padding:14px 14px 15px;text-align:left;display:grid;gap:4px;align-content:start;transition:border-color .15s,background .15s,transform .15s}
 .mode:hover{border-color:var(--accent)}
 .mode svg{width:26px;height:26px;color:var(--accent);margin-bottom:4px}
 .mode b{font-size:1rem;color:var(--head);line-height:1.2}
@@ -129,14 +129,15 @@
 .goalrow p{font-size:.84rem;color:var(--muted);max-width:420px}
 
 .out{display:grid;gap:18px;padding-block:26px 12px}
-.best{background:#111111;color:#F3F3F1;border-radius:24px;padding:clamp(20px,3.5vw,30px);display:grid;gap:12px;position:relative;overflow:hidden}
-.best .lab{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;opacity:.8}
-.best h3{color:#fff;font-family:var(--f-display);font-size:clamp(1.4rem,3.6vw,2rem);line-height:1.15;letter-spacing:-.03em}
+.best{background:var(--head);color:var(--bg);border-radius:6px;padding:clamp(20px,3.5vw,30px);display:grid;gap:12px;position:relative;overflow:hidden}
+.best h3{color:var(--bg);font-family:var(--f-serif);font-weight:400;font-size:clamp(1.8rem,6.4vw,2.4rem);line-height:1.05;letter-spacing:-.01em}
 .best .stats{display:flex;gap:22px;flex-wrap:wrap;font-family:var(--f-mono);font-size:1.15rem}
 .best .stats small{font-family:var(--f-body);font-size:.78rem;opacity:.8;margin-left:4px}
 .best .say{background:rgba(255,255,255,.12);border-radius:14px;padding:11px 14px;font-size:.95rem;line-height:1.45}
 .best .row{display:flex;gap:10px;flex-wrap:wrap}
-.best .btn.quiet{background:transparent;border-color:#8A8A86;color:#F3F3F1}
+.best .btn.quiet{background:transparent;border-color:rgba(246,243,236,.6);color:var(--bg)}
+.best .btn.quiet:hover{background:rgba(246,243,236,.1);color:var(--bg)}
+.best .btn.primary,.best .btn.primary:hover{background:var(--bg);color:var(--head)}
 .sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sum span{font-size:.8rem;font-weight:700;border-radius:999px;padding:5px 11px}
 .sum .g{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
@@ -148,8 +149,8 @@
 .band .sub{font-size:.84rem;color:var(--muted);font-weight:500}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:760px){.items{grid-template-columns:1fr}}
-.dish{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:18px;padding:15px 16px;display:grid;gap:9px;align-content:start}
-.band.g .dish{border-left-color:var(--good)}.band.y .dish{border-left-color:var(--warm)}.band.r .dish{border-left-color:var(--bad)}
+.dish{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:15px 16px;display:grid;gap:9px;align-content:start}
+.band.g .dish{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 35%,transparent)}.band.y .dish{background:var(--warm-soft);border-color:color-mix(in srgb,var(--warm) 35%,transparent)}.band.r .dish{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
 .dish h4{font-size:1rem;line-height:1.3;color:var(--head);font-weight:700;letter-spacing:-.01em}
 .dish .nums{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 .dish .nums b{font-family:var(--f-mono);font-weight:500;font-size:1.15rem;color:var(--head)}
@@ -162,10 +163,10 @@
 .dish .cp:hover{border-color:var(--muted)}
 .gnote{font-size:.86rem;color:var(--muted)}
 .gnote a{font-weight:700}
-.rules{background:var(--warm-soft);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,24px);display:grid;gap:10px}
+.rules{background:var(--warm-soft);border:1px solid var(--line);border-radius:6px;padding:clamp(16px,3vw,24px);display:grid;gap:10px}
 .rules h3{font-family:var(--f-display);font-size:1.15rem;color:var(--head)}
 .rules ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:.92rem}
-.cta{background:var(--sand);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,34px);display:grid;gap:12px;margin-block:18px clamp(36px,6vw,64px)}
+.cta{background:var(--sand);border:1px solid var(--line);border-radius:6px;padding:clamp(22px,4vw,34px);display:grid;gap:12px;margin-block:18px clamp(36px,6vw,64px)}
 .cta h2{font-size:clamp(1.4rem,3.5vw,1.9rem)}
 .cta p{color:var(--muted);max-width:620px}
 .cta .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
@@ -173,7 +174,7 @@
 .explain h2{margin-top:18px}
 .explain p{color:var(--muted)}
 .faq{display:grid;gap:10px;margin-top:6px}
-.faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
 .faq summary{font-weight:700;cursor:pointer}
 .faq details p{margin-top:10px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:700;font-size:.85rem;z-index:9}
@@ -191,7 +192,6 @@
 
 <main class="wrap">
 <section class="intro">
-  <p class="kicker" data-i18n="kicker">Gratis · tanpa daftar</p>
   <h1>What’s For <em>Lunch?</em></h1>
   <p class="lede" data-i18n="lede">Bingung mau makan apa jam 12? Pilih situasinya, lihat mana yang paling aman, mana yang boleh, dan mana yang sesekali saja. Lengkap dengan kalori, protein, dan kalimat yang tinggal kamu ucapkan pas pesan.</p>
 </section>
@@ -205,7 +205,7 @@
   <div class="goalrow"><div class="seg" id="goal" role="group"><button data-goal="lose" aria-pressed="true" data-i18n="gLose">Turun lemak</button><button data-goal="keep" aria-pressed="false" data-i18n="gKeep">Jaga berat</button></div><p id="goalNote">Batas makan siang sekitar 650 kkal, dengan protein yang cukup.</p></div>
 </section>
 
-<section class="out" id="out" aria-live="polite"><div class="best"><span class="lab">Pilihan terbaik di sini</span><h3>Nasi ½ + pepes ikan + sayur bening</h3>
+<section class="out" id="out" aria-live="polite"><div class="best"><h3>Nasi ½ + pepes ikan + sayur bening</h3>
    <div class="stats"><span>470<small>kkal</small></span><span>30<small>g protein</small></span></div>
    <div class="say"><b>Bilang ke penjual:</b> Pepes itu dikukus, bukan digoreng. Pilihan paling aman di warteg.</div>
    <div class="row"><button class="btn quiet small" type="button" data-copy="Nasi ½ + pepes ikan + sayur bening — Pepes itu dikukus, bukan digoreng. Pilihan paling aman di warteg.">Salin pesanan</button></div></div><div class="sum"><span class="g">4 pilih ini</span><span class="y">2 boleh</span><span class="r">2 sesekali</span></div><div class="band g"><h3><i></i>Pilih ini <span class="sub">· kalori pas dan protein tinggi</span></h3><div class="items"><article class="dish"><h4>Nasi ½ + pepes ikan + sayur bening</h4>
@@ -243,7 +243,6 @@
   <button class="cp" type="button" data-copy="Nasi 1 + ayam goreng + perkedel + kerupuk + es teh manis — Ganti es teh manis dengan teh tawar. Itu sendiri sekitar 150 kkal.">Salin pesanan</button></article></div></div><div class="rules"><h3>3 aturan cepat</h3><ol><li>Protein dan sayur dulu, nasi belakangan.</li><li>Nasi setengah porsi. Itu menghemat sekitar 100 sampai 150 kkal.</li><li>Ganti teh manis dengan teh tawar atau air putih.</li></ol></div></section>
 
 <section class="cta">
-  <p class="kicker" data-i18n="ctaK">Langkah berikutnya</p>
   <h2 data-i18n="ctaH">Mau tahu angka ideal kamu sendiri?</h2>
   <p data-i18n="ctaP">Tes body age gratis, 3 menit. Kamu dapat berat ideal, lemak tubuh, lingkar perut, protein, dan kalori harian yang cocok buat kamu, jadi pilihan menu di atas lebih tepat sasaran.</p>
   <div class="row"><a class="btn primary js-test" href="../test/" data-i18n="ctaTest">Cek umur badan aku</a><a class="btn quiet js-wa" target="_blank" rel="noopener" href="https://wa.me/628170241185?text=Halo%20Coach%20AJ%2C%20aku%20habis%20coba%20What%E2%80%99s%20For%20Lunch%3F%20dan%20mau%20tanya%20soal%20pola%20makan%20siang%20yang%20cocok%20buat%20aku." data-i18n="ctaWa">Tanya coach lewat WhatsApp</a></div>
@@ -260,7 +259,7 @@
 </main>
 
 <footer class="site-foot"><div class="wrap">
-  <nav><a href="../" data-i18n="navHome">Beranda</a><a href="../test/" class="js-test" data-i18n="navTest">Body Age Assessment</a><a href="../tools/" data-i18n="navTools">Tools gratis</a><a href="../privacy/" data-i18n="navPriv">Kebijakan Privasi</a></nav>
+  <nav><a href="../" data-i18n="navHome">Beranda</a><a href="../test/" class="js-test" data-i18n="navTest">Body Age Assessment</a><a href="../tools/" data-i18n="navTools">Tools gratis</a><a href="https://www.youtube.com/@ajjonathanong" target="_blank" rel="noopener">YouTube</a><a href="../privacy/" data-i18n="navPriv">Kebijakan Privasi</a></nav>
   <span data-i18n="footer">© #transformwithST. Konten edukasi, bukan nasihat medis. Hasil tiap orang beda-beda.</span>
 </div></footer>
 <div class="toast" id="toast" hidden=""></div>
@@ -272,19 +271,18 @@
 const T={
  id:{
   navHome:'Beranda',navPriv:'Kebijakan Privasi',navTools:'Tools gratis',navTest:'Body Age Assessment',
-  kicker:'Gratis · tanpa daftar',
   lede:'Bingung mau makan apa jam 12? Pilih situasinya, lihat mana yang paling aman, mana yang boleh, dan mana yang sesekali saja. Lengkap dengan kalori, protein, dan kalimat yang tinggal kamu ucapkan pas pesan.',
   q1:'Kamu lagi di mana?',q2:{office:'Makan di mana?',delivery:'Mau pesan apa?',dinner:'Makan apa malam ini?'},q3:'Targetmu',
   gLose:'Turun lemak',gKeep:'Jaga berat',
   gNote:{lose:'Batas makan siang sekitar 650 kkal, dengan protein yang cukup.',keep:'Batas makan siang sekitar 800 kkal, dengan protein yang cukup.'},
   modes:{office:['Makan siang kantor','Warteg, kantin, minimarket, nasi kotak meeting'],delivery:['Pesan online','Gojek, Grab, ShopeeFood: ayam, bowl, bakso, fast food, kopi'],dinner:['Client dinner & meeting','Jepang, Chinese, steak, Italian, Korean, seafood, café']},
-  best:'Pilihan terbaik di sini',say:'Bilang ke penjual',kcal:'kkal',prot:'g protein',copy:'Salin pesanan',copied:'Tersalin',copyFail:'Gagal menyalin',
+  say:'Bilang ke penjual',kcal:'kkal',prot:'g protein',copy:'Salin pesanan',copied:'Tersalin',copyFail:'Gagal menyalin',
   bands:{g:['Pilih ini','kalori pas dan protein tinggi'],y:['Boleh, atur sedikit','ikuti tipnya biar lebih ringan'],r:['Sesekali saja','kalori besar atau protein rendah']},
   count:(g,y,r)=>`${g} pilih ini · ${y} boleh · ${r} sesekali`,
   rules:'3 aturan cepat',
   ruleList:{office:['Protein dan sayur dulu, nasi belakangan.','Nasi setengah porsi. Itu menghemat sekitar 100 sampai 150 kkal.','Ganti teh manis dengan teh tawar atau air putih.'],delivery:['Minta saus, sambal, dan dressing dipisah.','Pilih yang dibakar, direbus, atau dikuah bening, bukan yang digoreng tepung.','Tambah satu telur rebus atau ayam kalau menunya rendah protein.'],dinner:['Pesan protein dulu: ikan, ayam, atau daging lean.','Karbo seperti nasi, pasta, dan kentang cukup setengahnya.','Bir, wine, atau dessert cukup satu, dan selingi air putih.']},
   padangNote:'Mau lebih detail? Buka Padang builder di Tools.',
-  ctaK:'Langkah berikutnya',ctaH:'Mau tahu angka ideal kamu sendiri?',ctaP:'Tes body age gratis, 3 menit. Kamu dapat berat ideal, lemak tubuh, lingkar perut, protein, dan kalori harian yang cocok buat kamu, jadi pilihan menu di atas lebih tepat sasaran.',ctaTest:'Cek umur badan aku',ctaWa:'Tanya coach lewat WhatsApp',
+  ctaH:'Mau tahu angka ideal kamu sendiri?',ctaP:'Tes body age gratis, 3 menit. Kamu dapat berat ideal, lemak tubuh, lingkar perut, protein, dan kalori harian yang cocok buat kamu, jadi pilihan menu di atas lebih tepat sasaran.',ctaTest:'Cek umur badan aku',ctaWa:'Tanya coach lewat WhatsApp',
   waMsg:c=>`Halo ${c}, aku habis coba What’s For Lunch? dan mau tanya soal pola makan siang yang cocok buat aku.`,
   e1h:'Cara kami menilai menu',e1p:'Setiap menu dinilai dengan aturan yang sama, dari kalori dan proteinnya. Hijau berarti kalorinya masuk batas makan siang kamu dan proteinnya tinggi dibanding kalorinya. Kuning berarti bisa dimakan kalau dibuat sedikit lebih ringan, misalnya nasi setengah atau saus di samping. Merah berarti kalorinya besar atau proteinnya rendah, jadi cocok untuk sesekali saja.',
   e2h:'Kenapa protein ikut dihitung',e2p:'Protein membuat kenyang lebih lama dan membantu menjaga otot waktu berat turun. Makan siang yang kalorinya sama tapi proteinnya tinggi biasanya membuat kamu tidak lapar lagi jam 3 sore.',
@@ -294,19 +292,18 @@ const T={
  },
  en:{
   navHome:'Home',navPriv:'Privacy Policy',navTools:'Free tools',navTest:'Body Age Assessment',
-  kicker:'Free · no sign-up',
   lede:'Not sure what to eat at noon? Pick your situation and see what’s safest, what’s fine, and what’s only for now and then. With calories, protein, and the exact line to say when you order.',
   q1:'Where are you?',q2:{office:'Where are you eating?',delivery:'What are you ordering?',dinner:'What’s the cuisine tonight?'},q3:'Your goal',
   gLose:'Lose fat',gKeep:'Maintain',
   gNote:{lose:'Lunch limit is about 650 kcal, with enough protein.',keep:'Lunch limit is about 800 kcal, with enough protein.'},
   modes:{office:['Office lunch','Warteg, canteen, convenience store, meeting boxes'],delivery:['Order online','Gojek, Grab, ShopeeFood: chicken, bowls, soups, fast food, coffee'],dinner:['Client dinner & meetings','Japanese, Chinese, steak, Italian, Korean, seafood, café']},
-  best:'Best pick here',say:'Tell the seller',kcal:'kcal',prot:'g protein',copy:'Copy order',copied:'Copied',copyFail:'Couldn’t copy',
+  say:'Tell the seller',kcal:'kcal',prot:'g protein',copy:'Copy order',copied:'Copied',copyFail:'Couldn’t copy',
   bands:{g:['Pick this','right calories and high protein'],y:['Fine, adjust a little','follow the tip to lighten it'],r:['Occasional only','big on calories or low on protein']},
   count:(g,y,r)=>`${g} pick this · ${y} fine · ${r} occasional`,
   rules:'3 quick rules',
   ruleList:{office:['Protein and veg first, rice last.','Half a portion of rice. That saves about 100 to 150 kcal.','Swap sweet tea for plain tea or water.'],delivery:['Ask for sauce, sambal, and dressing on the side.','Pick grilled, boiled, or clear-broth over breaded and fried.','Add a boiled egg or chicken if the dish is low in protein.'],dinner:['Order protein first: fish, chicken, or lean meat.','Keep carbs like rice, pasta, and potatoes to half.','One drink or dessert is enough, with water in between.']},
   padangNote:'Want more detail? Open the Padang builder in Tools.',
-  ctaK:'Next step',ctaH:'Want your own ideal numbers?',ctaP:'The free body age test takes 3 minutes. You get your ideal weight, body fat, waist, protein, and daily calories, so the menu picks above fit you better.',ctaTest:'Check my body age',ctaWa:'Ask a coach on WhatsApp',
+  ctaH:'Want your own ideal numbers?',ctaP:'The free body age test takes 3 minutes. You get your ideal weight, body fat, waist, protein, and daily calories, so the menu picks above fit you better.',ctaTest:'Check my body age',ctaWa:'Ask a coach on WhatsApp',
   waMsg:c=>`Hi ${c}, I just tried What’s For Lunch? and I’d like to ask about the right lunch routine for me.`,
   e1h:'How we rate a dish',e1p:'Every dish is rated by the same rule, from its calories and protein. Green means the calories fit your lunch limit and protein is high for the calories. Yellow is fine if you lighten it a little, such as half rice or sauce on the side. Red means big on calories or low on protein, so it’s for now and then.',
   e2h:'Why protein counts',e2p:'Protein keeps you full for longer and helps hold on to muscle while you lose weight. A lunch with the same calories but more protein usually means you aren’t hungry again by 3 pm.',
@@ -363,7 +360,7 @@ function renderOut(){
  let h='';
  if(best){
   const it=best.it;
-  h+=`<div class="best"><span class="lab">${u.best}</span><h3>${esc(nm(it))}</h3>
+  h+=`<div class="best"><h3>${esc(nm(it))}</h3>
    <div class="stats"><span>${fmtN(it[2])}<small>${u.kcal}</small></span><span>${it[3]}<small>${u.prot}</small></span></div>
    <div class="say"><b>${u.say}:</b> ${esc(tip(it))}</div>
    <div class="row"><button class="btn quiet small" type="button" data-copy="${esc(nm(it))} — ${esc(tip(it))}">${u.copy}</button></div></div>`;

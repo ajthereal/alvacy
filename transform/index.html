@@ -13,7 +13,7 @@
 <link rel="icon" href="/images/icon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png?v=3" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F6F3EC">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="#transformwithST">
@@ -53,67 +53,38 @@
    coach's palette (set in render()); only the shape of things lives here. */
 .btn.primary{background:var(--pop);color:var(--pop-ink);box-shadow:0 6px 18px var(--pop-glow)}
 .btn.primary:hover{background:var(--pop-hover)}
-.hero h1 em{font-style:normal;color:var(--hl)}
 .stage .prog i{background:var(--pop)}
 section{padding-block:clamp(56px,10vw,112px)}
 #hasil,#tim{scroll-margin-top:40px}
-.head{display:grid;gap:14px;max-width:720px;margin:0 auto clamp(28px,5vw,48px);text-align:center;justify-items:center}
+.head{display:grid;gap:14px;max-width:1120px;margin:0 auto clamp(28px,5vw,48px);text-align:left;justify-items:start}
+.head h2,.head .lede{max-width:720px}
 :root{--gut:max(16px,calc((100vw - 1120px)/2 + 16px))}
-.tag-k{text-transform:none;letter-spacing:0;font-family:var(--f-display);font-weight:700;font-size:.95rem}
-.logo b{font-family:var(--f-display);font-size:1.05rem;letter-spacing:-.02em;font-weight:800}
 
 /* hero */
 .hero-wrap{padding:12px 12px 0}
-.hero{max-width:1240px;margin:0 auto;border-radius:var(--r-lg);background:var(--sky);border:1px solid var(--sky-line);box-shadow:var(--rim);
-  padding:clamp(56px,10vw,112px) 20px clamp(48px,8vw,88px);display:grid;justify-items:center;text-align:center;gap:20px}
+.hero{max-width:1120px;margin:0 auto;padding:clamp(36px,8vw,96px) 8px clamp(24px,5vw,56px);display:grid;justify-items:start;text-align:left;gap:20px}
 .hero h1{max-width:860px}
 .hero .lede{max-width:560px}
-.hero .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
-.hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:.85rem;color:var(--muted)}
+.hero .ctas{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin-top:4px}
+.hero .meta{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;font-size:.85rem;color:var(--muted)}
 .hero .meta span{display:inline-flex;align-items:center;gap:6px}
-.hero .meta span::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--d-teal)}
+.hero .meta{gap:4px 18px}
 
-.fine{margin:18px auto 0;font-size:.82rem;color:var(--muted);max-width:620px;text-align:center;padding-inline:16px}
+.fine{margin:18px auto 0;font-size:.82rem;color:var(--muted);max-width:1120px;text-align:left;padding-inline:16px}
 
 /* coach story */
-.stat{display:grid;justify-items:center;gap:8px;text-align:center;margin-bottom:clamp(28px,5vw,48px)}
-.stat .v{font-family:var(--f-mono);font-size:clamp(3.4rem,11vw,6.4rem);line-height:1;letter-spacing:-.05em;color:var(--head)}
+.stat{display:grid;justify-items:start;gap:8px;text-align:left;margin-bottom:clamp(28px,5vw,48px)}
+.stat .v{font-family:var(--f-serif);font-size:clamp(4rem,16vw,7rem);line-height:1;letter-spacing:-.01em;color:var(--em)}
 .stat .l{font-size:1.05rem;color:var(--muted);max-width:420px}
 .coach{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;padding:clamp(20px,4vw,40px)}
 .avatar{width:260px;aspect-ratio:4/5;border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--lift-img)}
 .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block}
 .coach .copy{display:grid;gap:14px}
-.coach blockquote{font-weight:500;color:var(--head);font-size:clamp(1.1rem,2.2vw,1.35rem);letter-spacing:-.01em}
+.coach blockquote{font-family:var(--f-serif);font-style:italic;color:var(--head);font-size:clamp(1.35rem,3vw,1.7rem);line-height:1.3}
 .coach .who{font-size:.9rem;color:var(--muted)}
 @media (max-width:680px){.coach{grid-template-columns:1fr}.avatar{width:100%;max-width:300px;aspect-ratio:1}}
 
-/* customer to team */
-.path{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1120px;margin:0 auto clamp(28px,5vw,48px);padding-inline:16px}
-.path::before,.path::after{content:"";position:absolute;left:calc(12.5% + 8px);right:calc(12.5% + 8px);top:21px;height:2px}
-.path::before{background:var(--d-track)}
-.path::after{background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform 1.8s var(--ease)}
-.path.in::after{transform:none}
-.node{position:relative;display:grid;gap:8px;justify-items:center;text-align:center;padding-inline:6px}
-.dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;background:var(--surface);border:2px solid var(--d-track);display:grid;place-items:center;
-  font-family:var(--f-mono);font-size:.9rem;color:var(--muted);transition:border-color .5s var(--ease),color .5s var(--ease),background-color .5s var(--ease)}
-.path.in .dot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.path.in .node:nth-child(2) .dot{transition-delay:.45s}
-.path.in .node:nth-child(3) .dot{transition-delay:.9s}
-.path.in .node:nth-child(4) .dot{transition-delay:1.35s}
-.node h3{font-size:1.1rem;letter-spacing:-.02em}
-.node p{font-size:.9rem;color:var(--muted);line-height:1.45}
-@media (max-width:700px){
-  /* vertical version: one short connector per step, so the line ends exactly at the last dot */
-  .path{grid-template-columns:1fr;gap:22px}
-  .path::before,.path::after{display:none}
-  .node{grid-template-columns:44px minmax(0,1fr);justify-items:start;text-align:left;column-gap:14px;align-items:start;padding-inline:0}
-  .node .dot{grid-row:span 2}
-  .node:not(:last-child)::before,.node:not(:last-child)::after{content:"";position:absolute;left:21px;top:44px;bottom:-22px;width:2px;background:var(--d-track)}
-  .node:not(:last-child)::after{background:var(--accent);transform-origin:top;transform:scaleY(0);transition:transform .6s var(--ease)}
-  .path.in .node:not(:last-child)::after{transform:none}
-  .path.in .node:nth-child(2)::after{transition-delay:.45s}
-  .path.in .node:nth-child(3)::after{transition-delay:.9s}
-}
+.pathp{max-width:52ch;font-size:1.08rem;color:var(--ink);line-height:1.6}
 .pc{flex-basis:min(80vw,300px);padding:20px;display:grid;gap:14px;align-content:start}
 .pc .pt{display:flex;align-items:center;gap:12px}
 .av{position:relative;width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;color:var(--muted);background:color-mix(in srgb,var(--d-blue) 16%,var(--surface))}
@@ -133,9 +104,15 @@ section{padding-block:clamp(56px,10vw,112px)}
 @media (max-width:760px){.tools{grid-template-columns:1fr}}
 
 /* final */
-.final{max-width:1240px;margin:0 auto;border-radius:var(--r-lg);background:var(--sky);border:1px solid var(--sky-line);box-shadow:var(--rim);text-align:center;display:grid;gap:18px;justify-items:center;padding:clamp(48px,8vw,96px) 20px}
+.final{max-width:1120px;margin:0 auto;border-radius:6px;background:var(--head);color:var(--bg);text-align:left;display:grid;gap:22px;justify-items:start;padding:clamp(36px,7vw,80px) clamp(22px,5vw,56px)}
+.final h2{color:var(--bg);max-width:18ch}
+.final .btn.primary{background:var(--bg);color:var(--head)}
+.final .btn.primary:hover{background:#FFFFFF;color:var(--head)}
+.final .btn.quiet{border-color:rgba(246,243,236,.6);color:var(--bg)}
+.final .btn.quiet:hover{background:rgba(246,243,236,.1);color:var(--bg)}
+.final :focus-visible{outline-color:var(--bg)}
 .final p{max-width:560px}
-.final .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.final .ctas{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px}
 .final-wrap{padding:0 12px clamp(40px,6vw,72px)}
 </style>
 </head>
@@ -153,7 +130,6 @@ section{padding-block:clamp(56px,10vw,112px)}
 
 <main>
 <div class="hero-wrap"><div class="hero">
-  <p class="kicker tag-k">#transformwithST</p>
   <h1 data-i18n="h1">Mereka mulai dari titik yang <em>sama kayak kamu.</em></h1>
   <p class="lede" data-i18n="lede">Foto sebelum dan sesudah para coach kami, lengkap dengan angka dan cerita mereka sendiri.</p>
   <div class="ctas">
@@ -164,7 +140,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></div>
 
 <section id="hasil"><div>
-  <div class="head wrap"><p class="kicker" data-i18n="resK">Hasil para coach</p><h2 data-i18n="resH">Geser, lalu bandingin.</h2><p class="lede" data-i18n="resP">Tap fotonya buat lihat sesudahnya, atau tarik garisnya pelan-pelan.</p></div>
+  <div class="head wrap"><h2 data-i18n="resH">Geser, lalu bandingin.</h2><p class="lede" data-i18n="resP">Tap fotonya buat lihat sesudahnya, atau tarik garisnya pelan-pelan.</p></div>
   <div id="results"><div class="strip wrap"><div class="s"><span class="v" data-k="people">12</span><span class="l" data-k="lp">coach</span></div><div class="s"><span class="v" data-k="kg">177</span><span class="l" data-k="lk">kg total turun</span></div></div>
 <div class="stage"><div class="rail" tabindex="0" aria-label="Hasil sebelum dan sesudah"><article class="rc on" style="transform: scale(1); opacity: 1; z-index: 2;">
   <div class="cmp" style="--p:50">
@@ -292,7 +268,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></section>
 
 <section id="story" style="padding-top:0"><div class="wrap">
-  <div class="stat reveal" id="coachStat"><p class="kicker" data-i18n="storyK">Cerita coach kamu</p><span class="v" id="statV">−18 kg</span><span class="l" id="statL">bareng istri, tanpa berhenti kerja</span></div>
+  <div class="stat reveal" id="coachStat"><span class="v" id="statV">−18 kg</span><span class="l" id="statL">bareng istri, tanpa berhenti kerja</span></div>
   <div class="coach cloud reveal">
     <div class="avatar" id="avatar"><img src="/images/coach-aj.jpg" alt="Coach AJ" width="260" height="325" loading="lazy"></div>
     <div class="copy">
@@ -304,17 +280,11 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></section>
 
 <section id="tim" style="padding-top:0"><div>
-  <div class="head wrap"><p class="kicker" data-i18n="pathK">Dari klien jadi tim</p><h2 data-i18n="pathH">Awalnya cuma mau turun berat badan.</h2><p class="lede" data-i18n="pathP">Beberapa dari mereka akhirnya ikut bantu orang lain. Bukan karena disuruh, tapi karena mereka tahu rasanya.</p></div>
-  <div class="path reveal" id="path">
-    <div class="node"><span class="dot">1</span><div><h3 data-i18n="n1h">Jadi klien</h3><p data-i18n="n1p">Mulai dari satu langkah kecil dan satu coach yang nemenin.</p></div></div>
-    <div class="node"><span class="dot">2</span><div><h3 data-i18n="n2h">Lihat hasilnya</h3><p data-i18n="n2p">Angka di timbangan dan bayangan di cermin mulai berubah.</p></div></div>
-    <div class="node"><span class="dot">3</span><div><h3 data-i18n="n3h">Jadi percaya</h3><p data-i18n="n3p">Bukan percaya sama kami, tapi sama prosesnya.</p></div></div>
-    <div class="node"><span class="dot">4</span><div><h3 data-i18n="n4h">Ikut bantu orang lain</h3><p data-i18n="n4p">Mereka cerita ke teman, lalu ikut mendampingi.</p></div></div>
-  </div>
+  <div class="head wrap"><h2 data-i18n="pathH">Awalnya cuma mau turun berat badan.</h2><p class="pathp" data-i18n="pathP">Kebanyakan coach kami awalnya klien biasa. Terus temen2nya mulai nanya, ‘kok kamu bisa turun?’, dan dari situ mereka ikut bantu.</p></div>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
-  <div class="head"><p class="kicker" data-i18n="freeK">Mulai gratis</p><h2 data-i18n="freeH">Belum siap ngobrol? Cobain tools-nya dulu.</h2></div>
+  <div class="head"><h2 data-i18n="freeH">Belum siap ngobrol? Cobain tools-nya dulu.</h2></div>
   <div class="tools">
     <a class="tl cloud reveal js-test" href="../test/"><h3 data-i18n="t1h">Body Age Assessment</h3><p data-i18n="t1p">Berapa umur badan kamu sebenarnya? 30-an pertanyaan, 3 menit.</p><span class="go" data-i18n="open">Buka →</span></a>
     <a class="tl cloud reveal" href="../kalori/"><h3 data-i18n="t2h">Turun berapa kg, kapan?</h3><p data-i18n="t2p">Jatah kalori harian, target protein, dan perkiraan tanggal sampai berat target.</p><span class="go" data-i18n="open">Buka →</span></a>
@@ -324,8 +294,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </div></section>
 
 <div class="final-wrap"><div class="final reveal">
-  <h2 data-i18n="finH">Mau jadi cerita berikutnya?</h2>
-  <p class="lede" data-i18n="finP">Ngobrol santai dulu sama coach. Nggak ada kewajiban apa-apa.</p>
+  <h2 data-i18n="finH">Ngobrol dulu sama coach. Santai, nggak ada kewajiban apa-apa.</h2>
   <div class="ctas">
     <a class="btn primary" id="waBtn" target="_blank" rel="noopener" href="https://wa.me/628170241185?text=Halo%20Coach%20AJ%2C%20aku%20lihat%20hasil%20%23transformwithST%20dan%20mau%20ngobrol%20soal%20program%2090%20harinya.%20Boleh%3F" data-i18n="finWa">Ngobrol via WhatsApp</a>
     <a class="btn quiet js-test" href="../test/" data-i18n="ctaTest">Cek umur badan aku</a>
@@ -334,7 +303,7 @@ section{padding-block:clamp(56px,10vw,112px)}
 </main>
 
 <footer class="site-foot"><div class="wrap">
-  <nav><a href="../" data-i18n="navHome">Beranda</a><a href="../test/" class="js-test" data-i18n="navTest">Cek umur badan</a><a href="../tools/" data-i18n="navTools">Tools</a><a href="../privacy/" data-i18n="navPriv">Kebijakan Privasi</a></nav>
+  <nav><a href="../" data-i18n="navHome">Beranda</a><a href="../test/" class="js-test" data-i18n="navTest">Cek umur badan</a><a href="../tools/" data-i18n="navTools">Tools</a><a href="https://www.youtube.com/@ajjonathanong" target="_blank" rel="noopener">YouTube</a><a href="../privacy/" data-i18n="navPriv">Kebijakan Privasi</a></nav>
   <span data-i18n="footer">© #transformwithST. Konten edukasi, bukan nasihat medis. Hasil tiap orang beda-beda.</span>
 </div></footer>
 
@@ -349,7 +318,7 @@ const T={
   lede:'Foto sebelum dan sesudah para coach kami, lengkap dengan angka dan cerita mereka sendiri.',
   ctaSee:'Lihat hasilnya',ctaTest:'Cek umur badan aku',
   m1:'Foto asli',m2:'Cuma coach yang tampil',m3:'Hasil beda-beda',
-  resK:'Hasil para coach',resH:'Geser, lalu bandingin.',resP:'Tap fotonya buat lihat sesudahnya, atau tarik garisnya pelan-pelan.',
+  resH:'Geser, lalu bandingin.',resP:'Tap fotonya buat lihat sesudahnya, atau tarik garisnya pelan-pelan.',
   sPeople:'coach',sKg:'kg total turun',
   fineRes:'Hasil tiap orang berbeda. Yang tampil di sini cuma para coach.',
   before:'Sebelum',after:'Sesudah',phBefore:'Foto sebelum',phAfter:'Foto sesudah',phSoon:'Foto sebelum menyusul',
@@ -357,19 +326,14 @@ const T={
   mKg:'berat badan',mFat:'lemak tubuh',mVfa2:'lemak visceral (VFA)',dKg:'kg',dPt:'poin',dLv:'level',mVfa:'lemak visceral (VFA), diukur dengan <span style="white-space:nowrap">Omron HBF-375</span>',
   tagCoach:'Coach',sample:'Contoh tampilan',
   railRes:'Hasil sebelum dan sesudah',railTeam:'Dari klien jadi tim',prev:'Sebelumnya',next:'Berikutnya',
-  storyK:'Cerita coach kamu',
-  pathK:'Dari klien jadi tim',pathH:'Awalnya cuma mau turun berat badan.',pathP:'Beberapa dari mereka akhirnya ikut bantu orang lain. Bukan karena disuruh, tapi karena mereka tahu rasanya.',
-  n1h:'Jadi klien',n1p:'Mulai dari satu langkah kecil dan satu coach yang nemenin.',
-  n2h:'Lihat hasilnya',n2p:'Angka di timbangan dan bayangan di cermin mulai berubah.',
-  n3h:'Jadi percaya',n3p:'Bukan percaya sama kami, tapi sama prosesnya.',
-  n4h:'Ikut bantu orang lain',n4p:'Mereka cerita ke teman, lalu ikut mendampingi.',
+  pathH:'Awalnya cuma mau turun berat badan.',pathP:'Kebanyakan coach kami awalnya klien biasa. Terus temen2nya mulai nanya, ‘kok kamu bisa turun?’, dan dari situ mereka ikut bantu.',
   teamLine:'Dulu klien, sekarang ikut mendampingi orang lain',
-  freeK:'Mulai gratis',freeH:'Belum siap ngobrol? Cobain tools-nya dulu.',open:'Buka →',
+  freeH:'Belum siap ngobrol? Cobain tools-nya dulu.',open:'Buka →',
   t1h:'Body Age Assessment',t1p:'Berapa umur badan kamu sebenarnya? 30-an pertanyaan, 3 menit.',
   t2h:'Turun berapa kg, kapan?',t2p:'Jatah kalori harian, target protein, dan perkiraan tanggal sampai berat target.',
   t4h:'What’s For Lunch?',t4p:'Makan siang kantor, Gojek, atau client dinner: mana yang paling aman.',
   t3h:'Padang, gula minuman, protein',t3p:'Tiga tools kecil buat makan sehari-hari. Gratis, nggak perlu daftar.',
-  finH:'Mau jadi cerita berikutnya?',finP:'Ngobrol santai dulu sama coach. Nggak ada kewajiban apa-apa.',finWa:'Ngobrol via WhatsApp',
+  finH:'Ngobrol dulu sama coach. Santai, nggak ada kewajiban apa-apa.',finWa:'Ngobrol via WhatsApp',
   waMsg:c=>`Halo ${c}, aku lihat hasil #transformwithST dan mau ngobrol soal program 90 harinya. Boleh?`,
   footer:'© #transformwithST. Konten edukasi, bukan nasihat medis. Hasil tiap orang beda-beda.'
  },
@@ -379,7 +343,7 @@ const T={
   lede:'Before and after photos of our coaches, with their numbers and their own words.',
   ctaSee:'See the results',ctaTest:'Check my body age',
   m1:'Real photos',m2:'Only coaches appear',m3:'Results vary',
-  resK:'The coaches’ results',resH:'Swipe, then compare.',resP:'Tap a photo to see the after, or drag the line slowly.',
+  resH:'Swipe, then compare.',resP:'Tap a photo to see the after, or drag the line slowly.',
   sPeople:'coaches',sKg:'kg lost in total',
   fineRes:'Results vary from person to person. Only our coaches appear here.',
   before:'Before',after:'After',phBefore:'Before photo',phAfter:'After photo',phSoon:'Before photo coming soon',
@@ -387,19 +351,14 @@ const T={
   mKg:'weight',mFat:'body fat',mVfa2:'visceral fat (VFA)',dKg:'kg',dPt:'pts',dLv:'levels',mVfa:'visceral fat (VFA), measured on an <span style="white-space:nowrap">Omron HBF-375</span>',
   tagCoach:'Coach',sample:'Layout sample',
   railRes:'Before and after results',railTeam:'From client to team',prev:'Previous',next:'Next',
-  storyK:'Your coach’s story',
-  pathK:'From client to team',pathH:'It started with wanting to lose weight.',pathP:'Some of them ended up helping others. Not because they were told to, but because they know how it feels.',
-  n1h:'Become a client',n1p:'Start with one small step and one coach beside you.',
-  n2h:'See the results',n2p:'The number on the scale and the person in the mirror start to change.',
-  n3h:'Start to believe',n3p:'Not in us, but in the process.',
-  n4h:'Help someone else',n4p:'They tell a friend, then walk alongside them.',
+  pathH:'It started with wanting to lose weight.',pathP:'Most of our coaches started out as regular clients. Then their friends began asking, ‘how did you lose it?’, and that’s how they started helping.',
   teamLine:'Was a client, now walks alongside others',
-  freeK:'Start free',freeH:'Not ready to talk? Try the tools first.',open:'Open →',
+  freeH:'Not ready to talk? Try the tools first.',open:'Open →',
   t1h:'Body Age Assessment',t1p:'How old is your body, really? 30+ questions, 3 minutes.',
   t2h:'How much, and by when?',t2p:'Daily calories, protein target, and the date you could reach your goal weight.',
   t4h:'What’s For Lunch?',t4p:'Office lunch, delivery, or a client dinner: what’s safest.',
   t3h:'Padang, drink sugar, protein',t3p:'Three small tools for everyday eating. Free, no sign-up.',
-  finH:'Want to be the next story?',finP:'Have a relaxed chat with a coach first. No obligation.',finWa:'Chat on WhatsApp',
+  finH:'Talk to a coach first. Relaxed, no obligation at all.',finWa:'Chat on WhatsApp',
   waMsg:c=>`Hi ${c}, I saw the #transformwithST results and I’d like to talk about the 90-day program. Can we chat?`,
   footer:'© #transformwithST. Educational content, not medical advice. Individual results vary.'
  }
@@ -436,7 +395,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if
 addEventListener('hashchange',render);
 ALVResults.mount(document.getElementById('results'));
 render();
-/* the path line draws itself when it scrolls into view (class "in" comes from assets/site.js) */
 </script>
 </body>
 </html>

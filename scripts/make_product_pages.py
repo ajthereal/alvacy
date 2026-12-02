@@ -14,7 +14,7 @@ CSS = (ROOT / 'scripts' / 'lifepak' / 'page.css').read_text(encoding='utf-8').st
 .bl{list-style:none;display:grid;gap:9px;margin-top:10px}.bl li{position:relative;padding-left:20px;font-size:.93rem;line-height:1.5;color:var(--ink)}.bl li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:99px;background:var(--pop)}
 .rel{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
 .dl{display:grid;gap:12px;max-width:720px;margin-inline:auto}
-.dl div{background:var(--cloud);border:1px solid var(--cloud-line);border-radius:20px;padding:16px 20px}
+.dl div{background:var(--cloud);border:1px solid var(--cloud-line);border-radius:6px;padding:16px 20px}
 .dl b{display:block;color:var(--head);margin-bottom:4px}
 .dl p{color:var(--ink);font-size:.95rem;line-height:1.6}
 .knw{max-width:720px;margin:0 auto;display:grid;gap:12px}
@@ -52,15 +52,15 @@ def build(p, en):
     # sections
     nav = []
     sec = []
-    sec.append(f'<section id="apa"><div class="wrap"><div class="head reveal"><p class="kicker">{t(("Apa itu", "What it is"))}</p><h2>{t(p["name"])}</h2></div>'
+    sec.append(f'<section id="apa"><div class="wrap"><div class="head reveal"><h2>{t(p["name"])}</h2></div>'
                f'<div class="prose reveal">{"".join("<p>" + t(x) + "</p>" for x in p["what"])}</div>'
                f'<div class="who reveal"><b>{t(p["who"][0])}</b><p>{t(p["who"][1])}</p></div></div></section>')
     nav.append(('#apa', ('Apa itu', 'What it is')))
     cards = ''.join(f'<article class="bc"><h3>{t(h)}</h3><ul>{"".join("<li>" + t(i) + "</li>" for i in items)}</ul></article>' for h, items in p['bens'])
-    sec.append(f'<section id="manfaat" style="background:linear-gradient(var(--sky),transparent)"><div class="wrap"><div class="head reveal"><p class="kicker">{t(("Manfaat", "Benefits"))}</p><h2>{t(("Manfaat menurut materi resmi", "Benefits per the official material"))}</h2></div><div class="bens reveal">{cards}</div></div></section>')
+    sec.append(f'<section id="manfaat" style="background:linear-gradient(var(--sky),transparent)"><div class="wrap"><div class="head reveal"><h2>{t(("Manfaat menurut materi resmi", "Benefits per the official material"))}</h2></div><div class="bens reveal">{cards}</div></div></section>')
     nav.append(('#manfaat', ('Manfaat', 'Benefits')))
     tc = ''.join(f'<article class="tc"><span class="n">{i + 1:02d}</span><h3>{t(h)}</h3><p>{t(x)}</p></article>' for i, (h, x) in enumerate(p['use']))
-    sec.append(f'<section id="pakai"><div class="wrap"><div class="head reveal"><p class="kicker">{t(("Cara pakai", "How to use"))}</p><h2>{t(("Cara pakainya", "How to take or use it"))}</h2></div><div class="three reveal">{tc}</div></div></section>')
+    sec.append(f'<section id="pakai"><div class="wrap"><div class="head reveal"><h2>{t(("Cara pakainya", "How to take or use it"))}</h2></div><div class="three reveal">{tc}</div></div></section>')
     nav.append(('#pakai', ('Cara pakai', 'How to use')))
     blocks = []
     for b in p['inside']:
@@ -73,10 +73,10 @@ def build(p, en):
         else:
             body = f'<p class="ing">{t(b["text"])}</p>'
         blocks.append(f'<article class="pc"><div class="ph">{h}</div>{body}</article>')
-    sec.append(f'<section id="isi" style="background:linear-gradient(var(--sky),transparent)"><div class="wrap"><div class="head reveal"><p class="kicker">{t(("Isinya", "Inside"))}</p><h2>{t(("Isinya, dari label dan materi resmi", "What is inside, from the label and official material"))}</h2></div><div class="pcs reveal">{"".join(blocks)}</div></div></section>')
+    sec.append(f'<section id="isi" style="background:linear-gradient(var(--sky),transparent)"><div class="wrap"><div class="head reveal"><h2>{t(("Isinya, dari label dan materi resmi", "What is inside, from the label and official material"))}</h2></div><div class="pcs reveal">{"".join(blocks)}</div></div></section>')
     nav.append(('#isi', ('Isinya', 'Inside')))
     knw = ''.join(f'<p>{t(x)}</p>' for x in p['know'])
-    sec.append(f'<section id="catatan"><div class="wrap"><div class="head reveal"><p class="kicker">{t(("Perlu diketahui", "Good to know"))}</p><h2>{t(("Sebelum mulai", "Before you start"))}</h2></div><div class="knw reveal">{knw}</div></div></section>')
+    sec.append(f'<section id="catatan"><div class="wrap"><div class="head reveal"><h2>{t(("Sebelum mulai", "Before you start"))}</h2></div><div class="knw reveal">{knw}</div></div></section>')
     faq = ''.join(f'<details><summary>{t(q)}</summary><p>{t(a)}</p></details>' for q, a in p['faq'])
     rel = ''
     for s in p['links']:
@@ -85,10 +85,10 @@ def build(p, en):
         else:
             nm, ip, ep = EXTRA[s]
         rel += f'<a class="btn quiet" href="{ep if en else ip}">{E(nm)}</a>'
-    sec.append(f'<section id="tanya"><div class="wrap"><div class="head reveal"><p class="kicker">{t(("Tanya jawab", "FAQ"))}</p><h2>{t(("Pertanyaan yang sering muncul", "Common questions"))}</h2></div><div class="faq reveal">{faq}</div>'
+    sec.append(f'<section id="tanya"><div class="wrap"><div class="head reveal"><h2>{t(("Pertanyaan yang sering muncul", "Common questions"))}</h2></div><div class="faq reveal">{faq}</div>'
                f'<p class="seealso">{t(("Lihat juga", "See also"))}</p><div class="rel">{rel}</div></div></section>')
     nav.append(('#tanya', ('Tanya jawab', 'FAQ')))
-    sec.append(f'<section><div class="wrap"><div class="cta reveal"><h2>{t(("Mau tanya soal ini?", "Questions about this?"))}</h2>'
+    sec.append(f'<section><div class="wrap"><div class="cta reveal"><h2>{t(("Chat aku di WhatsApp, aku bantu cek cocok nggaknya buat kamu.", "Message me on WhatsApp and I’ll help you check whether it suits you."))}</h2>'
                f'<p>{t(("Ceritakan kebutuhanmu. Aku jawab apa adanya. Aku bukan dokter, jadi untuk urusan medis aku arahkan ke dokter kamu.", "Tell me what you need and I will answer plainly. I am not a doctor, so for medical questions I will point you to yours."))}</p>'
                f'<div class="ctas"><a class="btn primary js-wa" href="{WA}"><span>Chat <span class="cn">Coach AJ</span> {t(("di WhatsApp", "on WhatsApp"))}</span></a>'
                f'<a class="btn quiet" href="{"/en" if en else ""}/test/?utm_source={p["slug"]}-page&amp;utm_medium=halaman">{t(("Cek body age gratis", "Free body age check"))}</a></div></div></div></section>')
@@ -120,7 +120,7 @@ def build(p, en):
 <link rel="icon" href="/images/icon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png?v=2" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F6F3EC">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="#transformwithST">
 <meta property="og:title" content="{E(short(P(p["title"], en), 60))}">
@@ -160,7 +160,6 @@ document.documentElement.setAttribute('data-theme','light');
 
 <main>
 <div class="hero-wrap"><div class="hero">
-  <p class="kicker">{E(p["brand"]) + (" · Nu Skin" if p["brand"] != "Nu Skin" else "")}</p>
   <h1>{t(p["h1"])}<small>{t(p["sub"])}</small></h1>
   <p class="lede">{t(p["lede"])}</p>
   <div class="ctas">
@@ -179,7 +178,7 @@ document.documentElement.setAttribute('data-theme','light');
     <p>{src_h}: {t(p["src"])}</p>
     <p>{('Dikelola oleh <span class="cn">Coach AJ</span>, Distributor Nu Skin Resmi. Bukan situs resmi Nu Skin. Foto produk berasal dari Product Information Page Nu Skin.' if not en else 'Run by <span class="cn">Coach AJ</span>, an official Nu Skin distributor. Not the official Nu Skin site. Product photos come from the Nu Skin Product Information Page.')}</p>
   </div>
-  <nav><a href="{'/en/' if en else '/'}">#transformwithST</a><a class="js-about" href="{'/en/transformwithAJ/' if en else '/transformwithAJ/'}">{t(("Tentang AJ", "About AJ"))}</a><a href="{'/en/privacy/' if en else '/privacy/'}">Privacy Policy</a></nav>
+  <nav><a href="{'/en/' if en else '/'}">#transformwithST</a><a class="js-about" href="{'/en/transformwithAJ/' if en else '/transformwithAJ/'}">{t(("Tentang AJ", "About AJ"))}</a><a href="https://www.youtube.com/@ajjonathanong" target="_blank" rel="noopener">YouTube</a><a href="{'/en/privacy/' if en else '/privacy/'}">Privacy Policy</a></nav>
   <span>{t(("© #transformwithST. Konten edukasi, bukan nasihat medis. Suplemen dan perangkat tidak menggantikan pola makan seimbang atau perawatan dokter. Hasil tiap orang beda-beda. Kalau sedang hamil, menyusui, minum obat, atau punya kondisi medis, konsultasikan dengan dokter. Ketersediaan dan izin edar di Indonesia belum tentu sama dengan materi sumber, tanya aku dulu.", "© #transformwithST. Educational content, not medical advice. Supplements and devices do not replace a balanced diet or medical care. Results differ from person to person. If you are pregnant, nursing, on medication or have a medical condition, talk to your doctor. Availability and registration in Indonesia may differ from the source material, check with me first."))}</span>
 </div></footer>
 

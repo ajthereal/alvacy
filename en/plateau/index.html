@@ -13,7 +13,7 @@
 <link rel="icon" href="/images/icon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/images/icon-192.png?v=3" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F6F3EC">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="#transformwithST">
 <meta property="og:title" content="Why Is My Weight Stuck? Free Plateau Check · #transformwithST">
@@ -122,9 +122,9 @@
 .go[disabled]{opacity:.5;cursor:not-allowed}
 
 .result{display:grid;gap:16px;max-width:760px;margin-bottom:clamp(28px,5vw,48px)}
-.res{background:#111111;color:#F3F3F1;border-radius:24px;padding:clamp(20px,4vw,28px);display:grid;gap:12px}
+.res{background:var(--head);color:var(--bg);border-radius:6px;padding:clamp(20px,4vw,28px);display:grid;gap:12px}
 .res .label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;opacity:.8}
-.res h2{color:#fff;font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.08}
+.res h2{color:var(--bg);font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.08}
 .res p{font-size:.95rem;opacity:.92}
 .res .age{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:.86rem}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px}
@@ -190,7 +190,6 @@
 
 <main class="wrap">
 <section class="intro">
-  <p class="kicker" data-i18n="kicker">Plateau check · free</p>
   <h1 data-i18n="h1">You’ve tried a lot, <em>so why is your weight still stuck?</em></h1>
   <p class="lede" data-i18n="lede">Pick what you’ve tried and what you feel. In 2 minutes you’ll see the pattern most likely holding your progress back.</p>
 </section>
@@ -229,7 +228,6 @@
   </div>
 
   <div class="locked" id="locked">
-    <p class="kicker" data-i18n="lockK">Full results</p>
     <h2 data-i18n="lockH">Unlock your full results</h2>
     <ul>
       <li data-i18n="lock1">Why each method you’ve tried hasn’t been enough, one by one.</li>
@@ -261,7 +259,6 @@
       <p data-i18n="meP">Body weight is just one number. What decides your direction is body composition, meaning fat, lean mass, visceral fat, and body age. With an Omron scale, your coach can read all of it in a few minutes.</p>
     </div>
     <div class="cta">
-      <p class="kicker" data-i18n="ctaK">Next step</p>
       <h2 data-i18n="ctaH">Talk to your coach</h2>
       <p id="ctaP"></p>
       <div class="row">
@@ -290,7 +287,7 @@
 </main>
 
 <footer class="site-foot"><div class="wrap">
-  <nav><a href="../" data-i18n="navHome">Home</a><a href="../test/" data-i18n="navTest">Body Age Assessment</a><a href="../tools/" data-i18n="navTools">Free tools</a><a href="../privacy/" data-i18n="navPriv">Privacy Policy</a></nav>
+  <nav><a href="../" data-i18n="navHome">Home</a><a href="../test/" data-i18n="navTest">Body Age Assessment</a><a href="../tools/" data-i18n="navTools">Free tools</a><a href="https://www.youtube.com/@ajjonathanong" target="_blank" rel="noopener">YouTube</a><a href="../privacy/" data-i18n="navPriv">Privacy Policy</a></nav>
   <span data-i18n="footer">© #transformwithST. Educational content, not medical advice. Individual results vary.</span>
 </div></footer>
 <div class="toast" id="toast" hidden=""></div>
@@ -309,7 +306,6 @@ const PK = ['p1','p2','p3','p4'];
 const T = {
  id:{
   tagline:c=>'',navHome:'Beranda',navPriv:'Kebijakan Privasi',navTools:'Tools gratis',navTest:'Body Age Assessment',
-  kicker:'Plateau check · gratis',
   h1:'Sudah coba macam-macam, <em>kenapa berat masih stuck?</em>',
   lede:'Pilih apa yang sudah kamu coba dan apa yang kamu rasakan. Dalam 2 menit kamu lihat pola yang paling mungkin menahan progress kamu.',
   q1:'Apa yang sudah kamu coba?',q1h:'Boleh pilih lebih dari satu.',
@@ -331,7 +327,7 @@ const T = {
    p3:{n:'Lean mass yang menipis',why:'Timbangan turun tapi badan tetap lembek sering berarti yang hilang bukan cuma lemak. Lean mass yang menipis bikin pembakaran harian turun dan bentuk badan nggak berubah, padahal angkanya turun.'},
    p4:{n:'Tidur dan stres menahan progress',why:'Kurang tidur dan stres tinggi bikin kamu lebih lapar, lebih gampang ngidam, dan pemulihan badan terganggu. Di kondisi ini, diet yang paling rapi pun terasa berat dan hasilnya lambat.'}
   },
-  lockK:'Hasil lengkap',lockH:'Buka hasil lengkap kamu',
+  lockH:'Buka hasil lengkap kamu',
   lock1:'Kenapa tiap cara yang sudah kamu coba belum cukup, satu per satu.',
   lock2:'5 langkah pertama untuk 2 minggu ke depan, sesuai pola kamu.',
   lock3:'Apa yang perlu diukur supaya kamu tahu progress yang sebenarnya.',
@@ -361,7 +357,7 @@ const T = {
   },
   meH:'Ukur dulu, baru tahu progress yang sebenarnya',
   meP:'Berat badan hanya satu angka. Yang menentukan arah progress kamu adalah komposisi badan, yaitu lemak, lean mass, lemak visceral, dan body age. Dengan timbangan Omron, coach kamu bisa membaca semuanya dalam beberapa menit.',
-  ctaK:'Langkah berikutnya',ctaH:'Ngobrol sama coach kamu',
+  ctaH:'Ngobrol sama coach kamu',
   ctaP:c=>`${c} akan menghubungi kamu lewat WhatsApp. Kalau cocok, kalian susun program 90 hari yang muat di jadwal kamu, dengan <a href="../trme/">ageLOC® TRME®</a> sebagai bagian dari rencananya. Konsultasinya gratis dan tanpa kewajiban.`,
   waBtn:'Chat coach di WhatsApp',testBtn:'Cek umur badan aku',
   waMsg:(c,p)=>`Halo ${c}, aku habis isi Plateau Check di alvacy.com. Hasilnya cocok sama pola "${p}". Aku mau ngobrol soal langkah berikutnya.`,
@@ -380,7 +376,6 @@ const T = {
  },
  en:{
   tagline:c=>'',navHome:'Home',navPriv:'Privacy Policy',navTools:'Free tools',navTest:'Body Age Assessment',
-  kicker:'Plateau check · free',
   h1:'You’ve tried a lot, <em>so why is your weight still stuck?</em>',
   lede:'Pick what you’ve tried and what you feel. In 2 minutes you’ll see the pattern most likely holding your progress back.',
   q1:'What have you tried?',q1h:'Pick as many as you like.',
@@ -402,7 +397,7 @@ const T = {
    p3:{n:'Thinning lean mass',why:'A scale that drops while your body stays soft often means what you lost wasn’t only fat. Thinning lean mass lowers your daily burn and your shape doesn’t change, even though the number goes down.'},
    p4:{n:'Sleep and stress are holding you back',why:'Short sleep and high stress make you hungrier, make cravings easier, and slow your recovery. In that state even the tidiest diet feels heavy and results come slowly.'}
   },
-  lockK:'Full results',lockH:'Unlock your full results',
+  lockH:'Unlock your full results',
   lock1:'Why each method you’ve tried hasn’t been enough, one by one.',
   lock2:'5 first steps for the next 2 weeks, matched to your pattern.',
   lock3:'What to measure so you know your real progress.',
@@ -432,7 +427,7 @@ const T = {
   },
   meH:'Measure first, then you know your real progress',
   meP:'Body weight is just one number. What decides your direction is body composition, meaning fat, lean mass, visceral fat, and body age. With an Omron scale, your coach can read all of it in a few minutes.',
-  ctaK:'Next step',ctaH:'Talk to your coach',
+  ctaH:'Talk to your coach',
   ctaP:c=>`${c} will contact you on WhatsApp. If it fits, you build a 90-day program around your schedule, with <a href="../trme/">ageLOC® TRME®</a> as part of the plan. The consultation is free, with no obligation.`,
   waBtn:'Chat with your coach on WhatsApp',testBtn:'Check my body age',
   waMsg:(c,p)=>`Hi ${c}, I just did the Plateau Check on alvacy.com. My result fits the pattern "${p}". I’d like to talk about the next step.`,

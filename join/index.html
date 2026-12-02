@@ -323,7 +323,6 @@ let faceTouched = false;
 function pageHTML() {
   return `
   <div>
-    <p class="kicker">${editing ? 'Ubah profil coach' : 'Gabung sebagai coach'}</p>
     <h1>${editing ? 'Perbarui <em>kartu hasil</em> kamu.' : 'Bikin <em>kartu hasil</em> kamu.'}</h1>
     <p class="lede">${editing
       ? 'Ubah nomor, email, foto, angka, atau ceritamu. Perubahan muncul di alvacy.com dalam beberapa menit setelah kamu simpan.'
@@ -527,11 +526,11 @@ function showDone(res, d) {
   const editUrl = res.editUrl || (location.origin + '/join/?edit=' + (res.token || EDIT_TOKEN));
   window.scrollTo({ top: 0 });
   app.innerHTML = editing ? `
-    <div class="done"><p class="kicker">Tersimpan</p><h1>Perubahan kamu <em>sudah masuk.</em></h1>
+    <div class="done"><h1>Perubahan kamu <em>sudah masuk.</em></h1>
     <p class="lede">${res.status === 'approved' ? 'Halaman publik diperbarui dalam beberapa menit.' : 'Karena kartu kamu masih menunggu dicek AJ, perubahannya ikut dicek bersamaan.'}</p>
     <div class="linkbox"><code>${esc(editUrl)}</code><button type="button" class="btn quiet small" data-copy="${esc(editUrl)}">Salin link edit</button></div>
     <a class="btn primary" href="${esc(editUrl)}">Edit lagi</a></div>` : `
-    <div class="done"><p class="kicker">Terkirim</p><h1>Sudah masuk. <em>Tinggal dicek AJ.</em></h1>
+    <div class="done"><h1>Sudah masuk. <em>Tinggal dicek AJ.</em></h1>
     <p class="lede">Begitu disetujui, kartu hasil dan link pribadimu <b>alvacy.com/${esc(res.code || d.code)}</b> langsung tayang. Kamu akan dapat email konfirmasinya di ${esc(d.email)}.</p>
     <div class="card"><h2 style="font-size:1.1rem">Simpan link edit ini</h2>
       <p class="small">Lewat link ini kamu bisa mengubah foto, nomor WhatsApp, email, angka, atau ceritamu kapan saja. Link yang sama juga dikirim ke emailmu. Jangan dibagikan ke orang lain.</p>
