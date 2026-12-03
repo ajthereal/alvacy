@@ -8,6 +8,9 @@ import * as client from './js/client.js';
 import * as coach from './js/coach.js';
 import { reviewView } from './js/review.js';
 import { postView } from './js/shared.js';
+import * as push from './js/push.js';
+import { challengeView, lifestyleView } from './js/extras.js';
+import { compareView } from './js/compare.js';
 
 // [pattern, who can open it ('public' | 'client' | 'coach' | 'any'), handler]
 const ROUTES = [
@@ -21,6 +24,7 @@ const ROUTES = [
   [/^\/meals$/, 'client', client.mealsView],
   [/^\/coach$/, 'client', client.coachTabView],
   [/^\/self-check$/, 'client', client.selfCheckView],
+  [/^\/compare$/, 'client', () => compareView({})],
   [/^\/home$/, 'coach', coach.homeView],
   [/^\/clients$/, 'coach', coach.clientsView],
   [/^\/clients\/new$/, 'coach', coach.newClientView],
@@ -28,6 +32,9 @@ const ROUTES = [
   [/^\/team$/, 'coach', coach.teamView],
   [/^\/client\/([^/]+)$/, 'coach', (m) => coach.clientView({ id: m[1] })],
   [/^\/client\/([^/]+)\/plan$/, 'coach', (m) => coach.planView({ id: m[1] })],
+  [/^\/client\/([^/]+)\/compare$/, 'coach', (m) => compareView({ id: m[1] })],
+  [/^\/client\/([^/]+)\/challenge$/, 'coach', (m) => challengeView({ id: m[1] })],
+  [/^\/client\/([^/]+)\/lifestyle$/, 'coach', (m) => lifestyleView({ id: m[1] })],
   [/^\/client\/([^/]+)\/sheet$/, 'coach', (m) => coach.sheetView({ id: m[1] })],
   [/^\/client\/([^/]+)\/review\/([^/]+)$/, 'coach', (m) => reviewView({ id: m[1], rid: m[2] })],
 ];
@@ -89,6 +96,7 @@ window.addEventListener('hashchange', route);
 // ----- start -----
 (async function start() {
   await api.initBackend();
+  push.registerSW();
   if (api.sb) {
     try { await auth.loadSession(); }
     catch (e) { console.error(e); toast(errMsg(e), 'error'); }

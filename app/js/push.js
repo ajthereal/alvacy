@@ -1,0 +1,88 @@
+/* push.js - Web Push: service worker registration, the Notifications switch (profile) and the one-time
+   prompt card on Today / Needs you. In ?mock=1 the browser parts are simulated with localStorage. */
+import { html, toast, errMsg } from './util.js';
+import * as api from './api.js';
+import { S, actions, reroute } from './shell.js';
+
+export const VAPID_PUBLIC = 'BIS7JOM7hq2-JyO9S_Fg-m5LH6HE9ojscAXKztWFOKaFdLZGHbN272zDCvfMpPE-kjPwfuXXbL0DmTXkkpnFX_w';
+const DISMISS = 'st_push_card_dismissed';
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+const mockIOS = () => api.MOCK && new URLSearchParams(location.search).get('ios') === '1';
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
+
+export async function registerSW() {
+  if (api.MOCK || !('serviceWorker' in navigator)) return;
+  try { await navigator.serviceWorker.register('sw.js', { scope: './' }); }
+  catch (e) { console.error('Service worker failed:', e); }
+}
+
+// -> {kind: 'ok' | 'ios-hint' | 'unsupported' | 'blocked', on: bool}
+export async function pushState() {
+  if (api.MOCK) {
+    if (mockIOS()) return { kind: 'ios-hint', on: false };
+    return { kind: ls.get('mock_push_denied') ? 'blocked' : 'ok', on: ls.get('mock_push') === '1' };
+  }
+  if (isIOS() && !standalone()) return { kind: 'ios-hint', on: false };
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return { kind: 'unsupported', on: false };
+  if (Notification.permission === 'denied') return { kind: 'blocked', on: false };
+  let on = false;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { const mine = await api.myPushSubs(); on = mine.some((r) => r.endpoint === sub.endpoint); }
+  } catch (e) { console.warn(e); }
+  return { kind: 'ok', on };
+}
+const b64ToU8 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+
+export async function enablePush() {
+  if (api.MOCK) { ls.set('mock_push', '1'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error('Notifications were not allowed. To turn them on, allow notifications for this app in your phone or browser settings.');
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC) });
+  const j = sub.toJSON();
+  await api.savePushSub({ endpoint: j.endpoint, keys: j.keys });
+}
+export async function disablePush() {
+  if (api.MOCK) { ls.del('mock_push'); return; }
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = reg && await reg.pushManager.getSubscription();
+  if (sub) { const ep = sub.endpoint; try { await api.removePushSub(ep); } finally { await sub.unsubscribe(); } }
+}
+// Called before signing out so the next person on this phone does not receive this user's messages.
+export async function dropThisDevice() {
+  try { if (!api.MOCK) await disablePush(); } catch (e) { console.warn('Could not remove this phone from notifications:', e); }
+}
+
+// The one-time card. Returns '' when nothing should be shown.
+export async function pushCard() {
+  if (ls.get(DISMISS)) return '';
+  let st; try { st = await pushState(); } catch (e) { console.warn(e); return ''; }
+  if (st.on || st.kind === 'unsupported' || st.kind === 'blocked') return '';
+  const body = st.kind === 'ios-hint'
+    ? html`<p class="b-sub">On iPhone this only works after you add the app to your Home Screen. Tap Share, then Add to Home Screen, and open the app from there.</p><div class="two"><button class="b-btn ghost" data-act="pushDismiss">Got it</button></div>`
+    : html`<div class="two"><button class="b-btn" data-act="pushOn">Turn on</button><button class="b-btn ghost" data-act="pushDismiss">Not now</button></div>`;
+  return html`<div class="b-card pad stack-sm push-card"><p class="b-label"><b>Turn on notifications so you see your coach's replies</b></p>${body}</div>`;
+}
+actions.pushDismiss = () => { ls.set(DISMISS, '1'); reroute(); };
+actions.pushOn = async (el) => {
+  const { busy } = await import('./util.js');
+  await busy(el, async () => { await enablePush(); ls.set(DISMISS, '1'); toast('Notifications are on'); reroute(); });
+};
+
+// Row for the profile screen.
+export async function pushSwitchRow() {
+  const st = await pushState().catch((e) => ({ kind: 'unsupported', on: false, err: errMsg(e) }));
+  if (st.kind === 'ios-hint') return html`<div class="b-card"><div class="b-row"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">On iPhone, notifications only work after you add this app to your Home Screen. Tap Share, then Add to Home Screen, and open the app from there.</span></span></div></div>`;
+  if (st.kind === 'unsupported') return html`<div class="b-card"><div class="b-row"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">This browser does not support notifications. Try Safari or Chrome on your phone.</span></span></div></div>`;
+  if (st.kind === 'blocked') return html`<div class="b-card"><div class="b-row"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">Notifications are blocked for this app. Allow them in your phone or browser settings, then come back here.</span></span></div></div>`;
+  return html`<div class="b-card"><button class="b-row switch-row" data-act="pushToggle" role="switch" aria-checked="${st.on}"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">${st.on ? 'On. You will see replies and new posts on this phone.' : 'Off. Turn on to see replies and new posts.'}</span></span><span class="sw ${st.on ? 'on' : ''}"><i></i></span></button></div>`;
+}
+actions.pushToggle = async (el) => {
+  const { busy } = await import('./util.js');
+  const on = el.getAttribute('aria-checked') === 'true';
+  await busy(el, async () => { if (on) await disablePush(); else await enablePush(); toast(on ? 'Notifications are off' : 'Notifications are on'); S.keepScroll = true; reroute(); });
+};

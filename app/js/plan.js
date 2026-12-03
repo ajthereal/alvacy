@@ -1,6 +1,6 @@
 /* plan.js - pure logic, no DOM: checklist rules from the ST coaching book, review kind, "needs you"
    computation, the 13-week sheet rows and the SVG line chart. */
-import { addDays, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, html, raw, esc } from './util.js';
+import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, html, raw, esc } from './util.js';
 
 // ---------- Checklist ----------
 export const isLifestyle = (client) => client.status === 'lifestyle' || dayNumber(client) > 90;
@@ -40,6 +40,13 @@ export function buildChecklist(client) {
   noon.notes.push({ name: 'Lunch', dose: 'plate 50 : 30 : 20 protein : vegetables : carbs' });
   aft.notes.push({ name: 'Fruit snacks', dose: 'fruit when you are hungry between meals' });
   return [morning, bf, noon, aft].filter((x) => x.items.length || x.notes.length);
+}
+// Lifestyle reorder date: plan.next_reorder, or start + 90 days. Shown rolled forward monthly so it is never in the past.
+export const rawReorder = (client) => (client.plan || {}).next_reorder || addDays(client.start_date, 90);
+export function shownReorder(client) {
+  let d = rawReorder(client); let n = 0;
+  while (d < today() && n < 60) { d = addMonths(d, 1); n++; }
+  return d;
 }
 export const checklistCount = (client) => buildChecklist(client).reduce((n, gr) => n + gr.items.length, 0);
 
@@ -173,7 +180,7 @@ export function lineChart(points, unit, d = 1) {
 // ---------- "Needs you" ----------
 // data: {clients, reviews (all), posts (recent, 3+ days), comments, reactions}
 export function computeNeeds({ clients, reviews, posts, comments, reactions, helpers = [] }, me) {
-  const t = today(); const out = { review: [], quiet: [], stalled: [], reorder: [], close: [], answer: [] };
+  const t = today(); const out = { review: [], quiet: [], stalled: [], reorder: [], close: [], answer: [], lifeReorder: [] };
   const byClient = (arr) => { const m = new Map(); arr.forEach((x) => { if (!m.has(x.client_id)) m.set(x.client_id, []); m.get(x.client_id).push(x); }); return m; };
   const rv = byClient(reviews), ps = byClient(posts);
   const cmByPost = new Map(), rxByPost = new Map();
@@ -208,6 +215,11 @@ export function computeNeeds({ clients, reviews, posts, comments, reactions, hel
     }
     // day 90 done, still active
     if (day > 90) out.close.push({ client: c, text: `Day 90 done, still on the 90-day plan`, tag: 'Lifestyle' });
+  });
+  // lifestyle clients: reorder due within 3 days of the reorder date (or already past it)
+  clients.filter((c) => c.status === 'lifestyle').forEach((c) => {
+    const due = rawReorder(c);
+    if (due <= addDays(t, 3)) out.lifeReorder.push({ client: c, text: due < t ? `Reorder was due ${fmtDate(due)}` : due === t ? 'Reorder due today' : `Reorder due ${fmtDate(due)}`, tag: due <= t ? 'Due' : 'Soon', hot: due <= t });
   });
   // posts to answer (last 3 days, no coach comment or reaction)
   const since3 = addDays(t, -3);

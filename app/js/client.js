@@ -1,17 +1,18 @@
 /* client.js - the client app: Today checklist, Meals feed + logging, Progress, Self-check, Coach tab. */
-import { icon, html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtTime, dateOfIso, today, dayNumber, partOfDay, daysBetween, addDays, waLink, firstName, resizeImage, errMsg, esc } from './util.js';
+import { icon, html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, dateOfIso, today, dayNumber, partOfDay, daysBetween, addDays, waLink, firstName, resizeImage, errMsg, esc } from './util.js';
 import * as api from './api.js';
 import { S, setView, actions, inputs, forms, back, avatar, chip, lede, navigate, reroute, errorCard } from './shell.js';
-import { buildChecklist, isLifestyle, METRICS, series, firstLast, lineChart, buildSheet, TAPE, OMRON, previousValues, KIND_LABEL } from './plan.js';
-import { photoImg, REACTIONS, SLOT, sheetTable } from './shared.js';
+import { buildChecklist, isLifestyle, shownReorder, METRICS, series, firstLast, lineChart, buildSheet, TAPE, OMRON, previousValues, KIND_LABEL } from './plan.js';
+import { photoImg, REACTIONS, SLOT, sheetTable, plateBar, runPlate } from './shared.js';
+import { pushCard } from './push.js';
 
 // =================== TODAY ===================
 let td = null; // {client, items, done:Set, lastWeigh}
 export async function todayView() {
   const c = S.client;
-  const [rows, reviews] = await Promise.all([api.getChecklist(c.id, today()), api.getReviews(c.id)]);
+  const [rows, reviews, pc] = await Promise.all([api.getChecklist(c.id, today()), api.getReviews(c.id), pushCard()]);
   const last = reviews.filter((r) => r.status === 'done' && num(r.weight) !== null).pop();
-  td = { done: new Set(rows.filter((r) => r.done).map((r) => r.item)), lastWeigh: last?.review_date || null };
+  td = { done: new Set(rows.filter((r) => r.done).map((r) => r.item)), lastWeigh: last?.review_date || null, pushCard: pc };
   return todayPage();
 }
 function todayPage() {
@@ -26,6 +27,7 @@ function todayPage() {
   return { html: html`
     <h1 class="b-display">${title}</h1>
     ${lede(...ledeText)}
+    ${td.pushCard || ''}
     ${(c.plan || {}).cold_water ? html`<div class="chips">${chip('Cold water only', 'orange')}</div>` : ''}
     ${isLifestyle(c) ? lifestyleInfo(c) : ''}
     ${groups.map((g) => html`<section class="stack-sm"><p class="b-sub grp-label">${g.name}</p>
@@ -34,9 +36,8 @@ function todayPage() {
     <a class="b-card b-row linkrow" href="#/self-check"><span class="grow"><span class="b-label"><b>Weekly weigh-in</b></span><span class="b-sub block">${weighDays === null ? 'Log your weight once a week.' : weighDays === 0 ? 'Logged today.' : `Last logged ${weighDays} day${weighDays > 1 ? 's' : ''} ago. Log your weight.`}</span></span><span class="chev">›</span></a>`, opts: { tab: 'today' } };
 }
 function lifestyleInfo(c) {
-  const day = dayNumber(c); const cycle = 30;
-  const nextDay = Math.ceil((day + 1) / cycle) * cycle; const date = addDays(c.start_date, nextDay - 1);
-  return html`<div class="b-card pad"><p class="b-label"><b>Lifestyle plan</b></p><p class="b-sub">LifePak and Marine Omega every day keep your results steady.</p><p class="b-sub">Next reorder: around ${fmtDate(date)}. Message your coach a week before.</p></div>`;
+  const date = shownReorder(c);
+  return html`<div class="b-card pad"><p class="b-label"><b>Lifestyle plan</b></p><p class="b-sub">LifePak and Marine Omega every day keep your results steady.</p><p class="b-sub">Next reorder: ${fmtDateY(date)}. Message your coach a week before.</p></div>`;
 }
 actions.tick = async (el) => {
   const key = el.dataset.key; const on = !td.done.has(key);
@@ -65,6 +66,7 @@ export async function mealsView() {
       return html`<a class="b-card post-card" href="#/post/${p.id}">${photoImg(urls[p.photo_path], 'Meal photo', 'feed-img')}
         <div class="pad-sm"><div class="between"><span class="b-label"><b>${SLOT[p.slot] || 'Meal'}</b></span><span class="b-sub">${fmtDate(dateOfIso(p.created_at))} ${fmtTime(p.created_at)}</span></div>
         ${p.caption ? html`<p class="b-sub">${p.caption}</p>` : ''}
+        ${p.plate ? plateBar(p.plate, { compact: true }) : ''}
         <div class="chips">${rs.length ? REACTIONS.filter((r) => rs.some((x) => x.kind === r.kind)).map((r) => chip(`${r.label} ${rs.filter((x) => x.kind === r.kind).length}`, 'teal')) : ''}${chip(n ? `${n} comment${n > 1 ? 's' : ''}` : 'No comments yet', 'fill')}</div></div></a>`;
     }) : html`<div class="b-card pad empty"><p class="b-label"><b>No meals yet.</b></p><p class="b-sub">Tap Log a meal after your next plate.</p></div>`}</div>`, opts: { tab: 'meals' } };
 }
@@ -94,6 +96,8 @@ forms.meal = async (form) => {
     if (!meal.path) meal.path = await api.uploadBlob(cid, meal.blob);
     const post = await api.insertPost({ client_id: cid, author_id: S.me.id, kind: 'meal', slot: meal.slot, photo_path: meal.path, caption: meal.caption.trim() || null });
     try { await api.insertPhoto({ client_id: cid, post_id: post.id, kind: 'meal', path: meal.path, created_by: S.me.id }); } catch (e) { console.warn(e); }
+    api.notifyBg({ type: 'post', client_id: cid, target_id: post.id });
+    runPlate(post.id); // background AI plate check; the card updates when it finishes
     Object.assign(meal, { open: false, blob: null, url: '', caption: '', path: '' });
     toast('Meal posted');
     reroute();
@@ -128,7 +132,7 @@ export function progressBody(c, reviews) {
       : sheetTable(buildSheet(c, reviews))}`;
 }
 function progressPage(c, reviews) {
-  return { html: html`${progressBody(c, reviews)}<a class="b-btn" href="#/self-check">Self-check</a>`, opts: { tab: 'progress', wide: prog.view === 'sheet' } };
+  return { html: html`${progressBody(c, reviews)}<a class="b-btn ghost" href="#/compare">Compare photos</a><a class="b-btn" href="#/self-check">Self-check</a>`, opts: { tab: 'progress', wide: prog.view === 'sheet' } };
 }
 actions.progView = (el) => { prog.view = el.dataset.v; S.keepScroll = true; reroute(); };
 actions.progMetric = (el) => { prog.metric = el.dataset.m; S.keepScroll = true; reroute(); };

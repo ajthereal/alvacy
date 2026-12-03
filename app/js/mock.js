@@ -42,6 +42,9 @@ rv('c4', 'review', 'done', 14, { weight: 93.4, body_fat: 30.4, navel: 106 });
 rv('c4', 'review', 'done', 1, { weight: 93.6, body_fat: 30.4, navel: 106 });
 rv('c5', 'kickstart', 'done', 95, { weight: 80, body_fat: 40, navel: 98 });
 rv('c5', 'review', 'done', 60, { weight: 72, body_fat: 36, navel: 90 });
+db.reviews.filter((r) => r.client_id === 'c1' && r.status === 'done').forEach((r, i) => {
+  ['front', 'back', 'left', 'right', ...(i === 0 ? ['modest_front', 'omron_weight', 'omron_body_fat'] : [])].forEach((k) => db.photos.push({ id: uid(), client_id: 'c1', review_id: r.id, kind: k, path: `c1/${r.id}-${k}.jpg`, created_at: r.created_at }));
+});
 const post = (client_id, n, slot, caption, h) => { const id = uid(); db.posts.push({ id, client_id, author_id: 'u-rina', kind: 'meal', slot, photo_path: `${client_id}/${id}.jpg`, caption, created_at: iso(n, h), plate: null }); return id; };
 const p1 = post('c1', 0, 'breakfast', 'Eggs and tempe', 8);
 const p2 = post('c1', 1, 'lunch', 'Nasi padang, plate method', 13);
@@ -54,6 +57,7 @@ db.reactions.push({ id: uid(), client_id: 'c1', post_id: p2, author_id: 'u-coach
 let session = null;
 const params = new URLSearchParams(location.search);
 if (params.get('as') === 'coach') session = { user: { id: 'u-coach' } };
+if (params.get('as') === 'coach2') session = { user: { id: 'u-coach2' } };
 if (params.get('as') === 'client') session = { user: { id: 'u-rina' } };
 
 const keyOf = { checklist: ['client_id', 'day', 'item'] };
@@ -149,4 +153,24 @@ export async function account(b) {
   if (b.action === 'new_invite') { const c = db.clients.find((x) => x.id === b.client_id); c.invite_token = 'tok-' + uid(); return { ok: true, invite_token: c.invite_token }; }
   if (b.action === 'set_password') { const u = db.users.find((x) => x.id === b.user_id) || fail('User not found.'); u.password = b.password; return { ok: true }; }
   fail('Unknown action.');
+}
+
+// Edge functions `ai` and `notify`. Test switches: &aifail=1 makes every AI call fail; calls are logged in window.__calls.
+export async function fn(name, b) {
+  (window.__calls = window.__calls || []).push({ name, ...b });
+  await new Promise((r) => setTimeout(r, 400));
+  if (name === 'notify') return { sent: 0, note: 'mock' };
+  if (new URLSearchParams(location.search).get('aifail') === '1') throw new Error('The AI could not answer (mock failure)');
+  const demo = { weight: 71.2, body_fat: 34.8, visceral: 8, bmi: 27.8, bmr: 1385, body_age: 45, muscle: 24.9 };
+  if (name === 'ai' && b.action === 'omron') {
+    const one = (p, f) => ({ path: p, field: f, value: demo[f] ?? null, confidence: 0.93 });
+    if (b.photo_paths) return { results: b.photo_paths.map((x) => one(x.path, x.field)) };
+    return { ...one(b.path, b.field), results: [one(b.path, b.field)] };
+  }
+  if (name === 'ai' && b.action === 'plate') {
+    const p = db.posts.find((x) => x.id === b.post_id); if (!p) throw new Error('This post was not found.');
+    p.plate = { protein: 35, veg: 25, carbs: 40, tip: 'Nice plate. Try a bigger share of protein and vegetables, and keep the rice to about a fifth.' };
+    return { plate: p.plate };
+  }
+  throw new Error('Unknown action.');
 }

@@ -3,8 +3,9 @@
 import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, dateOfIso, today, dayNumber, daysBetween, addDays, ago, waLink, firstName, errMsg, formError, esc, icon } from './util.js';
 import * as api from './api.js';
 import { S, actions, inputs, forms, back, avatar, chip, lede, navigate, reroute, setView } from './shell.js';
-import { computeNeeds, checklistCount, firstLast, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, KIND_LABEL } from './plan.js';
+import { computeNeeds, rawReorder, checklistCount, firstLast, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, KIND_LABEL } from './plan.js';
 import { photoImg, sheetTable, SLOT } from './shared.js';
+import { pushCard } from './push.js';
 
 // ---------- data for the coach screens ----------
 async function loadCoach() {
@@ -29,7 +30,7 @@ const clientRow = (c, sub, right = '') => html`<a class="b-row linkrow" href="#/
 
 // =================== NEEDS YOU ===================
 export async function homeView() {
-  const d = await loadCoach();
+  const [d, pc] = await Promise.all([loadCoach(), pushCard()]);
   const mineClients = d.clients.filter((c) => d.mine.has(c.id));
   const n = computeNeeds({ ...d, clients: mineClients }, S.me);
   let urls = {};
@@ -41,12 +42,14 @@ export async function homeView() {
   return { html: html`
     <h1 class="b-display">${title}</h1>
     ${n.total === 0 ? lede('Nothing is waiting.', mineClients.length ? 'Enjoy the quiet, or open Clients to say hello.' : 'Add your first client in Clients.') : lede('Sorted by who needs you first.', 'Tap a name to open their page.')}
+    ${pc}
     ${group('Review due', n.review, plain)}
     ${group('Posts to answer', n.answer, (x) => html`<a class="b-row linkrow top" href="#/client/${x.client.id}">${avatar(x.client.full_name)}<span class="grow"><span class="b-label"><b>${x.client.full_name}</b></span><span class="b-sub block">${x.text}</span><span class="thumbs">${x.posts.slice(0, 3).map((p) => photoImg(urls[p.photo_path], 'Meal', 'thumb'))}</span></span>${chip(x.tag, 'orange')}</a>`)}
     ${group('Gone quiet', n.quiet, plain)}
     ${group('Stalled', n.stalled, plain)}
     ${group('Reorder soon', n.reorder, plain)}
-    ${group('Day 90 done', n.close, plain)}`, opts: { tab: 'home' } };
+    ${group('Reorder due', n.lifeReorder, plain)}
+    ${group('Day 90 done without lifestyle', n.close, plain)}`, opts: { tab: 'home' } };
 }
 
 // =================== CLIENTS ===================
@@ -133,6 +136,9 @@ export async function clientView({ id }) {
   const token = inviteOverride[c.id] || c.invite_token;
   const addable = teamCoaches.filter((p) => p.id !== c.main_coach_id && !helpers.some((h) => h.coach_id === p.id));
   const wa = waLink(c.phone, `Hi ${firstName(c.full_name)}, `);
+  const lifeCard = c.status === 'lifestyle'
+    ? html`<a class="b-card b-row linkrow" href="#/client/${c.id}/lifestyle"><span class="grow"><span class="b-label"><b>Lifestyle plan</b></span><span class="b-sub block">Next reorder ${fmtDateY(rawReorder(c))}. Tap to change.</span></span><span class="chev">›</span></a>`
+    : day > 85 ? html`<a class="b-card b-row linkrow life-card" href="#/client/${c.id}/lifestyle"><span class="grow"><span class="b-label"><b>${day > 90 ? 'Day 90 is done' : 'Day 90 is coming'}: start lifestyle plan</b></span><span class="b-sub block">LifePak and Marine Omega daily, on a monthly repeat.</span></span><span class="chev">›</span></a>` : '';
   return { html: html`
     ${back('#/clients', 'Clients')}
     <div class="profile-head">${avatar(c.full_name, 'lg')}<div><h1 class="b-title">${c.full_name}</h1><p class="b-sub">${day > 90 ? 'Lifestyle · day ' + day : `Day ${day} of 90`}${c.height_cm ? ' · ' + fmtNum(c.height_cm, 0) + ' cm' : ''}${age ? ' · ' + age + ' years' : ''}</p></div></div>
@@ -154,7 +160,10 @@ export async function clientView({ id }) {
       <div class="b-card">${sorted.length ? sorted.map((r) => html`<a class="b-row linkrow" href="#/client/${c.id}/review/${r.id}"><span class="mk ${r.status === 'done' ? 'done' : ''}">${r.status === 'done' ? '✓' : ''}</span><span class="grow"><span class="b-label">${reviewLabel(c, r, reviews)}</span><span class="b-sub block">${r.status === 'done' ? 'Done' : 'Planned'} · ${fmtDate(r.review_date)} · Day ${daysBetween(c.start_date, r.review_date) + 1}</span></span><span class="chev">›</span></a>`) : html`<div class="b-row"><span class="b-sub">No reviews yet. Start with the kickstart.</span></div>`}
         <details class="b-row dashed"><summary>+ Add review</summary><div class="inline"><input type="date" id="addRevDate" value="${defDate}" aria-label="Review date"><button class="b-chip btn on" data-act="addReview" data-client="${c.id}">Add</button></div></details></div>
       <div class="b-card"><div class="b-row"><span class="mk ${closed ? 'done' : ''}">${closed ? '✓' : ''}</span><span class="grow"><span class="b-label">Day 90 close</span><span class="b-sub block">${fmtDateY(closeDate)}</span></span>${chip(day > 90 ? 'Reached' : `${90 - day + 1} days to go`, day > 90 ? 'teal' : 'fill')}</div></div></section>
-    <div class="b-card"><a class="b-row linkrow" href="#/client/${c.id}/sheet"><span class="grow"><span class="b-label">Monitoring sheet</span><span class="b-sub block">13-week table you can print</span></span><span class="chev">›</span></a></div>
+    ${lifeCard}
+    <div class="b-card"><a class="b-row linkrow" href="#/client/${c.id}/compare"><span class="grow"><span class="b-label">Compare photos</span><span class="b-sub block">Before and after, and a share card</span></span><span class="chev">›</span></a>
+      <a class="b-row linkrow" href="#/client/${c.id}/challenge"><span class="grow"><span class="b-label">Challenge pack</span><span class="b-sub block">Day 0 against latest, with photos, as a ZIP</span></span><span class="chev">›</span></a>
+      <a class="b-row linkrow" href="#/client/${c.id}/sheet"><span class="grow"><span class="b-label">Monitoring sheet</span><span class="b-sub block">13-week table you can print</span></span><span class="chev">›</span></a></div>
     <section class="stack-sm"><p class="b-label"><b>Recent posts</b></p>
       ${posts.length ? html`<div class="b-card">${posts.map((p) => html`<a class="b-row linkrow" href="#/post/${p.id}">${photoImg(urls[p.photo_path], 'Meal', 'thumb')}<span class="grow"><span class="b-label">${SLOT[p.slot] || 'Post'}</span><span class="b-sub block">${fmtDate(dateOfIso(p.created_at))} ${fmtTime(p.created_at)}${p.caption ? ' · ' + p.caption : ''}</span></span><span class="chev">›</span></a>`)}</div>` : html`<div class="b-card pad"><p class="b-sub">${c.user_id ? 'No posts yet.' : 'Posts appear after the client joins.'}</p></div>`}</section>`, opts: { tab: 'clients' } };
 }

@@ -24,12 +24,12 @@ export async function reviewView({ id, rid }) {
   const others = reviews.filter((r) => r.id !== row?.id);
   const kind = row && row.kind !== 'review' ? row.kind : autoKind(c, others);
   const vals = {}; FIELDS.forEach((f) => { if (row && num(row[f]) !== null) vals[f] = String(row[f]); });
-  dr = { key, c, reviews, row, kind, step: 0, vals, prev: previousValues(reviews, row?.id), photos: {}, existing: {}, guides: {}, modest: false,
+  dr = { key, c, reviews, row, kind, step: 0, vals, ai: {}, existingPath: {}, prev: previousValues(reviews, row?.id), photos: {}, existing: {}, guides: {}, modest: false,
     note: row?.note || '', next: addDays(today(), 14), reviewId: row?.id || null, status: row?.status || 'planned', date: row?.review_date || today() };
   // photos already attached to this review + faint guides from the previous done review
   try {
     const paths = [];
-    if (row) { const ph = await api.getPhotos(id, row.id); ph.forEach((p) => { dr.existing[p.kind] = p.path; }); paths.push(...Object.values(dr.existing)); }
+    if (row) { const ph = await api.getPhotos(id, row.id); ph.forEach((p) => { dr.existing[p.kind] = p.path; dr.existingPath[p.kind] = p.path; }); paths.push(...Object.values(dr.existing)); }
     const prevR = doneReviews(others).filter((r) => r.kind !== 'self' && (!row || r.review_date <= row.review_date)).pop();
     if (prevR) { const ph = await api.getPhotos(id, prevR.id); ph.forEach((p) => { dr.guides[p.kind] = p.path; }); paths.push(...Object.values(dr.guides)); }
     const urls = await api.signedUrls(paths);
@@ -65,13 +65,22 @@ function render() {
     ${steps}${body}`;
 }
 const photoThumb = (kind) => (dr.photos[kind] ? html`<img class="thumb" src="${dr.photos[kind].url}" alt="Photo taken">` : dr.existing[kind] ? html`<img class="thumb" src="${dr.existing[kind]}" alt="Saved photo">` : '');
-function numRow(spec, d, isTape, extra = '') {
-  return html`<div class="b-row num-row top">${extra}<span class="grow"><span class="b-label">${spec.label}${spec.unit ? ', ' + spec.unit : ''}</span><span class="block meta" data-meta="${spec.f}">${meta(spec.f, spec, d, isTape)}</span></span><input class="numin" inputmode="decimal" data-on="rvVal" data-f="${spec.f}" data-tape="${isTape ? 1 : ''}" value="${dr.vals[spec.f] ?? ''}" aria-label="${spec.label}"></div>`;
+function aiLine(f) {
+  const a = dr.ai[f]; if (!a) return '';
+  if (a.state === 'reading') return html`<span class="ai-badge"><span class="spin sm"></span> Reading the photo...</span>`;
+  if (a.state === 'done') return html`<span class="ai-badge ok">Read by AI, please check</span>`;
+  if (a.state === 'error') return html`<span class="ai-badge bad">${a.msg}</span>`;
+  return '';
 }
+function numRow(spec, d, isTape, extra = '') {
+  return html`<div class="b-row num-row top">${extra}<span class="grow"><span class="b-label">${spec.label}${spec.unit ? ', ' + spec.unit : ''}</span><span class="block meta" data-meta="${spec.f}">${meta(spec.f, spec, d, isTape)}</span><span class="block" data-ai="${spec.f}">${aiLine(spec.f)}</span></span><input class="numin" inputmode="decimal" data-on="rvVal" data-f="${spec.f}" data-tape="${isTape ? 1 : ''}" value="${dr.vals[spec.f] ?? ''}" aria-label="${spec.label}"></div>`;
+}
+const omronCount = () => OMRON.filter((o) => dr.photos['omron_' + o.f] || dr.existingPath['omron_' + o.f]).length;
 function stepOmron() {
   return html`<div class="b-card">${OMRON.map((o) => numRow(o, o.d, false, html`<label class="camera ${dr.photos['omron_' + o.f] || dr.existing['omron_' + o.f] ? 'has' : ''}" aria-label="Photo of ${o.label} screen"><input class="vh" type="file" accept="image/*" capture="environment" data-on="rvPhoto" data-kind="omron_${o.f}">${photoThumb('omron_' + o.f) || icon('camera')}</label>`))}
     ${numRow({ f: 'antioxidant', label: 'Antioxidant score (Prysm), optional', unit: '' }, 0, false)}</div>
-    <p class="b-sub">AI reading of the Omron photos is coming soon. For now, type the number.</p>
+    ${omronCount() >= 2 ? html`<button class="b-btn ghost" data-act="rvAiAll">Read all photos with AI</button>` : ''}
+    <p class="b-sub">After you add a photo the AI reads the number for you. Always check it before you continue. You can type over it.</p>
     <p class="b-sub">Photo tip: include the client's face and the Omron screen in the same photo.</p>
     ${nav(true, 'Save and continue')}`;
 }
@@ -110,6 +119,54 @@ inputs.rvVal = (el) => {
   const spec = [...OMRON, ...TAPE].find((x) => x.f === f); const tape = !!el.dataset.tape;
   const box = document.querySelector(`[data-meta="${f}"]`);
   if (box && spec) box.innerHTML = String(meta(f, spec, spec.d ?? 1, tape));
+  if (dr.ai[f]?.state === 'done') { delete dr.ai[f]; paintAi(f); } // typed over the AI number, so the badge goes
+};
+function paintAi(f) { const b = document.querySelector(`[data-ai="${f}"]`); if (b) b.innerHTML = String(aiLine(f)); }
+function setVal(f, v) {
+  dr.vals[f] = String(v);
+  const inp = document.querySelector(`input[data-f="${f}"]`); if (inp) inp.value = String(v);
+  const spec = OMRON.find((x) => x.f === f); const box = document.querySelector(`[data-meta="${f}"]`);
+  if (box && spec) box.innerHTML = String(meta(f, spec, spec.d, false));
+}
+const reason = (e) => errMsg(e).replace(/\.+$/, '');
+function applyAi(f, r, key) {
+  if (!dr || dr.key !== key) return;
+  const label = OMRON.find((o) => o.f === f).label;
+  if (!r || r.error || r.value === null || r.value === undefined) { dr.ai[f] = { state: 'error', msg: `Couldn't read this photo: ${r?.error ? r.error.replace(/\.+$/, '') : 'no number found'}. Please type the number.` }; }
+  else if (r.field && r.field !== f) { const other = OMRON.find((o) => o.f === r.field)?.label || r.field; dr.ai[f] = { state: 'error', msg: `Couldn't read this photo: it looks like the ${other} screen, not ${label}. Please type the number.` }; }
+  else { setVal(f, r.value); dr.ai[f] = { state: 'done', conf: r.confidence }; }
+  paintAi(f);
+}
+async function ensurePath(kind) {
+  const p = dr.photos[kind];
+  if (p) { if (!p.path) p.path = await api.uploadBlob(dr.c.id, p.blob); return p.path; }
+  return dr.existingPath[kind] || '';
+}
+async function aiRead(f) {
+  const key = dr.key; dr.ai[f] = { state: 'reading' }; paintAi(f);
+  try {
+    const path = await ensurePath('omron_' + f);
+    if (!path) throw new Error('the photo is not saved yet');
+    const res = await api.ai({ action: 'omron', client_id: dr.c.id, review_id: dr.reviewId || undefined, path, field: f });
+    applyAi(f, res, key);
+  } catch (e) { console.warn(e); if (dr && dr.key === key) { dr.ai[f] = { state: 'error', msg: `Couldn't read this photo: ${reason(e)}. Please type the number.` }; paintAi(f); } }
+}
+actions.rvAiAll = async (el) => {
+  const key = dr.key; const fields = OMRON.map((o) => o.f).filter((f) => dr.photos['omron_' + f] || dr.existingPath['omron_' + f]);
+  await busy(el, async () => {
+    fields.forEach((f) => { dr.ai[f] = { state: 'reading' }; paintAi(f); });
+    const items = [];
+    for (const f of fields) {
+      try { const path = await ensurePath('omron_' + f); if (path) items.push({ path, field: f }); else throw new Error('not saved'); }
+      catch (e) { dr.ai[f] = { state: 'error', msg: `Couldn't read this photo: ${reason(e)}. Please type the number.` }; paintAi(f); }
+    }
+    if (!items.length) return;
+    try {
+      const res = await api.ai({ action: 'omron', client_id: dr.c.id, review_id: dr.reviewId || undefined, photo_paths: items });
+      const by = new Map((res.results || []).map((x) => [x.path, x]));
+      items.forEach((it) => applyAi(it.field, by.get(it.path), key));
+    } catch (e) { items.forEach((it) => { if (dr && dr.key === key) { dr.ai[it.field] = { state: 'error', msg: `Couldn't read this photo: ${reason(e)}. Please type the number.` }; paintAi(it.field); } }); }
+  });
 };
 inputs.rvNote = (el) => { dr.note = el.value; };
 inputs.rvNext = (el) => { dr.next = el.value; };
@@ -121,6 +178,7 @@ inputs.rvPhoto = async (el) => {
     if (dr.photos[kind]?.url) URL.revokeObjectURL(dr.photos[kind].url);
     dr.photos[kind] = { blob, url: URL.createObjectURL(blob), path: '', saved: false };
     paint();
+    if (kind.startsWith('omron_')) aiRead(kind.slice(6)); // runs in the background; the badge and number appear when it is done
   } catch (e) { toast(errMsg(e), 'error'); }
 };
 actions.rvStep = (el) => { dr.step = Number(el.dataset.s); paint(); window.scrollTo(0, 0); };
@@ -166,6 +224,7 @@ actions.rvSend = async (el) => {
     if (finishing && !fresh.some((r) => r.status === 'planned' && r.id !== dr.reviewId)) {
       await api.saveReview(null, { client_id: dr.c.id, kind: autoKind(dr.c, fresh), status: 'planned', review_date: dr.next, created_by: S.me.id });
     }
+    if (finishing) api.notifyBg({ type: 'review_done', client_id: dr.c.id, target_id: dr.reviewId });
     const name = firstName(dr.c.full_name), id = dr.c.id;
     Object.values(dr.photos).forEach((p) => URL.revokeObjectURL(p.url));
     dr = null;

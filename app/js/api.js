@@ -45,6 +45,24 @@ export async function account(body, token) {
   if (!res.ok || json.error) throw new Error(json.error || `The server answered with an error (${res.status}). Please try again.`);
   return json;
 }
+// ---------- Edge functions with the signed-in user's token: ai, notify ----------
+export async function callFn(name, body) {
+  if (MOCK) return mockApi.fn(name, body);
+  const token = await accessToken();
+  if (!token) throw new Error('You are signed out. Please sign in again.');
+  let res, json = {};
+  try {
+    res = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token }, body: JSON.stringify(body),
+    });
+  } catch (e) { throw new Error('Could not reach the server. Check your internet connection and try again.'); }
+  try { json = await res.json(); } catch (e) { /* not json */ }
+  if (!res.ok || json.error) throw new Error(json.error || `The server answered with an error (${res.status}).`);
+  return json;
+}
+export const ai = (body) => callFn('ai', body);
+// Fire-and-forget push notification; never blocks the screen, errors only go to the console.
+export function notifyBg(body) { callFn('notify', body).catch((e) => console.error('notify failed:', e?.message || e)); }
 export async function accessToken() { const { data } = await need().auth.getSession(); return data?.session?.access_token || ''; }
 export async function accountAuthed(body) { return account(body, await accessToken()); }
 
@@ -55,6 +73,14 @@ export async function signIn(email, password) {
   return data;
 }
 export const signOut = async () => { cache.clear(); await need().auth.signOut(); };
+// ---------- Push subscriptions (own rows only) ----------
+export async function savePushSub(sub) {
+  const q = need().from('push_subscriptions');
+  must(await q.delete().eq('endpoint', sub.endpoint)); // only removes this user's own old row
+  must(await need().from('push_subscriptions').insert({ endpoint: sub.endpoint, keys: sub.keys }));
+}
+export async function removePushSub(endpoint) { must(await need().from('push_subscriptions').delete().eq('endpoint', endpoint)); }
+export async function myPushSubs() { return must(await need().from('push_subscriptions').select('endpoint')); }
 export async function currentUser() { if (!sb) return null; const { data } = await sb.auth.getSession(); return data?.session?.user || null; }
 
 // ---------- Tiny cache (cleared on every write) ----------
@@ -144,6 +170,12 @@ export const getPhotos = (clientId, reviewId) => memo(`photos:${clientId}:${revi
   if (reviewId) q = q.eq('review_id', reviewId);
   return must(await q.order('created_at', { ascending: true }));
 });
+// Merge keys into clients.plan (read the fresh row first so other plan keys are kept).
+export async function mergePlan(id, patch, extra = {}) {
+  const fresh = must(await need().from('clients').select('plan').eq('id', id).single());
+  const r = must(await need().from('clients').update({ ...extra, plan: { ...(fresh.plan || {}), ...patch } }).eq('id', id).select().single());
+  invalidate(); return r;
+}
 export async function insertPhoto(row) { must(await need().from('photos').insert(row)); invalidate(); }
 // Resized blob -> storage; returns the storage path. Path must start with <client_id>/.
 export async function uploadBlob(clientId, blob) {

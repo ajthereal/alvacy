@@ -2,6 +2,7 @@
 import { html, busy, formError, toast, errMsg } from './util.js';
 import * as api from './api.js';
 import { S, actions, forms, isCoach, navigate, lede, back } from './shell.js';
+import { pushSwitchRow, dropThisDevice } from './push.js';
 
 export async function loadSession() {
   const u = await api.currentUser();
@@ -111,8 +112,9 @@ forms.coachjoin = async (form) => {
   }, (m) => formError(form, m));
 };
 
-export function profileView() {
+export async function profileView() {
   const me = S.me;
+  const pushRow = await pushSwitchRow();
   return { html: html`
     ${back(home(), 'Back')}
     <h1 class="b-title">Your <em>profile</em></h1>
@@ -122,6 +124,7 @@ export function profileView() {
       <label class="field"><span>Phone (WhatsApp)</span><input name="phone" type="tel" value="${me.phone || ''}" inputmode="tel"></label>
       <button class="b-btn" type="submit">Save</button>
     </form>
+    ${pushRow}
     <p class="b-sub center">Signed in as ${me.role}${S.team ? ' in ' + S.team.name : ''}.</p>
     <button class="b-btn ghost" data-act="logout">Log out</button>`, opts: { tab: null } };
 }
@@ -136,5 +139,5 @@ forms.profile = async (form) => {
   }, (m) => formError(form, 'Could not save: ' + m));
 };
 actions.logout = async (el) => {
-  await busy(el, async () => { await api.signOut(); S.me = S.client = S.team = null; navigate('#/login'); });
+  await busy(el, async () => { await dropThisDevice(); await api.signOut(); S.me = S.client = S.team = null; navigate('#/login'); });
 };
