@@ -1,6 +1,6 @@
 {
-  "name": "#transformwithST",
-  "short_name": "#transformwithST",
+  "name": "Transform",
+  "short_name": "Transform",
   "description": "Your coaching plan, meals and progress in one calm place.",
   "start_url": "./#/",
   "scope": "./",
