@@ -1,0 +1,225 @@
+/* plan.js - pure logic, no DOM: checklist rules from the ST coaching book, review kind, "needs you"
+   computation, the 13-week sheet rows and the SVG line chart. */
+import { addDays, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, html, raw, esc } from './util.js';
+
+// ---------- Checklist ----------
+export const isLifestyle = (client) => client.status === 'lifestyle' || dayNumber(client) > 90;
+
+export function buildChecklist(client) {
+  const plan = client.plan || {}; const day = dayNumber(client);
+  const g = (name) => ({ name, items: [], notes: [] });
+  if (isLifestyle(client)) {
+    const daily = g('Every day');
+    daily.items.push({ key: 'life:LifePak', name: 'LifePak', dose: '1 sachet' });
+    daily.items.push({ key: 'life:Marine Omega', name: 'Marine Omega', dose: 'as your coach advised' });
+    const m = g('Meals');
+    m.notes.push({ name: 'Lunch', dose: 'plate 50 : 30 : 20 protein : vegetables : carbs' });
+    return [daily, m];
+  }
+  const early = day <= 7;
+  const lp = early ? '1 green + 1 orange' : '1 sachet';
+  const morning = g('Morning'), bf = g('Breakfast'), noon = g('Noon'), aft = g('Afternoon');
+  if (day <= 15) morning.items.push({ key: 'morning:Jumpstart', name: 'Jumpstart', dose: '1 sachet + 150 ml water' });
+  morning.items.push({ key: 'morning:CS Control', name: 'CS Control', dose: '1 capsule' });
+  morning.items.push({ key: 'morning:MC Complex', name: 'MC Complex', dose: '2 capsules' });
+  bf.items.push({ key: 'breakfast:MyEDGE', name: 'MyEDGE', dose: '1 sachet + 150 ml water' });
+  bf.items.push({ key: 'breakfast:LifePak', name: 'LifePak', dose: lp });
+  if (plan.duo) {
+    bf.items.push({ key: 'breakfast:R2 Day', name: 'R2 Day', dose: early ? '3 capsules' : '6 capsules' });
+    bf.items.push({ key: 'breakfast:Y-Span', name: 'Y-Span', dose: early ? '1 capsule' : '2 capsules' });
+  }
+  if (plan.omega) bf.items.push({ key: 'breakfast:Marine Omega', name: 'Marine Omega', dose: 'as your coach advised' });
+  if (plan.reset) noon.items.push({ key: 'noon:RESET', name: 'RESET', dose: '2 softgels' });
+  aft.items.push({ key: 'afternoon:TrimShake', name: 'TrimShake', dose: '1 sachet + 250 ml cold water' });
+  aft.items.push({ key: 'afternoon:LifePak', name: 'LifePak', dose: lp });
+  if (plan.duo) {
+    aft.items.push({ key: 'afternoon:Y-Span', name: 'Y-Span', dose: early ? '1 capsule' : '2 capsules' });
+    aft.items.push({ key: 'afternoon:R2 Night', name: 'R2 Night', dose: early ? '1 capsule' : '2 capsules' });
+  }
+  bf.notes.push({ name: 'Breakfast', dose: 'a real meal, protein first. Photograph it in Meals.' });
+  noon.notes.push({ name: 'Lunch', dose: 'plate 50 : 30 : 20 protein : vegetables : carbs' });
+  aft.notes.push({ name: 'Fruit snacks', dose: 'fruit when you are hungry between meals' });
+  return [morning, bf, noon, aft].filter((x) => x.items.length || x.notes.length);
+}
+export const checklistCount = (client) => buildChecklist(client).reduce((n, gr) => n + gr.items.length, 0);
+
+// ---------- Review helpers ----------
+export const KIND_LABEL = { kickstart: 'Kickstart', day7: 'Day 7 review', review: 'Review', close: 'Day 90 close', checkin: 'Lifestyle check-in', self: 'Self-check' };
+export const doneReviews = (rs) => rs.filter((r) => r.status === 'done');
+export const coachDone = (rs) => doneReviews(rs).filter((r) => r.kind !== 'self');
+
+export function autoKind(client, reviews) {
+  const done = coachDone(reviews); const day = dayNumber(client);
+  if (!done.length) return 'kickstart';
+  if (day > 90) return 'checkin';
+  if (done.length === 1 && day >= 5 && day <= 10) return 'day7';
+  return 'review';
+}
+// A label for a row in the timeline: the nth coach review is "Review n"; after day 90 it is a check-in.
+export function reviewLabel(client, r, reviews) {
+  const d = daysBetween(client.start_date, r.review_date) + 1;
+  if (r.kind === 'self') return 'Self-check';
+  if (r.kind === 'close') return 'Day 90 close';
+  if (d > 90 || r.kind === 'checkin') return 'Lifestyle check-in';
+  if (r.kind === 'kickstart') return 'Kickstart';
+  if (r.kind === 'day7') return 'Day 7 review';
+  const n = reviews.filter((x) => x.kind === 'review' && (x.review_date < r.review_date || (x.review_date === r.review_date && x.created_at <= r.created_at))).length;
+  return `Review ${n}`;
+}
+export function previousValues(reviews, beforeId) {
+  // latest non-null value per field among done reviews other than the one being edited
+  const out = {};
+  doneReviews(reviews).filter((r) => r.id !== beforeId).sort((a, b) => (a.review_date + a.created_at).localeCompare(b.review_date + b.created_at))
+    .forEach((r) => FIELDS.forEach((f) => { if (num(r[f]) !== null) out[f] = num(r[f]); }));
+  return out;
+}
+
+export const OMRON = [
+  { f: 'weight', label: 'Weight', unit: 'kg', thr: 5, d: 1 },
+  { f: 'body_fat', label: 'Body fat', unit: '%', thr: 5, d: 1 },
+  { f: 'visceral', label: 'Visceral fat', unit: '', thr: 4, d: 0 },
+  { f: 'bmi', label: 'BMI', unit: '', thr: 2.5, d: 1 },
+  { f: 'bmr', label: 'BMR', unit: 'kcal', thr: 300, d: 0 },
+  { f: 'body_age', label: 'Body age', unit: '', thr: 8, d: 0 },
+  { f: 'muscle', label: 'Skeletal muscle', unit: '%', thr: 4, d: 1 },
+];
+export const TAPE = [
+  { f: 'waist_p5', label: 'Waist, 5 cm above navel', group: 'Waist', short: 'Above navel (+5)', unit: 'cm' },
+  { f: 'navel', label: 'Navel level', group: 'Waist', short: 'Navel (0)', unit: 'cm' },
+  { f: 'hips_m5', label: '5 cm below navel', group: 'Waist', short: 'Below navel (−5)', unit: 'cm' },
+  { f: 'hips_m10', label: '10 cm below navel', group: 'Waist', short: 'Below navel (−10)', unit: 'cm' },
+  { f: 'thigh', label: 'Thigh, 15 cm above knee', group: 'Leg', short: 'Thigh (+15)', unit: 'cm' },
+  { f: 'calf', label: 'Calf, 10 cm below knee', group: 'Leg', short: 'Calf (−10)', unit: 'cm' },
+  { f: 'arm', label: 'Arm, 12 cm above elbow', group: 'Arm', short: 'Arm (+12)', unit: 'cm' },
+];
+export const FIELDS = [...OMRON.map((o) => o.f), 'antioxidant', ...TAPE.map((t) => t.f)];
+
+// ---------- Monitoring sheet ----------
+export function buildSheet(client, reviews) {
+  const weeks = Array.from({ length: 13 }, () => null);
+  doneReviews(reviews).sort((a, b) => (a.review_date + a.created_at).localeCompare(b.review_date + b.created_at)).forEach((r) => {
+    const w = Math.floor(daysBetween(client.start_date, r.review_date) / 7);
+    if (w >= 0 && w <= 12) weeks[w] = r; // later entries in the same week replace earlier ones
+  });
+  const val = (r, f) => (r ? num(r[f]) : null);
+  const kg = (r, pf) => (r && num(r.weight) !== null && num(r[pf]) !== null ? Math.round(num(r.weight) * num(r[pf])) / 100 : null);
+  const rows = [
+    { label: 'Date', get: (r) => r?.review_date || null, date: true },
+    { label: 'Weight (kg)', get: (r) => val(r, 'weight'), d: 1, key: 'weight' },
+    { label: 'BMI', get: (r) => val(r, 'bmi'), d: 1 },
+    { label: 'Body age', get: (r) => val(r, 'body_age'), d: 0 },
+    { label: 'Antioxidant (Prysm)', get: (r) => val(r, 'antioxidant'), d: 0 },
+    { label: 'Muscle %', get: (r) => val(r, 'muscle'), d: 1 },
+    { label: 'Muscle kg', get: (r) => kg(r, 'muscle'), d: 1, auto: true },
+    { label: 'Body fat %', get: (r) => val(r, 'body_fat'), d: 1 },
+    { label: 'Body fat kg', get: (r) => kg(r, 'body_fat'), d: 1, auto: true },
+    { label: 'Visceral fat', get: (r) => val(r, 'visceral'), d: 0 },
+    { label: 'BMR (kcal)', get: (r) => val(r, 'bmr'), d: 0 },
+    { label: 'Navel (0)', get: (r) => val(r, 'navel'), d: 1 },
+    { label: 'Above navel (+5)', get: (r) => val(r, 'waist_p5'), d: 1 },
+    { label: 'Below navel (−5)', get: (r) => val(r, 'hips_m5'), d: 1 },
+    { label: 'Below navel (−10)', get: (r) => val(r, 'hips_m10'), d: 1 },
+    { label: 'Arm (+12)', get: (r) => val(r, 'arm'), d: 1 },
+    { label: 'Thigh (+15)', get: (r) => val(r, 'thigh'), d: 1 },
+    { label: 'Calf (−10)', get: (r) => val(r, 'calf'), d: 1 },
+  ];
+  rows.forEach((row) => {
+    row.cells = weeks.map((r) => row.get(r));
+    if (!row.date) {
+      const have = row.cells.filter((v) => v !== null);
+      row.change = have.length > 1 ? have[have.length - 1] - have[0] : null;
+    }
+  });
+  return rows;
+}
+
+// ---------- Progress numbers ----------
+export const METRICS = {
+  weight: { label: 'Weight', f: 'weight', unit: 'kg', d: 1 },
+  body_fat: { label: 'Body fat', f: 'body_fat', unit: '%', d: 1 },
+  muscle: { label: 'Muscle', f: 'muscle', unit: '%', d: 1 },
+  navel: { label: 'Waist', f: 'navel', unit: 'cm', d: 1 },
+};
+export function series(reviews, f) {
+  return doneReviews(reviews).filter((r) => num(r[f]) !== null)
+    .sort((a, b) => (a.review_date + a.created_at).localeCompare(b.review_date + b.created_at))
+    .map((r) => ({ date: r.review_date, v: num(r[f]), self: r.kind === 'self' }));
+}
+export function firstLast(reviews, f) {
+  const s = series(reviews, f);
+  return { first: s[0]?.v ?? null, last: s[s.length - 1]?.v ?? null, n: s.length };
+}
+
+// ---------- SVG line chart (coach reviews = filled dots, self entries = hollow) ----------
+export function lineChart(points, unit, d = 1) {
+  if (!points.length) return html`<div class="chart-empty">No numbers yet. They appear after the first review.</div>`;
+  const W = 340, H = 190, L = 38, R = 14, T = 16, B = 28;
+  const vs = points.map((p) => p.v); let lo = Math.min(...vs), hi = Math.max(...vs);
+  if (hi - lo < 1) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.15; lo -= pad; hi += pad;
+  const t0 = parseYmd(points[0].date).getTime(), t1 = parseYmd(points[points.length - 1].date).getTime();
+  const X = (p) => (t1 === t0 ? (L + W - R) / 2 : L + ((parseYmd(p.date).getTime() - t0) / (t1 - t0)) * (W - L - R));
+  const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const grid = [0, 0.5, 1].map((k) => { const v = lo + (hi - lo) * k; return `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(23,37,84,.1)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v.toFixed(d)}</text>`; }).join('');
+  const path = points.map((p, i) => `${i ? 'L' : 'M'}${X(p).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(' ');
+  const dots = points.map((p) => `<circle cx="${X(p).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="5" fill="${p.self ? '#fff' : '#172554'}" stroke="#172554" stroke-width="2"/>`).join('');
+  const d0 = points[0].date, d1 = points[points.length - 1].date;
+  const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const lab = (s) => `${parseYmd(s).getDate()} ${mon[parseYmd(s).getMonth()]}`;
+  const xl = points.length > 1 ? `<text x="${L}" y="${H - 8}" class="ax">${lab(d0)}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" class="ax">${lab(d1)}</text>` : `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" class="ax">${lab(d0)}</text>`;
+  return raw(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(unit)} over time">${grid}<path d="${path}" fill="none" stroke="#172554" stroke-width="2" stroke-linejoin="round"/>${dots}${xl}</svg>`);
+}
+
+// ---------- "Needs you" ----------
+// data: {clients, reviews (all), posts (recent, 3+ days), comments, reactions}
+export function computeNeeds({ clients, reviews, posts, comments, reactions, helpers = [] }, me) {
+  const t = today(); const out = { review: [], quiet: [], stalled: [], reorder: [], close: [], answer: [] };
+  const byClient = (arr) => { const m = new Map(); arr.forEach((x) => { if (!m.has(x.client_id)) m.set(x.client_id, []); m.get(x.client_id).push(x); }); return m; };
+  const rv = byClient(reviews), ps = byClient(posts);
+  const cmByPost = new Map(), rxByPost = new Map();
+  const userOf = new Map(clients.map((c) => [c.id, c.user_id]));
+  comments.forEach((c) => { if (c.post_id && c.author_id !== userOf.get(c.client_id)) cmByPost.set(c.post_id, true); });
+  reactions.forEach((r) => { if (r.post_id && r.author_id !== userOf.get(r.client_id)) rxByPost.set(r.post_id, true); });
+  clients.filter((c) => c.status === 'active').forEach((c) => {
+    const rs = rv.get(c.id) || []; const day = dayNumber(c);
+    // review due
+    const planned = rs.filter((r) => r.status === 'planned').sort((a, b) => a.review_date.localeCompare(b.review_date))[0];
+    if (planned && planned.review_date <= addDays(t, 2)) {
+      const late = planned.review_date < t;
+      out.review.push({ client: c, text: `${KIND_LABEL[planned.kind] || 'Review'} ${late ? 'was due ' + fmtDate(planned.review_date) : planned.review_date === t ? 'today' : 'on ' + fmtDate(planned.review_date)}`, date: planned.review_date, tag: planned.review_date === t ? 'Today' : late ? 'Overdue' : 'Soon', hot: planned.review_date <= t, reviewId: planned.id });
+    } else if (!planned && day >= 7 && day <= 21 && coachDone(rs).length <= 1 && !coachDone(rs).some((r) => r.kind === 'day7')) {
+      out.review.push({ client: c, text: 'Day 7 review not done yet', tag: 'Day 7', hot: true });
+    }
+    // gone quiet: only clients who have an account; posts are loaded for the last 14 days
+    if (c.user_id && day >= 3) {
+      const last = (ps.get(c.id) || [])[0];
+      const gap = last ? daysBetween(dateOfIso(last.created_at), t) : null;
+      if (gap === null) out.quiet.push({ client: c, text: day > 14 ? 'No post in the last 14 days' : `No post yet, day ${day}`, tag: 'Nudge' });
+      else if (gap >= 2) out.quiet.push({ client: c, text: `No post for ${gap} days`, tag: 'Nudge' });
+    }
+    // stalled
+    const ws = doneReviews(rs).filter((r) => num(r.weight) !== null).sort((a, b) => a.review_date.localeCompare(b.review_date)).slice(-3);
+    if (ws.length === 3 && daysBetween(ws[0].review_date, ws[2].review_date) >= 10 && num(ws[2].weight) >= num(ws[0].weight)) {
+      out.stalled.push({ client: c, text: `Weight not down over ${daysBetween(ws[0].review_date, ws[2].review_date)} days`, tag: 'Stalled' });
+    }
+    // reorder
+    if ((day >= 25 && day <= 30) || (day >= 55 && day <= 60) || (day >= 85 && day <= 90)) {
+      out.reorder.push({ client: c, text: `Day ${day}, time to reorder`, tag: 'Reorder' });
+    }
+    // day 90 done, still active
+    if (day > 90) out.close.push({ client: c, text: `Day 90 done, still on the 90-day plan`, tag: 'Lifestyle' });
+  });
+  // posts to answer (last 3 days, no coach comment or reaction)
+  const since3 = addDays(t, -3);
+  const byC = new Map();
+  posts.filter((p) => p.kind === 'meal' || p.kind === 'weighin' || p.kind === 'note').forEach((p) => {
+    if (dateOfIso(p.created_at) < since3) return;
+    if (cmByPost.get(p.id) || rxByPost.get(p.id)) return;
+    const c = clients.find((x) => x.id === p.client_id); if (!c || c.status === 'done') return;
+    if (!byC.has(c.id)) byC.set(c.id, { client: c, posts: [] });
+    byC.get(c.id).posts.push(p);
+  });
+  byC.forEach((v) => out.answer.push({ client: v.client, posts: v.posts, text: `${v.posts.length} post${v.posts.length > 1 ? 's' : ''} waiting for a reply`, tag: 'Reply' }));
+  const ids = new Set(); Object.values(out).forEach((l) => l.forEach((x) => ids.add(x.client.id)));
+  return { ...out, total: ids.size };
+}
