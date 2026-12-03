@@ -106,7 +106,7 @@ forms.newclient = async (form) => {
     added = await api.insertClient({
       team_id: S.me.team_id, main_coach_id: S.me.id, full_name: v('full_name'), phone: v('phone') || null, sex: v('sex') || null,
       birth_year: num(v('birth_year')), height_cm: num(v('height_cm')), start_date: v('start_date'), status: 'active',
-      plan: { duo: false, reset: false, omega: false, cold_water: false },
+      plan: { duo: false, reset: false, omega: false, cold_water: true },
     });
     reroute();
   }, (m) => formError(form, 'Could not add the client: ' + m));
