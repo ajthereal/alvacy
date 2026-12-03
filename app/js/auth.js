@@ -1,5 +1,5 @@
 /* auth.js - login, invite join, coach sign-up, profile/settings, and loading the signed-in session. */
-import { html, busy, formError, toast, errMsg } from './util.js';
+import { html, raw, busy, formError, toast, errMsg } from './util.js';
 import * as api from './api.js';
 import { S, actions, forms, isCoach, navigate, lede, back } from './shell.js';
 import { pushSwitchRow, dropThisDevice } from './push.js';
@@ -20,7 +20,7 @@ export async function loadSession() {
 }
 export const home = () => (isCoach() ? '#/home' : '#/today');
 
-const field = (label, name, type = 'text', extra = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" ${extra} required></label>`;
+const field = (label, name, type = 'text', extra = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" ${raw(extra)} required></label>`;
 
 export function loginView() {
   return { html: html`

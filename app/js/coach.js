@@ -86,7 +86,7 @@ export function newClientView() {
     return { html: html`<h1 class="b-display">${firstName(c.full_name)} is <em>added</em>.</h1>${lede('Now send the invite link.', 'They open it on their phone and create their own account.')}
       ${invitePanel(c, c.invite_token)}<a class="b-btn" href="#/client/${c.id}">Open ${firstName(c.full_name)}'s page</a><button class="b-btn ghost" data-act="addAnother">Add another client</button>`, opts: { tab: 'clients' } };
   }
-  const f = (label, name, type = 'text', extra = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" ${extra}></label>`;
+  const f = (label, name, type = 'text', extra = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" ${raw(extra)}></label>`;
   return { html: html`${back('#/clients', 'Clients')}<h1 class="b-title">Add a <em>client</em></h1>
     <form class="stack" data-form="newclient" novalidate><div class="err" data-err hidden></div>
       ${f('Full name', 'full_name', 'text', 'required autocomplete="off"')}
