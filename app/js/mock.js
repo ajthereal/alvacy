@@ -132,6 +132,8 @@ export function createMock() {
     }) },
   };
 }
+// mock: only Rina has notifications on
+export const clientsWithoutPush = () => db.clients.filter((c) => c.id !== 'c1').map((c) => c.id);
 export async function account(b) {
   const fail = (m) => { throw new Error(m); };
   if (b.action === 'invite_info') {

@@ -81,6 +81,11 @@ export async function savePushSub(sub) {
 }
 export async function removePushSub(endpoint) { must(await need().from('push_subscriptions').delete().eq('endpoint', endpoint)); }
 export async function myPushSubs() { return must(await need().from('push_subscriptions').select('endpoint')); }
+// Coach only: ids of the caller's clients with no push subscription (ids only, never endpoints or keys).
+export async function clientsWithoutPush() {
+  if (MOCK) return mockApi.clientsWithoutPush();
+  return must(await need().rpc('clients_without_push'));
+}
 export async function currentUser() { if (!sb) return null; const { data } = await sb.auth.getSession(); return data?.session?.user || null; }
 
 // ---------- Tiny cache (cleared on every write) ----------

@@ -56,12 +56,14 @@ export async function homeView() {
 const cl = { scope: 'mine', q: '' };
 export async function clientsView() {
   const d = await loadCoach();
+  let pushOff = new Set();
+  try { pushOff = new Set(await api.clientsWithoutPush()); } catch (e) { toast('Could not check who has notifications on: ' + errMsg(e), 'error'); }
   const list = d.clients.filter((c) => (cl.scope === 'all' ? true : d.mine.has(c.id)));
   return { html: html`
     <h1 class="b-display">Your <em>clients</em>.</h1>
     <input class="search" type="search" placeholder="Search by name" data-on="clientSearch" value="${cl.q}" aria-label="Search clients">
     <div class="chips"><button class="b-chip btn ${cl.scope === 'mine' ? 'on' : ''}" data-act="clScope" data-s="mine">My clients</button><button class="b-chip btn ${cl.scope === 'all' ? 'on' : ''}" data-act="clScope" data-s="all">Whole team</button></div>
-    <div class="b-card" id="clientList">${list.length ? list.map((c) => html`<div data-name="${c.full_name.toLowerCase()}">${clientRow(c, `Day ${dayNumber(c)} · ${lastActivity(c, d)}`, c.status !== 'active' ? chip(c.status, 'fill') : '')}</div>`) : html`<div class="b-row"><span class="b-sub">No clients here yet.</span></div>`}</div>
+    <div class="b-card" id="clientList">${list.length ? list.map((c) => html`<div data-name="${c.full_name.toLowerCase()}">${clientRow(c, `Day ${dayNumber(c)} · ${lastActivity(c, d)}${pushOff.has(c.id) ? ' · Notifications off' : ''}`, c.status !== 'active' ? chip(c.status, 'fill') : '')}</div>`) : html`<div class="b-row"><span class="b-sub">No clients here yet.</span></div>`}</div>
     <a class="b-btn" href="#/clients/new">+ Add client</a>`, opts: { tab: 'clients' }, after: () => inputs.clientSearch(document.querySelector('.search')) };
 }
 inputs.clientSearch = (el) => {

@@ -2,7 +2,7 @@
    prompt card on Today / Needs you. In ?mock=1 the browser parts are simulated with localStorage. */
 import { html, toast, errMsg } from './util.js';
 import * as api from './api.js';
-import { S, actions, reroute } from './shell.js';
+import { S, actions, reroute, isCoach } from './shell.js';
 
 export const VAPID_PUBLIC = 'BIS7JOM7hq2-JyO9S_Fg-m5LH6HE9ojscAXKztWFOKaFdLZGHbN272zDCvfMpPE-kjPwfuXXbL0DmTXkkpnFX_w';
 const DISMISS = 'st_push_card_dismissed';
@@ -65,7 +65,7 @@ export async function pushCard() {
   const body = st.kind === 'ios-hint'
     ? html`<p class="b-sub">On iPhone this only works after you add the app to your Home Screen. Tap Share, then Add to Home Screen, and open the app from there.</p><div class="two"><button class="b-btn ghost" data-act="pushDismiss">Got it</button></div>`
     : html`<div class="two"><button class="b-btn" data-act="pushOn">Turn on</button><button class="b-btn ghost" data-act="pushDismiss">Not now</button></div>`;
-  return html`<div class="b-card pad stack-sm push-card"><p class="b-label"><b>Turn on notifications so you see your coach's replies</b></p>${body}</div>`;
+  return html`<div class="b-card pad stack-sm push-card"><p class="b-label"><b>${isCoach() ? 'Turn on notifications so you see client posts and replies' : "Turn on notifications for meal reminders and your coach's replies"}</b></p>${body}</div>`;
 }
 actions.pushDismiss = () => { ls.set(DISMISS, '1'); reroute(); };
 actions.pushOn = async (el) => {
@@ -79,7 +79,7 @@ export async function pushSwitchRow() {
   if (st.kind === 'ios-hint') return html`<div class="b-card"><div class="b-row"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">On iPhone, notifications only work after you add this app to your Home Screen. Tap Share, then Add to Home Screen, and open the app from there.</span></span></div></div>`;
   if (st.kind === 'unsupported') return html`<div class="b-card"><div class="b-row"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">This browser does not support notifications. Try Safari or Chrome on your phone.</span></span></div></div>`;
   if (st.kind === 'blocked') return html`<div class="b-card"><div class="b-row"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">Notifications are blocked for this app. Allow them in your phone or browser settings, then come back here.</span></span></div></div>`;
-  return html`<div class="b-card"><button class="b-row switch-row" data-act="pushToggle" role="switch" aria-checked="${st.on}"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">${st.on ? 'On. You will see replies and new posts on this phone.' : 'Off. Turn on to see replies and new posts.'}</span></span><span class="sw ${st.on ? 'on' : ''}"><i></i></span></button></div>`;
+  return html`<div class="b-card"><button class="b-row switch-row" data-act="pushToggle" role="switch" aria-checked="${st.on}"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">${isCoach() ? (st.on ? 'On. You will see replies and new posts on this phone.' : 'Off. Turn on to see replies and new posts.') : (st.on ? 'On. You will get meal reminders and coach replies on this phone.' : 'Off. Turn on to get meal reminders and coach replies.')}</span></span><span class="sw ${st.on ? 'on' : ''}"><i></i></span></button></div>`;
 }
 actions.pushToggle = async (el) => {
   const { busy } = await import('./util.js');
