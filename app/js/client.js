@@ -72,7 +72,7 @@ export async function mealsView() {
 }
 function mealForm() {
   return html`<form class="b-card pad stack" data-form="meal" novalidate><div class="err" data-err hidden></div>
-    <label class="photo-pick ${meal.url ? 'has' : ''}"><input class="vh" type="file" accept="image/*" capture="environment" data-on="mealFile">${meal.url ? html`<img src="${meal.url}" alt="Your meal photo">` : html`<span>${icon2('camera')}<b>Take a photo</b><small>or choose one from your gallery</small></span>`}</label>
+    <label class="photo-pick ${meal.url ? 'has' : ''}"><input class="vh" type="file" accept="image/*" data-on="mealFile">${meal.url ? html`<img src="${meal.url}" alt="Your meal photo">` : html`<span>${icon2('camera')}<b>Take a photo</b><small>or choose one from your gallery</small></span>`}</label>
     <div class="chips" role="group" aria-label="Meal slot">${['breakfast', 'lunch', 'dinner', 'snack'].map((s) => html`<button type="button" class="b-chip btn ${meal.slot === s ? 'on' : ''}" data-act="mealSlot" data-slot="${s}">${SLOT[s]}</button>`)}</div>
     <label class="field"><span>Caption (optional)</span><input name="caption" value="${meal.caption}" data-on="mealCaption" maxlength="200" placeholder="How was it?"></label>
     <button class="b-btn" type="submit">Post meal</button><button class="b-btn ghost" type="button" data-act="mealCancel">Cancel</button></form>`;

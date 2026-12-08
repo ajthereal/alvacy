@@ -77,7 +77,7 @@ function numRow(spec, d, isTape, extra = '') {
 }
 const omronCount = () => OMRON.filter((o) => dr.photos['omron_' + o.f] || dr.existingPath['omron_' + o.f]).length;
 function stepOmron() {
-  return html`<div class="b-card">${OMRON.map((o) => numRow(o, o.d, false, html`<label class="camera ${dr.photos['omron_' + o.f] || dr.existing['omron_' + o.f] ? 'has' : ''}" aria-label="Photo of ${o.label} screen"><input class="vh" type="file" accept="image/*" capture="environment" data-on="rvPhoto" data-kind="omron_${o.f}">${photoThumb('omron_' + o.f) || icon('camera')}</label>`))}
+  return html`<div class="b-card">${OMRON.map((o) => numRow(o, o.d, false, html`<label class="camera ${dr.photos['omron_' + o.f] || dr.existing['omron_' + o.f] ? 'has' : ''}" aria-label="Photo of ${o.label} screen"><input class="vh" type="file" accept="image/*" data-on="rvPhoto" data-kind="omron_${o.f}">${photoThumb('omron_' + o.f) || icon('camera')}</label>`))}
     ${numRow({ f: 'antioxidant', label: 'Antioxidant score (Prysm), optional', unit: '' }, 0, false)}</div>
     ${omronCount() >= 2 ? html`<button class="b-btn ghost" data-act="rvAiAll">Read all photos with AI</button>` : ''}
     <p class="b-sub">After you add a photo the AI reads the number for you. Always check it before you continue. You can type over it.</p>
@@ -90,7 +90,7 @@ function stepTape() {
 }
 function slot(kind, label) {
   const mine = dr.photos[kind]?.url || dr.existing[kind]; const guide = dr.guides[kind];
-  return html`<label class="slot ${mine ? 'has' : ''}"><input class="vh" type="file" accept="image/*" capture="environment" data-on="rvPhoto" data-kind="${kind}" data-body="1">
+  return html`<label class="slot ${mine ? 'has' : ''}"><input class="vh" type="file" accept="image/*" data-on="rvPhoto" data-kind="${kind}" data-body="1">
     ${mine ? html`<img src="${mine}" alt="${label} photo">` : guide ? html`<img class="guide" src="${guide}" alt="Previous ${label} photo">` : ''}
     <span class="slot-label">${icon('camera')} ${label}${!mine && guide ? ' (last time)' : ''}</span></label>`;
 }
