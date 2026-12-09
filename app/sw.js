@@ -1,6 +1,15 @@
-/* sw.js - service worker for #transformwithST (scope /app/). Only handles Web Push; it does not cache anything. */
+/* sw.js - service worker for #transformwithST (scope /app/). Handles Web Push and forces app files to revalidate on every load (no offline cache). */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (!url.pathname.startsWith('/app/') || url.pathname.startsWith('/app/functions')) return;
+  event.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => fetch(req)));
+});
 
 self.addEventListener('push', (event) => {
   let d = {};
