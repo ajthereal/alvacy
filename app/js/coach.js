@@ -44,7 +44,7 @@ export async function homeView() {
     ${n.total === 0 ? lede('Nothing is waiting.', mineClients.length ? 'Enjoy the quiet, or open Clients to say hello.' : 'Add your first client in Clients.') : lede('Sorted by who needs you first.', 'Tap a name to open their page.')}
     ${pc}
     ${group('Review due', n.review, plain)}
-    ${group('Posts to answer', n.answer, (x) => html`<a class="b-row linkrow top" href="#/client/${x.client.id}">${avatar(x.client.full_name)}<span class="grow"><span class="b-label"><b>${x.client.full_name}</b></span><span class="b-sub block">${x.text}</span><span class="thumbs">${x.posts.slice(0, 3).map((p) => photoImg(urls[p.photo_path], 'Meal', 'thumb'))}</span></span>${chip(x.tag, 'orange')}</a>`)}
+    ${group('Posts to answer', n.answer, (x) => html`<a class="b-row linkrow top" href="#/post/${x.posts[0].id}">${avatar(x.client.full_name)}<span class="grow"><span class="b-label"><b>${x.client.full_name}</b></span><span class="b-sub block">${x.text}</span><span class="thumbs">${x.posts.slice(0, 3).map((p) => photoImg(urls[p.photo_path], 'Meal', 'thumb'))}</span></span>${chip(x.tag, 'orange')}</a>`)}
     ${group('Gone quiet', n.quiet, plain)}
     ${group('Stalled', n.stalled, plain)}
     ${group('Reorder soon', n.reorder, plain)}
