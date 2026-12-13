@@ -26,3 +26,12 @@ select cron.schedule(j.name, j.at, format($job$
     timeout_milliseconds := 30000)
 $job$, j.slot))
 from (values ('remind-breakfast', '0 0 * * *', 'breakfast'), ('remind-lunch', '0 5 * * *', 'lunch'), ('remind-shake', '0 10 * * *', 'shake')) as j(name, at, slot);
+
+-- 08:00 Asia/Jakarta: reviews due and missed days (slot "daily"). Not applied with the block above; run this separately.
+select cron.schedule('remind-daily', '0 1 * * *', $job$
+  select net.http_post(
+    url := 'https://hcxebnkhpzhlaizfoske.supabase.co/functions/v1/remind',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select value from public.app_secrets where name = 'CRON_SECRET')),
+    body := '{"slot":"daily"}'::jsonb,
+    timeout_milliseconds := 30000)
+$job$);
