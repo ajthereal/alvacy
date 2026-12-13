@@ -118,7 +118,7 @@ export function formError(form, msg) {
   let el = form.querySelector('[data-err]');
   if (!el) { el = document.createElement('div'); el.className = 'err'; el.setAttribute('data-err', ''); form.prepend(el); }
   el.textContent = msg || ''; el.hidden = !msg;
-  if (msg) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (msg) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 // ---------- Image resizing (done on the device before every upload) ----------
