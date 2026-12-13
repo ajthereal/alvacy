@@ -54,9 +54,9 @@ export async function challengeView({ id }) {
     ${lede(`${c.full_name}.`, 'Day 0 against the latest review, with photos, ready for the Nu Skin challenge.')}
     ${!a ? html`<p class="err">There is no finished review yet, so there is nothing to compare. Finish the kickstart first.</p>` : ''}
     ${a && !b ? html`<p class="err">Only the first review is done so far. The latest column stays empty until a second review is finished.</p>` : ''}
-    <p class="b-label"><b>Form pack</b></p>
+    <section class="stack-sm"><p class="b-label"><b>Form pack</b></p>
     <p class="b-sub">Fields are in the order we expect on Nu Skin's form. If the order on Nu Skin's form looks different, tell your team leader.</p>
-    <div class="b-card"><div class="b-row pk-head"><span class="b-label"><b>Client</b></span></div>
+    <div class="stack"><div class="b-card"><div class="b-row pk-head"><span class="b-label"><b>Client</b></span></div>
       ${fRow('Full name', c.full_name, c.full_name)}
       ${fRow('Email', c.email || '', c.email || '')}
       ${fRow('Start date', fmtDateY(c.start_date), fmtDateY(c.start_date))}
@@ -64,17 +64,17 @@ export async function challengeView({ id }) {
       ${fRow('End review date', b ? fmtDateY(b.review_date) : '', b ? fmtDateY(b.review_date) : '')}
       ${fRow('Days in program', dayB === null ? '' : String(dayB), dayB === null ? '' : String(dayB))}</div>
     ${measBlock('Day 0', (r) => r.a)}${measBlock('End' + (b ? ' (' + dayLabel.toLowerCase() + ')' : ''), (r) => r.b)}${measBlock('Change', (r) => r.ch, true)}
-    <div class="b-card"><button class="b-row check-row keep ${submitted ? 'done' : ''}" data-act="packSubmitted" role="checkbox" aria-checked="${submitted ? 'true' : 'false'}"><span class="tick">${raw('<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>')}</span><span class="grow"><span class="b-label">Submitted to Nu Skin</span><span class="b-sub block">${submitted ? 'Submitted on ' + fmtDateY(submitted) : 'Tick this once the form is sent.'}</span></span></button></div>
-    <p class="b-label"><b>Summary and photos</b></p>
-    <div class="b-card"><div class="b-row pk-head"><span class="grow b-sub">Measurement</span><span class="pk b-sub">Day 0</span><span class="pk b-sub">${dayLabel}</span><span class="pk b-sub">Change</span></div>
+    <div class="b-card"><button class="b-row check-row keep ${submitted ? 'done' : ''}" data-act="packSubmitted" role="checkbox" aria-checked="${submitted ? 'true' : 'false'}"><span class="tick">${raw('<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>')}</span><span class="grow"><span class="b-label">Submitted to Nu Skin</span><span class="b-sub block">${submitted ? 'Submitted on ' + fmtDateY(submitted) : 'Tick this once the form is sent.'}</span></span></button></div></div></section>
+    <section class="stack-sm"><p class="b-label"><b>Summary and photos</b></p>
+    <div class="stack"><div class="b-card"><div class="b-row pk-head"><span class="grow b-sub">Measurement</span><span class="pk b-sub">Day 0</span><span class="pk b-sub">${dayLabel}</span><span class="pk b-sub">Change</span></div>
       ${rows.map((r) => html`<div class="b-row pk-row"><span class="grow b-label">${r.label}${r.unit ? html` <small class="b-sub">${r.unit}</small>` : ''}</span><span class="pk b-num">${fmtNum(r.a, r.d)}</span><span class="pk b-num">${fmtNum(r.b, r.d)}</span><span class="pk b-num chg">${r.ch === null ? '' : fmtDelta(r.ch, r.d)}</span></div>`)}</div>
-    ${photoBox('Day 0 photos', pa, a)}${photoBox(dayLabel + ' photos', pb, b)}
+    ${photoBox('Day 0 photos', pa, a)}${photoBox(dayLabel + ' photos', pb, b)}</div></section>
     <div class="err" data-err hidden></div>
     <div data-pack-status class="b-sub center" aria-live="polite"></div>
-    <button class="b-btn" data-act="packDownload" ${a ? '' : 'disabled'}>Download pack</button>
-    <p class="b-sub center">A ZIP with summary.csv, a printable summary.html and every photo that exists. Missing photos are listed as warnings.</p>
-    <button class="b-btn ghost" data-act="packModest" ${a ? '' : 'disabled'}>Download Modest photos</button>
-    <p class="b-sub center">A ZIP with only the Modest photos, day 0 and end.</p>`, opts: { tab: 'clients' } };
+    <div class="stack-sm"><button class="b-btn" data-act="packDownload" ${a ? '' : 'disabled'}>Download pack</button>
+    <p class="b-sub center">A ZIP with summary.csv, a printable summary.html and every photo that exists. Missing photos are listed as warnings.</p></div>
+    <div class="stack-sm"><button class="b-btn ghost" data-act="packModest" ${a ? '' : 'disabled'}>Download Modest photos</button>
+    <p class="b-sub center">A ZIP with only the Modest photos, day 0 and end.</p></div>`, opts: { tab: 'clients' } };
 }
 const csvCell = (v) => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 const packErr = (m) => { const e = document.querySelector('[data-err]'); if (e) { e.textContent = m; e.hidden = !m; } else if (m) toast(m, 'error'); };
