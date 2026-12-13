@@ -60,7 +60,7 @@ actions.copy = async (el) => {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (_) { /* ignore */ }
     ta.remove();
-    (await import('./util.js')).toast(ok ? 'Copied' : 'Could not copy. Press and hold the link to copy it.', ok ? 'ok' : 'error');
+    (await import('./util.js')).toast(ok ? 'Copied' : 'Could not copy. Press and hold the text to copy it.', ok ? 'ok' : 'error');
   }
 };
 // Section helpers used by many views

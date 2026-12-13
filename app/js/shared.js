@@ -5,7 +5,7 @@ import * as api from './api.js';
 import { S, actions, forms, isCoach, back, avatar, reroute } from './shell.js';
 
 export const REACTIONS = [
-  { kind: 'heart', label: 'Heart', sym: '♥' },
+  { kind: 'heart', label: 'Heart', sym: '\u2665\uFE0E' },
   { kind: 'like', label: 'Like', sym: '' },
   { kind: 'fire', label: 'Fire', sym: '' },
   { kind: 'clean_plate', label: 'Clean plate', sym: '' },
