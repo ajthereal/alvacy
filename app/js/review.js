@@ -174,7 +174,8 @@ inputs.rvPhoto = async (el) => {
   const f = el.files?.[0]; if (!f) return;
   try {
     const kind = el.dataset.kind; const body = !!el.dataset.body;
-    const blob = await resizeImage(f, { max: 1280, quality: 0.75, ratio45: body });
+    // sizes chosen to stay on the free storage plan: body 1080 px (4:5), Omron and other screens 960 px
+    const blob = await resizeImage(f, body ? { max: 1080, quality: 0.7, ratio45: true } : { max: 960, quality: 0.7 });
     if (dr.photos[kind]?.url) URL.revokeObjectURL(dr.photos[kind].url);
     dr.photos[kind] = { blob, url: URL.createObjectURL(blob), path: '', saved: false };
     paint();

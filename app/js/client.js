@@ -84,7 +84,7 @@ actions.mealSlot = (el) => { meal.slot = el.dataset.slot; S.keepScroll = true; r
 inputs.mealCaption = (el) => { meal.caption = el.value; };
 inputs.mealFile = async (el) => {
   const f = el.files?.[0]; if (!f) return;
-  try { meal.blob = await resizeImage(f, { max: 900, quality: 0.7 }); meal.path = ''; if (meal.url) URL.revokeObjectURL(meal.url); meal.url = URL.createObjectURL(meal.blob); S.keepScroll = true; reroute(); }
+  try { meal.blob = await resizeImage(f, { max: 640, quality: 0.6 }); meal.path = ''; if (meal.url) URL.revokeObjectURL(meal.url); meal.url = URL.createObjectURL(meal.blob); S.keepScroll = true; reroute(); }
   catch (e) { toast(errMsg(e), 'error'); }
 };
 forms.meal = async (form) => {
