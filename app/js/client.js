@@ -3,7 +3,7 @@ import { icon, html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY,
 import * as api from './api.js';
 import { S, setView, actions, inputs, forms, back, avatar, chip, lede, navigate, reroute, errorCard } from './shell.js';
 import { buildChecklist, isLifestyle, shownReorder, METRICS, series, firstLast, lineChart, buildSheet, TAPE, OMRON, previousValues, KIND_LABEL } from './plan.js';
-import { photoImg, REACTIONS, SLOT, sheetTable, plateBar, runPlate } from './shared.js';
+import { photoImg, REACTIONS, SLOT, sheetTable, plateBar, runPlate, plateJobs } from './shared.js';
 import { pushCard } from './push.js';
 
 // =================== TODAY ===================
@@ -66,7 +66,7 @@ export async function mealsView() {
       return html`<a class="b-card post-card" href="#/post/${p.id}">${photoImg(urls[p.photo_path], 'Meal photo', 'feed-img')}
         <div class="pad-sm"><div class="between"><span class="b-label"><b>${SLOT[p.slot] || 'Meal'}</b></span><span class="b-sub">${fmtDate(dateOfIso(p.created_at))} ${fmtTime(p.created_at)}</span></div>
         ${p.caption ? html`<p class="b-sub">${p.caption}</p>` : ''}
-        ${p.plate ? plateBar(p.plate, { compact: true }) : ''}
+        ${p.plate ? plateBar(p.plate, { compact: true }) : plateJobs.get(p.id)?.state === 'failed' ? html`<p class="b-sub">Plate check unavailable: ${String(plateJobs.get(p.id).reason).replace(/\.+$/, '')}. Open the meal to try again.</p>` : ''}
         <div class="chips">${rs.length ? REACTIONS.filter((r) => rs.some((x) => x.kind === r.kind)).map((r) => chip(`${r.label} ${rs.filter((x) => x.kind === r.kind).length}`, 'teal')) : ''}${chip(n ? `${n} comment${n > 1 ? 's' : ''}` : 'No comments yet', 'fill')}</div></div></a>`;
     }) : html`<div class="b-card pad empty"><p class="b-label"><b>No meals yet.</b></p><p class="b-sub">Tap Log a meal after your next plate.</p></div>`}</div>`, opts: { tab: 'meals' } };
 }

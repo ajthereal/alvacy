@@ -40,7 +40,8 @@ export async function enablePush() {
   if (api.MOCK) { ls.set('mock_push', '1'); return; }
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') throw new Error('Notifications were not allowed. To turn them on, allow notifications for this app in your phone or browser settings.');
-  const reg = await navigator.serviceWorker.ready;
+  // .ready never settles if the service worker failed to install, so give up after 10 seconds with a reason
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('The notification service on this phone did not start. Close the app, open it again and try once more.')), 10000))]);
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC) });
   const j = sub.toJSON();
