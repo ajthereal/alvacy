@@ -125,9 +125,10 @@ Deno.serve(async (req) => {
       if (!post.photo_path) return fail("This post has no photo to check.");
       const key = await geminiKey();
       const img = await loadImage(post.photo_path, post.client_id);
-      const prompt = "You are a friendly fat-loss coach looking at a meal photo. The ST plate rule is 50% protein : 30% vegetables : 20% carbs. " +
+      const prompt = "You are looking at a meal photo. The ST plate rule is 50% protein : 30% vegetables : 20% carbs. " +
         "Estimate what share of the plate (by visible area) is protein, vegetables and carbs (rice, noodles, bread, potato, fruit count as carbs). The three numbers must be whole numbers that sum to 100. " +
-        "Also write `tip`: ONE short friendly sentence in English, coach voice, about the plate rule 50:30:20, and if you see them, gently mention foods to avoid such as anything fried in flour batter, coconut milk, or mayonnaise. Do not mention calories. " +
+        "Also write `tip`: ONE short sentence in plain English that describes this plate against the 50:30:20 rule, and if you see them, gently mentions foods to avoid such as anything fried in flour batter, coconut milk, or mayonnaise. " +
+        "This is an automatic guess: use a neutral voice about the plate, never speak as a coach or a person (no \"I\", no \"we\", no praise from someone). No emoji. Do not mention calories. " +
         "If the photo is not a meal, return protein 0, veg 0, carbs 0 and a tip asking for a clearer meal photo. Return strict JSON {\"protein\":int,\"veg\":int,\"carbs\":int,\"tip\":string}.";
       const schema = { type: "OBJECT", properties: { protein: { type: "INTEGER" }, veg: { type: "INTEGER" }, carbs: { type: "INTEGER" }, tip: { type: "STRING" } }, required: ["protein", "veg", "carbs", "tip"] };
       const out = await gemini(key, prompt, img, schema);

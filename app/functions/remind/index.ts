@@ -15,21 +15,31 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const must = (what: string, r: { data: any; error: any }) => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data ?? []; };
 const dayOff = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
-const first = (n: string) => String(n || "").trim().split(/\s+/)[0] || "A client";
+// Same honorific rule as firstName() in js/util.js: "Ibu Dewi Lestari" -> "Ibu Dewi".
+const TITLES = new Set("ibu bu bapak pak ko koko ci cici ce cece mas mbak kak kakak om tante sis bro dr drs ir h hj pdt mr mrs ms".split(" "));
+function first(n: string, fallback: string) {
+  const w = String(n || "").trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return fallback;
+  let i = 0;
+  while (i < w.length - 1 && TITLES.has(w[i].toLowerCase().replace(/\.$/, ""))) i++;
+  return w.slice(0, i + 1).join(" ");
+}
+// A coach's own record (is_self) is reminded about meals only when they switched that on, and is never reported to anyone.
+const skipSelf = (c: any) => c.is_self && !c.plan?.remind;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 type Note = { userId: string; body: string; url: string };
 
 // slot "daily": one push per coach (reviews due, clients who stopped logging) and one per client who missed 2 days.
 async function planDaily(date: string, summary: Record<string, any>): Promise<Note[]> {
   const d1 = dayOff(date, -1), d2 = dayOff(date, -2);
-  const clients = must("clients", await admin.from("clients").select("id, user_id, full_name, status, start_date, main_coach_id").in("status", ["active", "lifestyle"]));
+  const clients = must("clients", await admin.from("clients").select("id, user_id, full_name, status, start_date, main_coach_id, is_self, plan").in("status", ["active", "lifestyle"]));
   const ids = clients.map((c: any) => c.id);
   summary.active_clients = clients.length;
   if (!ids.length) return [];
   const helpers = must("client_helpers", await admin.from("client_helpers").select("client_id, coach_id").in("client_id", ids));
   const reviews = must("reviews", await admin.from("reviews").select("client_id, review_date").neq("status", "done").lte("review_date", date).in("client_id", ids));
   // missed days: only clients with an account (they can log) who started at least 2 full days ago
-  const eligible = clients.filter((c: any) => c.user_id && c.start_date && c.start_date <= d2);
+  const eligible = clients.filter((c: any) => c.user_id && !skipSelf(c) && c.start_date && c.start_date <= d2);
   const eIds = eligible.map((c: any) => c.id);
   const posts = eIds.length ? must("posts", await admin.from("posts").select("client_id").gte("created_at", `${d2}T00:00:00+07:00`).lt("created_at", `${date}T00:00:00+07:00`).in("client_id", eIds)) : [];
   const ticks = eIds.length ? must("checklist", await admin.from("checklist").select("client_id").in("day", [d2, d1]).eq("done", true).in("client_id", eIds)) : [];
@@ -41,12 +51,12 @@ async function planDaily(date: string, summary: Record<string, any>): Promise<No
   const per = new Map<string, { due: number; overdue: number; missed: string[] }>();
   const of = (id: string) => { let x = per.get(id); if (!x) per.set(id, (x = { due: 0, overdue: 0, missed: [] })); return x; };
   for (const r of reviews) {
-    const c = byId.get(r.client_id); if (!c) continue;
+    const c = byId.get(r.client_id); if (!c || c.is_self) continue;
     for (const k of coachesOf(c)) { const x = of(k); x.due++; if (r.review_date < date) x.overdue++; }
   }
-  for (const c of missed) for (const k of coachesOf(c)) of(k).missed.push(first(c.full_name));
+  for (const c of missed) if (!c.is_self) for (const k of coachesOf(c)) of(k).missed.push(first(c.full_name, "A client"));
 
-  const notes: Note[] = missed.map((c: any) => ({ userId: c.user_id, body: MISSED_BODY, url: "/app/#/today" }));
+  const notes: Note[] = missed.map((c: any) => ({ userId: c.user_id, body: MISSED_BODY, url: c.is_self ? "/app/#/me" : "/app/#/today" }));
   for (const [coachId, x] of per) {
     const parts: string[] = [];
     if (x.due) parts.push(x.overdue ? `${plural(x.due, "review")} due, ${x.overdue} overdue.` : `${plural(x.due, "review")} due today.`);
@@ -65,21 +75,21 @@ async function planDaily(date: string, summary: Record<string, any>): Promise<No
 async function planMeal(slot: string, date: string, summary: Record<string, any>): Promise<Note[]> {
   const msg = MESSAGES[slot];
   // paused and done get nothing
-  const clients = must("clients", await admin.from("clients").select("id, user_id, status, start_date").in("status", ["active", "lifestyle"]).lte("start_date", date));
+  const clients = must("clients", await admin.from("clients").select("id, user_id, status, start_date, is_self, plan").in("status", ["active", "lifestyle"]).lte("start_date", date));
   const ids = clients.map((c: any) => c.id);
   const ticks = ids.length ? must("checklist", await admin.from("checklist").select("client_id, item").eq("day", date).eq("done", true).in("client_id", ids)) : [];
   const posts = ids.length && slot !== "shake" ? must("posts", await admin.from("posts").select("client_id").eq("slot", slot).gte("created_at", `${date}T00:00:00+07:00`).in("client_id", ids)) : [];
   Object.assign(summary, { active_clients: clients.length, skipped_done: 0, skipped_no_shake: 0 });
   const notes: Note[] = [];
   for (const c of clients) {
-    if (!c.user_id) continue;
+    if (!c.user_id || skipSelf(c)) continue;
     // same rule as isLifestyle() in js/plan.js: lifestyle clients have no TrimShake
     const day = Math.round((Date.parse(date) - Date.parse(c.start_date)) / 86400000) + 1;
     if (slot === "shake" && (c.status === "lifestyle" || day > 90)) { summary.skipped_no_shake++; continue; }
     const done = posts.some((p: any) => p.client_id === c.id) || ticks.some((t: any) => t.client_id === c.id &&
       (slot === "breakfast" ? t.item.startsWith("breakfast:") : slot === "shake" && t.item === "afternoon:TrimShake"));
     if (done) { summary.skipped_done++; continue; }
-    notes.push({ userId: c.user_id, body: msg.body, url: msg.url });
+    notes.push({ userId: c.user_id, body: msg.body, url: c.is_self ? "/app/#/me" : msg.url });
   }
   return notes;
 }

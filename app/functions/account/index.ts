@@ -62,6 +62,9 @@ Deno.serve(async (req) => {
         const id = await createUser(cleanEmail(b.email), b.password);
         const { error } = await admin.from("profiles").insert({ id, full_name: name, role: "coach", team_id: team.id, phone: b.phone ?? null });
         if (error) { await admin.auth.admin.deleteUser(id); return fail("Could not save your profile: " + error.message, 500); }
+        // the first coach who joins a team without a leader leads it
+        const { error: lead } = await admin.from("teams").update({ leader_id: id }).eq("id", team.id).is("leader_id", null);
+        if (lead) console.error("Could not set the team leader:", lead.message);
         return json({ ok: true });
       }
       case "claim_client": {

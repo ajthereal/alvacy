@@ -1,4 +1,14 @@
-/* util.js - small helpers: safe HTML templating, dates, numbers, icons, image resizing, toasts. */
+/* util.js - small helpers: safe HTML templating, dates, numbers, icons, image resizing, toasts.
+   html`` raw(s) esc(v) str(safe)                       templating (everything interpolated is escaped)
+   ymd today parseYmd addDays addMonths daysBetween fmtDate fmtDateY fmtDow fmtTime dateOfIso ago partOfDay
+   dayNumber(client) dayNumberOn(client, 'YYYY-MM-DD')  1-based programme day
+   num(v) fmtNum(v, d) fmtDelta(v, d)
+   firstName(name)   honorific kept: 'Ibu Dewi Lestari' -> 'Ibu Dewi'
+   coachName(name)   'AJ Jonathan' -> 'Coach AJ'
+   initials(name) waLink(phone, text) uuid() errMsg(e)
+   icon(name)        today progress meals plate coach needs clients me review team camera back chev check plus copy wa bell print lock share plusbox
+   toast(msg, 'ok'|'error') busy(btn, fn, onError) formError(form, msg)
+   resizeImage(file, {max, quality, ratio45, square}) -> Blob */
 
 // ---------- Safe HTML templating ----------
 // html`...` escapes every interpolated value unless it is itself html`` output (or raw()).
@@ -44,7 +54,8 @@ export function ago(iso) {
   return `${days} days ago`;
 }
 export const partOfDay = () => { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'; };
-export function dayNumber(client) { return client?.start_date ? Math.max(1, daysBetween(client.start_date, today()) + 1) : 1; }
+export function dayNumberOn(client, date) { return client?.start_date ? Math.max(1, daysBetween(client.start_date, date) + 1) : 1; }
+export const dayNumber = (client) => dayNumberOn(client, today());
 
 // ---------- Numbers ----------
 export const num = (v) => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
@@ -56,8 +67,22 @@ export function fmtDelta(v, d = 1) {
 }
 
 // ---------- Text ----------
-export const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?';
-export const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'there';
+const TITLES = new Set('ibu bu bapak pak ko koko ci cici ce cece mas mbak kak kakak om tante sis bro dr drs ir h hj pdt mr mrs ms'.split(' '));
+const isTitle = (w) => TITLES.has(w.toLowerCase().replace(/\.$/, ''));
+const words = (name) => String(name || '').trim().split(/\s+/).filter(Boolean);
+export function firstName(name) {
+  const w = words(name); if (!w.length) return 'there';
+  let i = 0; while (i < w.length - 1 && isTitle(w[i])) i++;
+  return w.slice(0, i + 1).join(' ');
+}
+export function coachName(name) {
+  const n = String(name || '').trim();
+  return !n ? 'your coach' : /^coach\s/i.test(n) ? firstName(n.replace(/^coach\s+/i, '')).replace(/^/, 'Coach ') : 'Coach ' + firstName(n);
+}
+export function initials(name) {
+  const w = words(name); while (w.length > 1 && isTitle(w[0])) w.shift();
+  return w.slice(0, 2).map((x) => x[0]?.toUpperCase() || '').join('') || '?';
+}
 export function waLink(phone, text) {
   let d = String(phone || '').replace(/\D/g, '');
   if (!d) return '';
@@ -92,6 +117,11 @@ const P = {
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   wa: '<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2z"/>',
   bell: '<path d="M10 5a2 2 0 1 1 4 0 7 7 0 0 1 4 6v3a2 2 0 0 0 2 2H4a2 2 0 0 0 2-2v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+  plate: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+  me: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  share: '<path d="M12 15V4M8 7.5l4-4 4 4"/><path d="M7 11H5v9h14v-9h-2"/>',
+  plusbox: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
   print: '<path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6"/>',
 };
 export const icon = (name) => raw(`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ''}</svg>`);
@@ -133,13 +163,13 @@ async function loadBitmap(file) {
     img.src = url;
   });
 }
-// opts: {max: longest side px, quality: 0..1, ratio45: crop centre to 4:5 portrait}
-export async function resizeImage(file, { max = 1280, quality = 0.75, ratio45 = false } = {}) {
+// opts: {max: longest side px, quality: 0..1, ratio45: crop centre to 4:5 portrait, square: crop centre 1:1}
+export async function resizeImage(file, { max = 1280, quality = 0.75, ratio45 = false, square = false } = {}) {
   const bmp = await loadBitmap(file);
   const w0 = bmp.width, h0 = bmp.height;
   let sx = 0, sy = 0, sw = w0, sh = h0;
-  if (ratio45) {
-    const target = 4 / 5;
+  if (ratio45 || square) {
+    const target = square ? 1 : 4 / 5;
     if (w0 / h0 > target) { sw = Math.round(h0 * target); sx = Math.round((w0 - sw) / 2); }
     else { sh = Math.round(w0 / target); sy = Math.round((h0 - sh) / 2); }
   }

@@ -14,7 +14,15 @@ const fail = (message: string, status = 400) => json({ error: message }, status)
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { autoRefreshToken: false, persistSession: false } });
 const SLOT: Record<string, string> = { breakfast: "breakfast", lunch: "lunch", dinner: "dinner", snack: "snack" };
-const first = (n: string) => String(n || "").trim().split(/\s+/)[0] || "Someone";
+// Same honorific rule as firstName() in js/util.js: "Ibu Dewi Lestari" -> "Ibu Dewi".
+const TITLES = new Set("ibu bu bapak pak ko koko ci cici ce cece mas mbak kak kakak om tante sis bro dr drs ir h hj pdt mr mrs ms".split(" "));
+function first(n: string, fallback: string) {
+  const w = String(n || "").trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return fallback;
+  let i = 0;
+  while (i < w.length - 1 && TITLES.has(w[i].toLowerCase().replace(/\.$/, ""))) i++;
+  return w.slice(0, i + 1).join(" ");
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -32,13 +40,14 @@ Deno.serve(async (req) => {
     if (!["comment", "reaction", "post", "review_done"].includes(type)) return fail("Unknown notification type.");
     const { data: ok } = await userSb.rpc("can_see_client", { cid: clientId });
     if (ok !== true) return fail("You do not have access to this client.", 403);
-    const { data: client } = await admin.from("clients").select("id, full_name, user_id, main_coach_id").eq("id", clientId).maybeSingle();
+    const { data: client } = await admin.from("clients").select("id, full_name, user_id, main_coach_id, team_id, is_self, share_with_leader").eq("id", clientId).maybeSingle();
     if (!client) return fail("Client not found.", 404);
     const { data: helpers } = await admin.from("client_helpers").select("coach_id").eq("client_id", clientId);
     const coachIds = [client.main_coach_id, ...(helpers ?? []).map((h: any) => h.coach_id)].filter(Boolean);
     const senderIsClient = client.user_id === me;
     const { data: sender } = await admin.from("profiles").select("full_name").eq("id", me).maybeSingle();
     const senderName = sender?.full_name || "Your coach";
+    const coachName = first(senderName, "Someone").replace(/^(?!coach\b)/i, "Coach ");
 
     let post: any = null;
     if (type !== "review_done" && b.target_id) {
@@ -49,16 +58,21 @@ Deno.serve(async (req) => {
     const slot = post?.slot ? SLOT[post.slot] || post.slot : "";
     const toClient = !senderIsClient;
     const title = "#transformwithST";
-    const postUrl = post ? `/app/#/post/${post.id}` : toClient ? "/app/#/today" : `/app/#/client/${clientId}`;
+    const postUrl = post ? `/app/#/post/${post.id}` : client.is_self ? (toClient ? "/app/#/me" : "/app/#/team") : toClient ? "/app/#/today" : `/app/#/client/${clientId}`;
     let body = "", url = postUrl;
-    if (type === "comment") body = toClient ? `Coach ${first(senderName)} replied to your ${slot || "post"}` : `${first(client.full_name)} commented`;
-    else if (type === "reaction") body = toClient ? `Coach ${first(senderName)} reacted to your ${slot || "meal"}` : `${first(client.full_name)} reacted to a meal`;
-    else if (type === "post") { body = `${first(client.full_name)} posted ${slot || "a meal"}`; }
+    if (type === "comment") body = toClient ? `${coachName} replied to your ${slot || "post"}` : `${first(client.full_name, "Someone")} commented`;
+    else if (type === "reaction") body = toClient ? `${coachName} reacted to your ${slot || "meal"}` : `${first(client.full_name, "Someone")} reacted to a meal`;
+    else if (type === "post") { body = `${first(client.full_name, "Someone")} posted ${slot || "a meal"}`; }
     else { body = "Your review notes are ready"; url = "/app/#/coach"; }
 
     // client posts and client comments go to coaches; coach actions go to the client
     let recipients: string[] = senderIsClient ? coachIds : (client.user_id ? [client.user_id] : []);
     if (!senderIsClient && type === "post") recipients = []; // coaches do not post meals
+    // a coach's own record: nobody hears about new meals; the owner's comments go to the team leader if shared
+    if (client.is_self && senderIsClient) {
+      const { data: team } = await admin.from("teams").select("leader_id").eq("id", client.team_id).maybeSingle();
+      recipients = type === "comment" && client.share_with_leader && team?.leader_id ? [team.leader_id] : [];
+    }
     recipients = [...new Set(recipients)].filter((id) => id !== me);
     if (!recipients.length) return json({ sent: 0, note: "No one to notify." });
 

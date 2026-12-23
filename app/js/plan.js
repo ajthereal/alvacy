@@ -1,17 +1,32 @@
 /* plan.js - pure logic, no DOM: checklist rules from the ST coaching book, review kind, "needs you"
-   computation, the 13-week sheet rows and the SVG line chart. */
-import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, html, raw, esc } from './util.js';
+   computation, the 13-week sheet rows and the SVG line chart.
+   planMode(client) -> 'program' | 'lifestyle' | 'free'
+   isLifestyle(client, date?)  buildChecklist(client, date?) -> [{name, items:[{key,name,dose}], notes}]  checklistCount(client, date?)
+   rawReorder shownReorder KIND_LABEL doneReviews coachDone autoKind reviewLabel previousValues(reviews, beforeId)
+   OMRON TAPE FIELDS buildSheet METRICS series firstLast lineChart
+   computeNeeds(data, me) -> {review, meals:[{client, post}], quiet:[{client, text, tag, gap, invite}], answer, stalled, reorder, close, lifeReorder}
+     data: {clients, reviews, posts, comments, reactions, helpers?, ticks?} (never pass is_self records) */
+import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, dayNumberOn, html, raw, esc } from './util.js';
 
 // ---------- Checklist ----------
-export const isLifestyle = (client) => client.status === 'lifestyle' || dayNumber(client) > 90;
+export const planMode = (client) => ((client.plan || {}).mode === 'free' ? 'free' : client.status === 'lifestyle' || (client.plan || {}).mode === 'lifestyle' ? 'lifestyle' : 'program');
+export const isLifestyle = (client, date = today()) => client.status === 'lifestyle' || dayNumberOn(client, date) > 90;
 
-export function buildChecklist(client) {
-  const plan = client.plan || {}; const day = dayNumber(client);
+export function buildChecklist(client, date = today()) {
+  const plan = client.plan || {}; const day = dayNumberOn(client, date);
   const g = (name) => ({ name, items: [], notes: [] });
-  if (isLifestyle(client)) {
+  if (planMode(client) === 'free') return [];
+  if (isLifestyle(client, date)) {
     const daily = g('Every day');
     daily.items.push({ key: 'life:LifePak', name: 'LifePak', dose: '1 sachet' });
-    daily.items.push({ key: 'life:Marine Omega', name: 'Marine Omega', dose: 'as your coach advised' });
+    if (!client.is_self || plan.omega) daily.items.push({ key: 'life:Marine Omega', name: 'Marine Omega', dose: 'as your coach advised' });
+    // a coach on their own lifestyle plan chooses extras; a customer's lifestyle list stays as above
+    if (client.is_self && plan.duo) {
+      daily.items.push({ key: 'life:R2 Day', name: 'R2 Day', dose: '6 capsules' });
+      daily.items.push({ key: 'life:Y-Span', name: 'Y-Span', dose: '2 capsules' });
+      daily.items.push({ key: 'life:R2 Night', name: 'R2 Night', dose: '2 capsules' });
+    }
+    if (client.is_self && plan.reset) daily.items.push({ key: 'life:RESET', name: 'RESET', dose: '2 softgels' });
     const m = g('Meals');
     m.notes.push({ name: 'Lunch', dose: 'plate 50 : 30 : 20 protein : vegetables : carbs' });
     return [daily, m];
@@ -48,7 +63,7 @@ export function shownReorder(client) {
   while (d < today() && n < 60) { d = addMonths(d, 1); n++; }
   return d;
 }
-export const checklistCount = (client) => buildChecklist(client).reduce((n, gr) => n + gr.items.length, 0);
+export const checklistCount = (client, date) => buildChecklist(client, date).reduce((n, gr) => n + gr.items.length, 0);
 
 // ---------- Review helpers ----------
 export const KIND_LABEL = { kickstart: 'Kickstart', day7: 'Day 7 review', review: 'Review', close: 'Day 90 close', checkin: 'Lifestyle check-in', self: 'Self-check' };
@@ -179,8 +194,9 @@ export function lineChart(points, unit, d = 1) {
 
 // ---------- "Needs you" ----------
 // data: {clients, reviews (all), posts (last 14 days), comments, reactions}
-export function computeNeeds({ clients, reviews, posts, comments, reactions, helpers = [] }, me) {
-  const t = today(); const out = { review: [], quiet: [], stalled: [], reorder: [], close: [], answer: [], lifeReorder: [] };
+export function computeNeeds({ clients: all, reviews, posts, comments, reactions, helpers = [], ticks = [] }, me) {
+  const clients = all.filter((c) => !c.is_self);
+  const t = today(); const out = { review: [], meals: [], quiet: [], stalled: [], reorder: [], close: [], answer: [], lifeReorder: [] };
   const byClient = (arr) => { const m = new Map(); arr.forEach((x) => { if (!m.has(x.client_id)) m.set(x.client_id, []); m.get(x.client_id).push(x); }); return m; };
   const rv = byClient(reviews), ps = byClient(posts);
   const cmByPost = new Map(), rxByPost = new Map();
@@ -205,13 +221,6 @@ export function computeNeeds({ clients, reviews, posts, comments, reactions, hel
         out.review.push({ client: c, text: `No review planned, last one ${fmtDate(lastDone)}`, tag: 'Plan', hot: false });
       }
     }
-    // gone quiet: only clients who have an account; posts are loaded for the last 14 days
-    if (c.user_id && day >= 3) {
-      const last = (ps.get(c.id) || [])[0];
-      const gap = last ? daysBetween(dateOfIso(last.created_at), t) : null;
-      if (gap === null) out.quiet.push({ client: c, text: day > 14 ? 'No post in the last 14 days' : `No post yet, day ${day}`, tag: 'Nudge' });
-      else if (gap >= 2) out.quiet.push({ client: c, text: `No post for ${gap} days`, tag: 'Nudge' });
-    }
     // stalled
     const ws = doneReviews(rs).filter((r) => num(r.weight) !== null).sort((a, b) => a.review_date.localeCompare(b.review_date)).slice(-3);
     if (ws.length === 3 && daysBetween(ws[0].review_date, ws[2].review_date) >= 10 && num(ws[2].weight) >= num(ws[0].weight)) {
@@ -224,6 +233,22 @@ export function computeNeeds({ clients, reviews, posts, comments, reactions, hel
     // day 90 done, still active
     if (day > 90) out.close.push({ client: c, text: `Day 90 done, still on the 90-day plan`, tag: 'Lifestyle' });
   });
+  // gone quiet: never joined, or nothing logged for 2 days or more (posts are loaded for the last 14 days)
+  const lastTick = new Map();
+  ticks.forEach((x) => { if (x.done !== false && (!lastTick.has(x.client_id) || x.day > lastTick.get(x.client_id))) lastTick.set(x.client_id, x.day); });
+  clients.filter((c) => c.status === 'active' || c.status === 'lifestyle').forEach((c) => {
+    if (c.start_date > t) return;
+    const age = daysBetween(c.start_date, t);
+    if (!c.user_id) { out.quiet.push({ client: c, text: 'Has not opened the invite yet', tag: 'Invite', gap: age, invite: true }); return; }
+    if (age < 2) return;
+    const days = (ps.get(c.id) || []).map((p) => dateOfIso(p.created_at)).concat(lastTick.get(c.id) || []).sort();
+    const last = days[days.length - 1];
+    const gap = last ? daysBetween(last, t) : age;
+    if (gap < 2) return;
+    const text = last ? `Nothing logged for ${gap} days` : age > 14 ? 'Nothing logged in the last 14 days' : `Nothing logged yet, day ${age + 1}`;
+    out.quiet.push({ client: c, text, tag: 'Nudge', gap, invite: false });
+  });
+  out.quiet.sort((a, b) => b.gap - a.gap);
   // lifestyle clients: reorder due within 3 days of the reorder date (or already past it)
   clients.filter((c) => c.status === 'lifestyle').forEach((c) => {
     const due = rawReorder(c);
@@ -239,6 +264,10 @@ export function computeNeeds({ clients, reviews, posts, comments, reactions, hel
     if (!byC.has(c.id)) byC.set(c.id, { client: c, posts: [] });
     byC.get(c.id).posts.push(p);
   });
+  const waiting = [];
+  byC.forEach((v) => v.posts.filter((p) => p.kind === 'meal').sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .forEach((post, rank) => waiting.push({ client: v.client, post, rank })));
+  out.meals = waiting.sort((a, b) => a.rank - b.rank || b.post.created_at.localeCompare(a.post.created_at)).map(({ client, post }) => ({ client, post }));
   byC.forEach((v) => out.answer.push({ client: v.client, posts: v.posts, text: `${v.posts.length} post${v.posts.length > 1 ? 's' : ''} waiting for a reply`, tag: 'Reply' }));
   const ids = new Set(); Object.values(out).forEach((l) => l.forEach((x) => ids.add(x.client.id)));
   return { ...out, total: ids.size };
