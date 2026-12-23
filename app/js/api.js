@@ -30,6 +30,16 @@ export async function initBackend() {
 const need = () => { if (!sb) throw new Error(initError || 'The app is not connected yet. Reload the page.'); return sb; };
 const must = ({ data, error }) => { if (error) throw new Error(error.message || String(error)); return data; };
 
+// Supabase returns at most 1000 rows per request. `build` makes a fresh, stably ordered query for each page.
+async function allRows(build) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const page = must(await build().range(from, from + 999));
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
+}
+
 // ---------- Edge function: account actions ----------
 export async function account(body, token) {
   if (MOCK) return mockApi.account(body);
@@ -110,13 +120,13 @@ export const getTeam = (id) => memo('team:' + id, async () => must(await need().
 export const getTeamCoaches = (teamId) => memo('coaches:' + teamId, async () =>
   must(await need().from('profiles').select('*').eq('team_id', teamId).in('role', ['coach', 'admin'])));
 export const getClientByUser = (uid) => memo('myclient', async () => must(await need().from('clients').select('*').eq('user_id', uid).maybeSingle()));
-export const getClients = () => memo('clients', async () => must(await need().from('clients').select('*').order('full_name')));
+export const getClients = () => memo('clients', () => allRows(() => need().from('clients').select('*').order('full_name').order('id')));
 export const getClient = (id) => memo('client:' + id, async () => must(await need().from('clients').select('*').eq('id', id).maybeSingle()));
 export async function insertClient(row) { const r = must(await need().from('clients').insert(row).select().single()); invalidate(); return r; }
 export async function updateClient(id, patch) { const r = must(await need().from('clients').update(patch).eq('id', id).select().single()); invalidate(); return r; }
 export const getHelpers = (clientIds) => memo('helpers:' + [...clientIds].join(','), async () => {
   if (!clientIds.length) return [];
-  return must(await need().from('client_helpers').select('*').in('client_id', clientIds));
+  return allRows(() => need().from('client_helpers').select('*').in('client_id', clientIds).order('client_id').order('coach_id'));
 });
 export async function addHelper(client_id, coach_id) { must(await need().from('client_helpers').insert({ client_id, coach_id })); invalidate(); }
 export async function removeHelper(client_id, coach_id) { must(await need().from('client_helpers').delete().eq('client_id', client_id).eq('coach_id', coach_id)); invalidate(); }
@@ -126,7 +136,7 @@ export const getReviews = (clientId) => memo('reviews:' + clientId, async () =>
   must(await need().from('reviews').select('*').eq('client_id', clientId).order('review_date', { ascending: true }).order('created_at', { ascending: true })));
 export const getAllReviews = (ids) => memo('allreviews', async () => {
   if (!ids.length) return [];
-  return must(await need().from('reviews').select('*').in('client_id', ids).order('review_date', { ascending: true }));
+  return allRows(() => need().from('reviews').select('*').in('client_id', ids).order('review_date', { ascending: true }).order('id'));
 });
 export async function saveReview(id, row) {
   const t = need().from('reviews');
@@ -139,7 +149,7 @@ export const getPosts = (clientId, limit = 60) => memo(`posts:${clientId}:${limi
   must(await need().from('posts').select('*').eq('client_id', clientId).order('created_at', { ascending: false }).limit(limit)));
 export const getRecentPosts = (clientIds, sinceIso) => memo('recentposts:' + sinceIso.slice(0, 10), async () => {
   if (!clientIds.length) return [];
-  return must(await need().from('posts').select('*').in('client_id', clientIds).gte('created_at', sinceIso).order('created_at', { ascending: false }));
+  return allRows(() => need().from('posts').select('*').in('client_id', clientIds).gte('created_at', sinceIso).order('created_at', { ascending: false }).order('id'));
 });
 export const getPost = (id) => memo('post:' + id, async () => must(await need().from('posts').select('*').eq('id', id).maybeSingle()), 5000);
 export async function insertPost(row) { const r = must(await need().from('posts').insert(row).select().single()); invalidate(); return r; }
@@ -147,14 +157,14 @@ export const getComments = (clientId) => memo('comments:' + clientId, async () =
   must(await need().from('comments').select('*').eq('client_id', clientId).order('created_at', { ascending: true })), 5000);
 export const getCommentsFor = (clientIds, sinceIso) => memo('allcomments:' + sinceIso.slice(0, 10), async () => {
   if (!clientIds.length) return [];
-  return must(await need().from('comments').select('*').in('client_id', clientIds).gte('created_at', sinceIso));
+  return allRows(() => need().from('comments').select('*').in('client_id', clientIds).gte('created_at', sinceIso).order('id'));
 });
 export async function addComment(row) { const r = must(await need().from('comments').insert(row).select().single()); invalidate(); return r; }
 export const getReactions = (clientId) => memo('reactions:' + clientId, async () =>
   must(await need().from('reactions').select('*').eq('client_id', clientId)), 5000);
 export const getReactionsFor = (clientIds, sinceIso) => memo('allreactions:' + sinceIso.slice(0, 10), async () => {
   if (!clientIds.length) return [];
-  return must(await need().from('reactions').select('*').in('client_id', clientIds).gte('created_at', sinceIso));
+  return allRows(() => need().from('reactions').select('*').in('client_id', clientIds).gte('created_at', sinceIso).order('id'));
 });
 export async function addReaction(row) { must(await need().from('reactions').insert(row)); invalidate(); }
 export async function removeReaction(id) { must(await need().from('reactions').delete().eq('id', id)); invalidate(); }

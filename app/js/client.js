@@ -113,14 +113,14 @@ export async function progressView() {
 }
 export function progressBody(c, reviews) {
   const w = firstLast(reviews, 'weight'); const m = METRICS[prog.metric];
-  const delta = w.n > 1 ? w.last - w.first : null;
+  const delta = w.n > 1 ? Number((w.last - w.first).toFixed(1)) : null;
   const tile = (f, label, unit, d) => {
     const x = firstLast(reviews, f); const ch = x.n > 1 ? x.last - x.first : null;
     const good = ch !== null && ch !== 0 && (GOOD_DOWN[f] ? ch < 0 : ch > 0);
     return html`<div class="b-card tile"><span class="b-sub">${label}</span><span class="tile-v b-num">${x.last === null ? '-' : fmtNum(x.last, d)}<small>${x.last === null ? '' : ' ' + unit}</small></span>${ch !== null ? chip(`${fmtDelta(ch, d)} since start`, good ? 'teal' : ch === 0 ? 'fill' : 'orange') : html`<span class="b-sub">${x.n ? 'First reading' : 'Not measured yet'}</span>`}</div>`;
   };
   return html`
-    ${delta !== null ? html`<h1 class="b-display"><span class="b-num">${delta <= 0 ? '−' : '+'}${Math.abs(delta).toFixed(1)} kg</span> <em>${delta <= 0 ? 'down' : 'up'}</em></h1>${lede(`Since your kickstart on ${fmtDate(reviews.find((r) => r.status === 'done' && num(r.weight) !== null)?.review_date)}.`, `Now ${fmtNum(w.last)} kg.`)}`
+    ${delta !== null ? html`<h1 class="b-display"><span class="b-num">${Math.abs(delta).toFixed(1)} kg</span> <em>${delta < 0 ? 'down' : delta > 0 ? 'up' : 'no change'}</em></h1>${lede(`Since your kickstart on ${fmtDate(reviews.find((r) => r.status === 'done' && num(r.weight) !== null)?.review_date)}.`, `Now ${fmtNum(w.last)} kg.`)}`
       : html`<h1 class="b-display">Your numbers <em>start here</em>.</h1>${lede('Your first review sets the baseline.', 'After that you will see every change.')}`}
     <div class="chips scroll-x" role="group" aria-label="View">
       <button class="b-chip btn ${prog.view === 'chart' ? 'on' : ''}" data-act="progView" data-v="chart">Chart</button>
@@ -158,7 +158,7 @@ export async function selfCheckView() {
   const reviews = await api.getReviews(S.client.id);
   const prev = previousValues(reviews);
   const steps = 1 + SC_ORDER.length;
-  const head = html`${back('#/progress', 'Cancel')}<div class="chips"><span class="b-chip fill">Step ${self.step + 1} of ${steps}</span></div>`;
+  const head = html`${back('#/progress', 'Cancel')}${self.step > 0 ? html`<div class="chips"><span class="b-chip fill">Tape ${self.step} of ${SC_ORDER.length}</span></div>` : ''}`;
   let body;
   if (self.step === 0) {
     body = html`<h1 class="b-title">Your <em>Omron</em> numbers</h1>${lede('All optional.', 'Step on your Omron scale and type what it shows. Skip anything you do not have.')}
@@ -171,8 +171,10 @@ export async function selfCheckView() {
   }
   const last = self.step === steps - 1;
   return { html: html`${head}${body}<div class="err" data-err hidden></div>
-    <button class="b-btn" data-act="${last ? 'scSave' : 'scNext'}">${last ? 'Save self-check' : 'Next'}</button>
-    ${self.step > 0 ? html`<button class="b-btn ghost" data-act="scBack">Back</button>` : ''}`, opts: { flow: true } };
+    ${self.step === 0 ? html`<button class="b-btn" data-act="scSave">Save</button><button class="b-btn ghost" data-act="scNext">Add tape measurements</button>`
+      : html`<button class="b-btn" data-act="${last ? 'scSave' : 'scNext'}">${last ? 'Save self-check' : 'Next'}</button>
+    ${last ? '' : html`<button class="b-btn ghost" data-act="scSave">Save and finish</button>`}
+    <button class="b-btn ghost" data-act="scBack">Back</button>`}`, opts: { flow: true } };
 }
 inputs.scVal = (el) => { self.vals[el.dataset.f] = el.value.replace(',', '.'); };
 actions.scNext = () => { self.step++; reroute(); };

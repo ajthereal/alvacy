@@ -178,7 +178,7 @@ export function lineChart(points, unit, d = 1) {
 }
 
 // ---------- "Needs you" ----------
-// data: {clients, reviews (all), posts (recent, 3+ days), comments, reactions}
+// data: {clients, reviews (all), posts (last 14 days), comments, reactions}
 export function computeNeeds({ clients, reviews, posts, comments, reactions, helpers = [] }, me) {
   const t = today(); const out = { review: [], quiet: [], stalled: [], reorder: [], close: [], answer: [], lifeReorder: [] };
   const byClient = (arr) => { const m = new Map(); arr.forEach((x) => { if (!m.has(x.client_id)) m.set(x.client_id, []); m.get(x.client_id).push(x); }); return m; };
@@ -194,8 +194,16 @@ export function computeNeeds({ clients, reviews, posts, comments, reactions, hel
     if (planned && planned.review_date <= addDays(t, 2)) {
       const late = planned.review_date < t;
       out.review.push({ client: c, text: `${KIND_LABEL[planned.kind] || 'Review'} ${late ? 'was due ' + fmtDate(planned.review_date) : planned.review_date === t ? 'today' : 'on ' + fmtDate(planned.review_date)}`, date: planned.review_date, tag: planned.review_date === t ? 'Today' : late ? 'Overdue' : 'Soon', hot: planned.review_date <= t, reviewId: planned.id });
-    } else if (!planned && day >= 7 && day <= 21 && coachDone(rs).length <= 1 && !coachDone(rs).some((r) => r.kind === 'day7')) {
-      out.review.push({ client: c, text: 'Day 7 review not done yet', tag: 'Day 7', hot: true });
+    } else if (!planned) {
+      const done = coachDone(rs);
+      const lastDone = done.map((r) => r.review_date).sort().pop();
+      if (!done.length) {
+        if (c.start_date <= t) out.review.push({ client: c, text: 'Kickstart not done yet', tag: 'Kickstart', hot: true });
+      } else if (done.length === 1 && done[0].kind !== 'day7' && day >= 7 && day <= 21) {
+        out.review.push({ client: c, text: 'Day 7 review not done yet', tag: 'Day 7', hot: true });
+      } else if (day <= 90 && daysBetween(lastDone, t) >= 21) {
+        out.review.push({ client: c, text: `No review planned, last one ${fmtDate(lastDone)}`, tag: 'Plan', hot: false });
+      }
     }
     // gone quiet: only clients who have an account; posts are loaded for the last 14 days
     if (c.user_id && day >= 3) {
@@ -221,11 +229,11 @@ export function computeNeeds({ clients, reviews, posts, comments, reactions, hel
     const due = rawReorder(c);
     if (due <= addDays(t, 3)) out.lifeReorder.push({ client: c, text: due < t ? `Reorder was due ${fmtDate(due)}` : due === t ? 'Reorder due today' : `Reorder due ${fmtDate(due)}`, tag: due <= t ? 'Due' : 'Soon', hot: due <= t });
   });
-  // posts to answer (last 3 days, no coach comment or reaction)
-  const since3 = addDays(t, -3);
+  // posts to answer (last 14 days, which is all that is loaded; no coach comment or reaction)
+  const since = addDays(t, -14);
   const byC = new Map();
   posts.filter((p) => p.kind === 'meal' || p.kind === 'weighin' || p.kind === 'note').forEach((p) => {
-    if (dateOfIso(p.created_at) < since3) return;
+    if (dateOfIso(p.created_at) < since) return;
     if (cmByPost.get(p.id) || rxByPost.get(p.id)) return;
     const c = clients.find((x) => x.id === p.client_id); if (!c || c.status === 'done') return;
     if (!byC.has(c.id)) byC.set(c.id, { client: c, posts: [] });

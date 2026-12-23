@@ -20,7 +20,7 @@ export async function loadSession() {
 }
 export const home = () => (isCoach() ? '#/home' : '#/today');
 
-const field = (label, name, type = 'text', extra = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" ${raw(extra)} required></label>`;
+const field = (label, name, type = 'text', extra = '', hint = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" ${raw(extra)} required>${hint ? html`<span>${hint}</span>` : ''}</label>`;
 
 export function loginView() {
   return { html: html`
@@ -63,7 +63,7 @@ export async function joinView({ token }) {
       <div class="err" data-err hidden></div>
       <label class="check"><input type="checkbox" name="consent"><span>My coach and helper coaches can see my numbers, photos and posts. I can ask to delete everything at any time.</span></label>
       ${field('Email', 'email', 'email', 'autocomplete="username" inputmode="email" autocapitalize="none"')}
-      ${field('Choose a password', 'password', 'password', 'autocomplete="new-password" minlength="6"')}
+      ${field('Choose a password', 'password', 'password', 'autocomplete="new-password" minlength="8"', 'At least 8 characters.')}
       <button class="b-btn" type="submit">Create account</button>
     </form>
     <a class="b-btn ghost" href="#/login">I already have an account</a>`, opts: {} };
@@ -72,7 +72,7 @@ forms.join = async (form) => {
   const email = form.email.value.trim(), password = form.password.value;
   if (!form.consent.checked) return formError(form, 'Please tick the box to agree that your coaches can see your numbers, photos and posts.');
   if (!email) return formError(form, 'Enter your email.');
-  if (password.length < 6) return formError(form, 'Choose a password with at least 6 characters.');
+  if (password.length < 8) return formError(form, 'Choose a password with at least 8 characters.');
   formError(form, '');
   await busy(form.querySelector('[type=submit]'), async () => {
     await api.account({ action: 'claim_client', invite_token: form.dataset.token, email, password, consent: true });
@@ -93,7 +93,7 @@ export function coachJoinView() {
       ${field('Full name', 'full_name', 'text', 'autocomplete="name"')}
       ${field('Phone (WhatsApp)', 'phone', 'tel', 'autocomplete="tel" inputmode="tel" placeholder="0812..."')}
       ${field('Email', 'email', 'email', 'autocomplete="username" inputmode="email" autocapitalize="none"')}
-      ${field('Choose a password', 'password', 'password', 'autocomplete="new-password" minlength="6"')}
+      ${field('Choose a password', 'password', 'password', 'autocomplete="new-password" minlength="8"', 'At least 8 characters.')}
       <button class="b-btn" type="submit">Create coach account</button>
     </form>
     <a class="b-btn ghost" href="#/login">Back to sign in</a>`, opts: {} };
@@ -101,7 +101,7 @@ export function coachJoinView() {
 forms.coachjoin = async (form) => {
   const v = (n) => form[n].value.trim();
   if (!v('join_code') || !v('full_name') || !v('email')) return formError(form, 'Fill in the team code, your name and your email.');
-  if (form.password.value.length < 6) return formError(form, 'Choose a password with at least 6 characters.');
+  if (form.password.value.length < 8) return formError(form, 'Choose a password with at least 8 characters.');
   formError(form, '');
   await busy(form.querySelector('[type=submit]'), async () => {
     await api.account({ action: 'register_coach', join_code: v('join_code'), full_name: v('full_name'), email: v('email'), password: form.password.value, phone: v('phone') });

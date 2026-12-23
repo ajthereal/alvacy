@@ -155,7 +155,7 @@ export async function clientView({ id }) {
         <details class="mini"><summary>+ Add helper</summary>${addable.length ? html`<div class="inline"><select id="helperSel" aria-label="Helper coach">${addable.map((p) => html`<option value="${p.id}">${p.full_name}</option>`)}</select><button class="b-chip btn on" data-act="addHelper" data-client="${c.id}">Add</button></div>` : html`<p class="b-sub">No other coaches in your team to add.</p>`}</details></span></div>
       <div class="b-row top"><span class="grow"><span class="b-label">Invite status</span>
         ${c.user_id ? html`<span class="b-sub block">Joined the app${c.consent_at ? ' on ' + fmtDate(dateOfIso(c.consent_at)) : ''}.</span>
-          <details class="mini"><summary>Reset password</summary><div class="inline"><input id="newPw" type="text" placeholder="New password (6+ characters)" autocomplete="off" aria-label="New password"><button class="b-chip btn on" data-act="resetPw" data-user="${c.user_id}">Set</button></div></details>`
+          <details class="mini"><summary>Reset password</summary><div class="inline"><input id="newPw" type="text" placeholder="New password (8+ characters)" autocomplete="off" aria-label="New password"><button class="b-chip btn on" data-act="resetPw" data-user="${c.user_id}">Set</button></div></details>`
           : html`<span class="b-sub block">Has not joined yet.</span>${token ? invitePanel(c, token) : ''}<button class="b-chip btn" data-act="newInvite" data-client="${c.id}">New link</button>`}</span></div>
     </div>
     <section class="stack-sm"><p class="b-label"><b>Timeline</b></p>
@@ -194,7 +194,7 @@ actions.newInvite = async (el) => {
 };
 actions.resetPw = async (el) => {
   const pw = document.getElementById('newPw').value.trim();
-  if (pw.length < 6) return toast('Choose a password with at least 6 characters.', 'error');
+  if (pw.length < 8) return toast('Choose a password with at least 8 characters.', 'error');
   await busy(el, async () => { await api.accountAuthed({ action: 'set_password', user_id: el.dataset.user, password: pw }); document.getElementById('newPw').value = ''; toast('Password changed. Tell the client the new password.'); });
 };
 

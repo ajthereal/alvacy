@@ -62,7 +62,7 @@ if (params.get('as') === 'client') session = { user: { id: 'u-rina' } };
 
 const keyOf = { checklist: ['client_id', 'day', 'item'] };
 class Q {
-  constructor(t) { this.t = t; this.f = []; this.op = 'select'; this.ord = null; this.lim = null; this.one = null; this.ret = false; }
+  constructor(t) { this.t = t; this.f = []; this.op = 'select'; this.ord = null; this.lim = null; this.rng = null; this.one = null; this.ret = false; }
   select() { if (this.op !== 'select') this.ret = true; return this; }
   insert(r) { this.op = 'insert'; this.payload = r; return this; }
   update(r) { this.op = 'update'; this.payload = r; return this; }
@@ -73,6 +73,7 @@ class Q {
   gte(c, v) { this.f.push((r) => r[c] >= v); return this; }
   order(c, o = {}) { (this.ord = this.ord || []).push([c, o.ascending !== false]); return this; }
   limit(n) { this.lim = n; return this; }
+  range(from, to) { this.rng = [from, to]; return this; }
   single() { this.one = 'single'; return this; }
   maybeSingle() { this.one = 'maybe'; return this; }
   then(res, rej) { return Promise.resolve().then(() => this.run()).then(res, rej); }
@@ -99,6 +100,7 @@ class Q {
       } else {
         out = rows.filter(match);
         if (this.ord) out = [...out].sort((a, b) => { for (const [c, asc] of this.ord) { const x = a[c] ?? '', y = b[c] ?? ''; if (x !== y) return (x > y ? 1 : -1) * (asc ? 1 : -1); } return 0; });
+        if (this.rng) out = out.slice(this.rng[0], this.rng[1] + 1);
         if (this.lim) out = out.slice(0, this.lim);
       }
     } catch (e) { return { data: null, error: { message: e.message } }; }
@@ -136,6 +138,7 @@ export function createMock() {
 export const clientsWithoutPush = () => db.clients.filter((c) => c.id !== 'c1').map((c) => c.id);
 export async function account(b) {
   const fail = (m) => { throw new Error(m); };
+  const checkPw = () => { if (String(b.password ?? '').length < 8) fail('Password needs at least 8 characters.'); };
   if (b.action === 'invite_info') {
     const c = db.clients.find((x) => x.invite_token === b.invite_token && !x.user_id) || fail('This invite link is not valid any more. Ask your coach for a new one.');
     return { ok: true, client_name: c.full_name, coach_name: db.profiles.find((p) => p.id === c.main_coach_id)?.full_name || 'your coach' };
@@ -143,17 +146,19 @@ export async function account(b) {
   if (b.action === 'claim_client') {
     const c = db.clients.find((x) => x.invite_token === b.invite_token && !x.user_id) || fail('This invite link is not valid any more.');
     if (db.users.some((u) => u.email === b.email)) fail('That email is already used by another account.');
+    checkPw();
     const id = uid(); db.users.push({ id, email: b.email, password: b.password });
     db.profiles.push({ id, full_name: c.full_name, role: 'client', team_id: c.team_id }); c.user_id = id; c.consent_at = new Date().toISOString();
     return { ok: true };
   }
   if (b.action === 'register_coach') {
     const t = db.teams.find((x) => x.join_code === b.join_code) || fail('That team code was not found. Check it with your team leader.');
+    checkPw();
     const id = uid(); db.users.push({ id, email: b.email, password: b.password });
     db.profiles.push({ id, full_name: b.full_name, role: 'coach', team_id: t.id, phone: b.phone }); return { ok: true };
   }
   if (b.action === 'new_invite') { const c = db.clients.find((x) => x.id === b.client_id); c.invite_token = 'tok-' + uid(); return { ok: true, invite_token: c.invite_token }; }
-  if (b.action === 'set_password') { const u = db.users.find((x) => x.id === b.user_id) || fail('User not found.'); u.password = b.password; return { ok: true }; }
+  if (b.action === 'set_password') { const u = db.users.find((x) => x.id === b.user_id) || fail('User not found.'); checkPw(); u.password = b.password; return { ok: true }; }
   fail('Unknown action.');
 }
 

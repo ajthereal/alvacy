@@ -92,14 +92,15 @@ Deno.serve(async (req) => {
       case "set_password": {
         const me = await caller(req);
         if (!me) return fail("Please log in first.", 401);
-        const { data: target } = await admin.from("profiles").select("id, team_id").eq("id", String(b.user_id ?? "")).maybeSingle();
+        const { data: target } = await admin.from("profiles").select("id, team_id, role").eq("id", String(b.user_id ?? "")).maybeSingle();
         if (!target) return fail("Account not found.", 404);
         const { data: t } = await admin.from("teams").select("leader_id").eq("id", target.team_id).maybeSingle();
         let allowed = me.role === "admin" || t?.leader_id === me.id;
-        if (!allowed && me.role === "coach") {
+        if (!allowed && me.role === "coach" && target.role === "client") {
           const { data: c } = await admin.from("clients").select("id").eq("user_id", target.id).eq("main_coach_id", me.id).maybeSingle();
           allowed = !!c;
         }
+        if (target.role === "admin" && me.role !== "admin") allowed = false;
         if (!allowed) return fail("Only the team leader or this client's coach can reset this password.", 403);
         if (String(b.password ?? "").length < 8) return fail("Password needs at least 8 characters.");
         const { error } = await admin.auth.admin.updateUserById(target.id, { password: b.password });
