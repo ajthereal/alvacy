@@ -320,7 +320,9 @@ export async function fn(name, b) {
   if (new URLSearchParams(location.search).get('aifail') === '1') throw new Error('The AI could not answer (mock failure)');
   const demo = { weight: 71.2, body_fat: 34.8, visceral: 8, bmi: 27.8, bmr: 1385, body_age: 45, muscle: 24.9 };
   if (name === 'ai' && b.action === 'omron') {
-    const one = (p, f) => ({ path: p, field: f, value: demo[f] ?? null, confidence: 0.93 });
+    // without a field the real reader says which screen it sees; the mock takes them in order
+    const order = Object.keys(demo);
+    const one = (p, f = order[(window.__reads = (window.__reads || 0) + 1) % order.length]) => ({ path: p, field: f, value: demo[f] ?? null, confidence: 0.93 });
     if (b.photo_paths) return { results: b.photo_paths.map((x) => one(x.path, x.field)) };
     return { ...one(b.path, b.field), results: [one(b.path, b.field)] };
   }

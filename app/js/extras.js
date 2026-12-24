@@ -2,8 +2,9 @@
    build a ZIP in the browser) and the Day 90 lifestyle step. */
 import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, today, dayNumber, daysBetween, addMonths, addDays, firstName, errMsg, esc, icon } from './util.js';
 import * as api from './api.js';
+import { coachable } from './coach.js';
 import { S, actions, inputs, back, lede, chip, navigate, reroute } from './shell.js';
-import { OMRON, TAPE, coachDone, reviewLabel, rawReorder, shownReorder } from './plan.js';
+import { OMRON, TAPE, coachDone, rawReorder } from './plan.js';
 
 export function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -21,8 +22,7 @@ const NUM_ROWS = [...OMRON.map((o) => ({ f: o.f, label: o.label, unit: o.unit, d
 let pack = null; // {c, a, b, rows, files, warnings, url}
 
 async function packData(id) {
-  const c = await api.getClient(id);
-  if (!c) throw new Error('This client was not found.');
+  const c = coachable(await api.getClient(id));
   const [reviews, photos] = await Promise.all([api.getReviews(id), api.getPhotos(id)]);
   const done = coachDone(reviews).sort((x, y) => (x.review_date + x.created_at).localeCompare(y.review_date + y.created_at));
   const a = done[0] || null; const b = done.length > 1 ? done[done.length - 1] : null;
@@ -49,7 +49,7 @@ export async function challengeView({ id }) {
         ? fRow(r.label, '-', '')
         : fRow(r.label, (delta ? fmtDelta(v, r.d) : fmtNum(v, r.d)) + unitOf(r), String(Number(v.toFixed(r.d)))); })}</div>`;
   const submitted = (c.plan || {}).challenge_submitted || null;
-  return { html: html`${back('#/client/' + c.id, c.full_name)}
+  return { html: html`${back('#/client/' + c.id + '/reviews', c.full_name)}
     <h1 class="b-title">Challenge <em>pack</em></h1>
     ${lede(`${c.full_name}.`, 'Day 0 against the latest review, with photos, ready for the Nu Skin challenge.')}
     ${!a ? html`<p class="err">There is no finished review yet, so there is nothing to compare. Finish the kickstart first.</p>` : ''}
@@ -69,7 +69,7 @@ export async function challengeView({ id }) {
     <div class="stack"><div class="b-card"><div class="b-row pk-head"><span class="grow b-sub">Measurement</span><span class="pk b-sub">Day 0</span><span class="pk b-sub">${dayLabel}</span><span class="pk b-sub">Change</span></div>
       ${rows.map((r) => html`<div class="b-row pk-row"><span class="grow b-label">${r.label}${r.unit ? html` <small class="b-sub">${r.unit}</small>` : ''}</span><span class="pk b-num">${fmtNum(r.a, r.d)}</span><span class="pk b-num">${fmtNum(r.b, r.d)}</span><span class="pk b-num chg">${r.ch === null ? '' : fmtDelta(r.ch, r.d)}</span></div>`)}</div>
     ${photoBox('Day 0 photos', pa, a)}${photoBox(dayLabel + ' photos', pb, b)}</div></section>
-    <div class="err" data-err hidden></div>
+    <div class="err" data-err role="alert" hidden></div>
     <div data-pack-status class="b-sub center" aria-live="polite"></div>
     <div class="stack-sm"><button class="b-btn" data-act="packDownload" ${a ? '' : 'disabled'}>Download pack</button>
     <p class="b-sub center">A ZIP with summary.csv, a printable summary.html and every photo that exists. Missing photos are listed as warnings.</p></div>
@@ -87,7 +87,7 @@ async function zipDownload(el, { kinds, summary, fileName, what, ready }) {
   if (!pack) { packErr('The page is still loading. Try again in a moment.'); return; }
   const { c, a, b, rows, dayB, pa, pb } = pack;
   await busy(el, async () => {
-    say('Loading the ZIP tool...');
+    say('Loading the ZIP tool…');
     let JSZip;
     try { JSZip = (await import('https://cdn.jsdelivr.net/npm/jszip@3/+esm')).default; }
     catch (e) { throw new Error('The ZIP tool could not be loaded. Check your internet connection and try again.'); }
@@ -112,7 +112,7 @@ async function zipDownload(el, { kinds, summary, fileName, what, ready }) {
     const queue = [...items];
     const worker = async () => {
       while (queue.length) {
-        const it = queue.shift(); say(`Downloading photos ${Math.min(++done, items.length)} of ${items.length}...`);
+        const it = queue.shift(); say(`Downloading photos ${Math.min(++done, items.length)} of ${items.length}…`);
         try {
           const u = urls[it.path]; if (!u) throw new Error('no link');
           const res = await fetch(u); if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -128,7 +128,7 @@ async function zipDownload(el, { kinds, summary, fileName, what, ready }) {
       zip.file('summary.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Challenge summary - ${esc(c.full_name)}</title><style>body{font:15px/1.5 Georgia,serif;color:#172554;max-width:720px;margin:32px auto;padding:0 16px}h1{font-weight:400}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left}td:nth-child(n+3),th:nth-child(n+3){text-align:right}</style></head><body><h1>${esc(c.full_name)}</h1><p>Start ${esc(fmtDateY(c.start_date))}. Day 0: ${esc(a ? fmtDateY(a.review_date) : '-')}. ${b ? 'Latest: ' + esc(fmtDateY(b.review_date)) + ' (day ' + dayB + ').' : 'No latest review yet.'}</p><table><thead><tr><th>Measurement</th><th>Unit</th><th>Day 0</th><th>${b ? 'Day ' + dayB : 'Latest'}</th><th>Change</th></tr></thead><tbody>${tr}</tbody></table>${warn}<p style="color:#888;font-size:12px">#transformwithST</p></body></html>`);
     }
     if (warnings.length) zip.file('warnings.txt', warnings.join('\n') + '\n');
-    say('Packing the ZIP...');
+    say('Packing the ZIP…');
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
     const url = saveBlob(blob, fileName);
     if (status) status.innerHTML = '';
@@ -158,8 +158,7 @@ actions.packSubmitted = async (el) => {
 // =================== LIFESTYLE STEP (day 90) ===================
 let lifeDate = null;
 export async function lifestyleView({ id }) {
-  const c = await api.getClient(id);
-  if (!c) throw new Error('This client was not found.');
+  const c = coachable(await api.getClient(id));
   const started = c.status === 'lifestyle';
   if (!lifeDate || lifeDate.id !== id) lifeDate = { id, v: started ? rawReorder(c) : (c.plan || {}).next_reorder || addDays(c.start_date, 90) };
   const day = dayNumber(c);
@@ -170,7 +169,7 @@ export async function lifestyleView({ id }) {
       <p class="b-sub">LifePak and Marine Omega every day, on a monthly repeat order. The daily checklist becomes just those two, plus the 50 : 30 : 20 plate at lunch.</p></div>
     <label class="field"><span>Next reorder</span><input type="date" value="${lifeDate.v}" data-on="lifeDate"></label>
     <p class="b-sub">After this date the reminder moves forward one month at a time. ${started ? '' : 'Default is 90 days after the start.'}</p>
-    <div class="err" data-err hidden></div>
+    <div class="err" data-err role="alert" hidden></div>
     ${started ? html`<button class="b-btn" data-act="lifeSave">Save reorder date</button>
       <button class="b-btn ghost" data-act="lifeReordered">Reordered, set the next month</button>`
       : html`<button class="b-btn" data-act="lifeStart">Start lifestyle plan</button>`}`, opts: { tab: 'clients' } };
