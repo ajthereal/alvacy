@@ -1,13 +1,13 @@
 /* me.js - the coach's own day, numbers, meals and start screen. It shares log.js and the customer pieces in client.js. */
-import { html, icon, raw, num, fmtNum, fmtDelta, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js';
-import * as api from './api.js';
-import { S, actions, forms, navigate, reroute, back, confirmSheet } from './shell.js';
-import { buildChecklist, planMode, isLifestyle, doneReviews, series } from './plan.js';
-import { photoImg, SLOT } from './shared.js';
-import { sticker, trail } from './art.js';
-import { loadDay, day, setDayPaint, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js';
-import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js';
-import { enablePush, pushState } from './push.js';
+import { html, icon, raw, num, fmtNum, fmtDelta, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=2';
+import * as api from './api.js?v=2';
+import { S, actions, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=2';
+import { buildChecklist, planMode, isLifestyle, doneReviews, series } from './plan.js?v=2';
+import { photoImg, SLOT } from './shared.js?v=2';
+import { sticker, trail } from './art.js?v=2';
+import { loadDay, day, setDayPaint, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js?v=2';
+import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=2';
+import { enablePush, pushState } from './push.js?v=2';
 
 const isLeader = () => S.team?.leader_id === S.me.id;
 const shared = () => !!S.client?.share_with_leader && !isLeader();

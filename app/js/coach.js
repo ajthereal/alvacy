@@ -3,15 +3,15 @@
    The review flow lives in review.js, the Team tab in team.js, challenge pack and lifestyle in extras.js.
    Exports homeView clientsView newClientView clientView({id, tab}) planView sheetView loadCoach loadFaces
    coachable(client) weekday(day) */
-import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, waLink, firstName, coachName, errMsg, formError, icon } from './util.js';
-import * as api from './api.js';
-import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js';
-import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode } from './plan.js';
-import { photoImg, sheetTable, SLOT } from './shared.js';
-import { pushCard } from './push.js';
-import { STICKERS, sticker } from './art.js';
-import { weekFor, weekGrid, weekDots } from './week.js';
-import { parseNum } from './checks.js';
+import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=2';
+import * as api from './api.js?v=2';
+import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js?v=2';
+import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode } from './plan.js?v=2';
+import { photoImg, sheetTable, SLOT } from './shared.js?v=2';
+import { pushCard } from './push.js?v=2';
+import { STICKERS, sticker } from './art.js?v=2';
+import { weekFor, weekGrid, weekDots } from './week.js?v=2';
+import { parseNum } from './checks.js?v=2';
 
 const repaint = () => { closeSheet(); S.keepScroll = true; reroute(); };
 export const weekday = (day) => parseYmd(day).toLocaleDateString('en-GB', { weekday: 'long' });

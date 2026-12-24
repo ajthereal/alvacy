@@ -1,12 +1,12 @@
 /* setup.js - steps 2 and 3 after joining: put the app on the home screen, then reminders.
    #/setup is step 2, #/setup?reminders is step 3 (so the phone's back button works).
    inAppBrowser() and inAppCard() are also used on the invite page. */
-import { html, icon, toast, busy, coachName, errMsg } from './util.js';
-import * as api from './api.js';
-import { S, actions, navigate } from './shell.js';
-import { pushState, enablePush, isIOS, standalone } from './push.js';
-import { isLifestyle, planMode } from './plan.js';
-import { sticker } from './art.js';
+import { html, icon, toast, busy, coachName, errMsg } from './util.js?v=2';
+import * as api from './api.js?v=2';
+import { S, actions, navigate } from './shell.js?v=2';
+import { pushState, enablePush, isIOS, standalone } from './push.js?v=2';
+import { isLifestyle, planMode } from './plan.js?v=2';
+import { sticker } from './art.js?v=2';
 
 export const inAppBrowser = () => /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
 export const inAppCard = () => html`<div class="warn-card stack-sm in-app"><p><b>Open this in ${isIOS() ? 'Safari' : 'Chrome'} first.</b> Inside WhatsApp or Instagram the app cannot be saved to your phone. Use the menu at the top or bottom, then "Open in ${isIOS() ? 'Safari' : 'browser'}".</p>

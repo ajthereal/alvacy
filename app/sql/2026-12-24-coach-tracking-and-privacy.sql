@@ -1,5 +1,5 @@
 -- Coach's own tracking ("Me"), who can see what, separate teams, profile photos, sane number limits.
--- NOT applied yet (24 Dec 2026): waits for AJ to confirm. Apply as migration coach_tracking_and_privacy BEFORE the functions and the new app go live.
+-- Applied 24 Dec 2026 as migration coach_tracking_and_privacy.
 
 -- 1. A coach's own record is a clients row they own. Private unless they share it with their team leader.
 alter table public.clients

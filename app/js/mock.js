@@ -7,7 +7,7 @@
    &as=client     Rina          &as=newclient   joined today, nothing logged
    &as=dimas      kickstart due &as=maya        lifestyle
    Demo logins: coach@test.com / client@test.com, password test1234. &aifail=1 fails AI calls, &dbfail=<table> fails that table. */
-import { buildChecklist } from './plan.js';
+import { buildChecklist } from './plan.js?v=2';
 
 const uid = () => 'id-' + Math.random().toString(36).slice(2, 10);
 const pad = (n) => String(n).padStart(2, '0');

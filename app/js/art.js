@@ -3,8 +3,8 @@
    sticker(kind, size=46, rot=0) -> html svg ('' for an unknown kind such as an old heart / like / fire)
    trail(client, reviews)        -> html svg of the 90-day hill, or '' after day 90, in lifestyle or free mode, paused or finished
    trailLayout(client, reviews)  -> {day, marker, flag, labels: [{id, text, x, y, w, h, size}]} | null  (used by the tests) */
-import { html, raw, esc, today, dayNumber, daysBetween, fmtDate } from './util.js';
-import { planMode } from './plan.js';
+import { html, raw, esc, today, dayNumber, daysBetween, fmtDate } from './util.js?v=2';
+import { planMode } from './plan.js?v=2';
 
 export const STICKERS = [{ kind: 'protein', label: 'Protein' }, { kind: 'clean_plate', label: 'All eaten' }, { kind: 'greens', label: 'Greens' }, { kind: 'proud', label: 'Proud' }, { kind: 'water', label: 'Water' }];
 const SVG = {

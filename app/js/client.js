@@ -1,15 +1,15 @@
 /* client.js - the customer's screens: Today, Meals, Progress, Self-check, Coach.
    The coach's own day (me.js) reuses: loadDay, setDayPaint, productRows, takeButton, coachWord, mealGrid, dayLabel. */
-import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, fmtTime, dateOfIso, today, addDays, dayNumber, daysBetween, parseYmd, waLink, coachName, errMsg } from './util.js';
-import * as api from './api.js';
-import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js';
-import { buildChecklist, doseText, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, TAPE, OMRON } from './plan.js';
-import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js';
-import { sticker, trail, STICKERS } from './art.js';
-import { parseNum } from './checks.js';
-import { mealButton, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js';
-import { pushCard } from './push.js';
-import { SC_ORDER, SC_HELP, bodySvg } from './guide.js';
+import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, fmtTime, dateOfIso, today, addDays, dayNumber, daysBetween, parseYmd, waLink, coachName, errMsg } from './util.js?v=2';
+import * as api from './api.js?v=2';
+import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js?v=2';
+import { buildChecklist, doseText, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, TAPE, OMRON } from './plan.js?v=2';
+import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js?v=2';
+import { sticker, trail, STICKERS } from './art.js?v=2';
+import { parseNum } from './checks.js?v=2';
+import { mealButton, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js?v=2';
+import { pushCard } from './push.js?v=2';
+import { SC_ORDER, SC_HELP, bodySvg } from './guide.js?v=2';
 
 const CHECK = raw('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

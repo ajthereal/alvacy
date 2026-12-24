@@ -5,13 +5,13 @@
    hasMealDraft()  recent                 recent.post: the meal posted on the page that is still open
    guardNumbers(root, entries, prev, accepted, retry) -> boolean   the number warnings under [data-warn]
    weighView  readingsView */
-import { html, str, icon, num, fmtNum, fmtDate, fmtDateY, today, addDays, parseYmd, dateOfIso, resizeImage, toast, busy, errMsg, coachName } from './util.js';
-import * as api from './api.js';
-import { S, setView, actions, inputs, forms, sheet, back, isCoach, reroute, setDirty, confirmSheet, ownTab } from './shell.js';
-import { SLOT, runPlate } from './shared.js';
-import { checkNumber, parseNum } from './checks.js';
-import { FIELDS, OMRON, TAPE, KIND_LABEL, previousValues } from './plan.js';
-import { sticker } from './art.js';
+import { html, str, icon, num, fmtNum, fmtDate, fmtDateY, today, addDays, parseYmd, dateOfIso, resizeImage, toast, busy, errMsg, coachName } from './util.js?v=2';
+import * as api from './api.js?v=2';
+import { S, setView, actions, inputs, forms, sheet, back, isCoach, reroute, setDirty, confirmSheet, ownTab } from './shell.js?v=2';
+import { SLOT, runPlate } from './shared.js?v=2';
+import { checkNumber, parseNum } from './checks.js?v=2';
+import { FIELDS, OMRON, TAPE, KIND_LABEL, previousValues } from './plan.js?v=2';
+import { sticker } from './art.js?v=2';
 
 export const offlineNote = () => (navigator.onLine === false ? 'You are offline. ' : '');
 window.addEventListener('offline', () => toast('You are offline. Nothing can be sent until you reconnect.', 'error'));

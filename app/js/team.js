@@ -1,11 +1,11 @@
 /* team.js - the Team tab. A team leader sees each coach, what waits for them, the join code and the records
    coaches share; other coaches see who is in the team. The admin also makes separate teams (nothing about their
    clients is ever shown). Exports teamView */
-import { html, busy, today, addDays, daysBetween, dateOfIso, fmtDate, coachName, firstName, formError, waLink } from './util.js';
-import * as api from './api.js';
-import { S, actions, forms, avatar, chip, reroute, sheet } from './shell.js';
-import { computeNeeds, reviewLabel } from './plan.js';
-import { loadCoach } from './coach.js';
+import { html, busy, today, addDays, daysBetween, dateOfIso, fmtDate, coachName, firstName, formError, waLink } from './util.js?v=2';
+import * as api from './api.js?v=2';
+import { S, actions, forms, avatar, chip, reroute, sheet } from './shell.js?v=2';
+import { computeNeeds, reviewLabel } from './plan.js?v=2';
+import { loadCoach } from './coach.js?v=2';
 
 const two = (title, sub) => html`<span class="grow"><span class="b-label"><b>${title}</b></span><span class="b-sub block">${sub}</span></span>`;
 const chev = html`<span class="chev" aria-hidden="true">›</span>`;

@@ -19,7 +19,7 @@
    Days      getChecklist(clientId, day) getTicks(clientIds, fromDay) setCheck(clientId, day, item, done)
    Photos    getPhotos(clientId, reviewId?) getPhotosForClients(ids, kind?) insertPhoto(row | rows) uploadBlob(clientId, blob) -> path
              signedUrls(paths) -> {path: url} */
-import { addDays, today, uuid, errMsg } from './util.js';
+import { addDays, today, uuid, errMsg } from './util.js?v=2';
 
 export const SUPABASE_URL = 'https://hcxebnkhpzhlaizfoske.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_h_3wQh0YGqAS0DfFIaoQVA_lsuruGj0';
@@ -33,7 +33,7 @@ let mockApi = null;
 export async function initBackend() {
   try {
     if (MOCK) {
-      mockApi = await import('./mock.js');
+      mockApi = await import('./mock.js?v=2');
       sb = mockApi.createMock();
     } else {
       const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');

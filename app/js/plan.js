@@ -6,7 +6,7 @@
    OMRON TAPE FIELDS buildSheet METRICS series firstLast lineChart
    computeNeeds(data, me) -> {review, meals:[{client, post}], quiet:[{client, text, tag, gap, invite}], answer, stalled, reorder, close, lifeReorder}
      data: {clients, reviews, posts, comments, reactions, helpers?, ticks?} (never pass is_self records) */
-import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, dayNumberOn, html, raw, esc } from './util.js';
+import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, dayNumberOn, html, raw, esc } from './util.js?v=2';
 
 // ---------- Checklist ----------
 export const planMode = (client) => ((client.plan || {}).mode === 'free' ? 'free' : client.status === 'lifestyle' || (client.plan || {}).mode === 'lifestyle' ? 'lifestyle' : 'program');
