@@ -6,8 +6,7 @@ h2.lab, h3.lab { margin: 4px 0 -10px 4px; }
 section.stack-sm > .lab { margin-bottom: 0; }
 .sheet-panel .lab { margin-bottom: 0; }
 .note-line { margin: -10px 4px 0; }
-nav.seg > * { flex: 1 0 auto; justify-content: center; padding: 0 9px; }
-.linkrow[hidden], section[hidden] { display: none; }
+nav.seg[aria-label="Sections"] > * { flex: 1 0 auto; justify-content: center; padding: 0 9px; }
 
 /* Needs you */
 .queue { flex-shrink: 0; }
@@ -47,8 +46,8 @@ a.b-card.b-row.you { border-color: transparent; }
 .agreed-text { margin-top: 4px; font: 400 19px/27px var(--serif); overflow-wrap: anywhere; }
 .num-line .big { font: 400 21px/26px var(--serif); }
 .delta { width: 62px; text-align: right; flex: none; font-weight: 500; }
-.warn-card .grow { font-size: 15px; line-height: 20px; }
-.warn-card .b-btn { background: var(--card); }
+.warn-card:not(.num-warn) .grow { font-size: 15px; line-height: 20px; }
+.warn-card:not(.num-warn) .b-btn { background: var(--card); }
 .code-card { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
 .code-btn { border: 0; background: none; padding: 0; min-height: 44px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 .coach-row .b-chip { flex: none; }

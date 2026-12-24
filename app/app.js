@@ -110,6 +110,7 @@ async function route() {
   const path = (location.hash || '#/').slice(1).split('?')[0] || '/';
   const samePage = path === S.route && S.keepScroll;
   if (path !== S.route && S.route && takeUpdate(true)) return;
+  if (path !== S.route) S.prev = S.route; // lets a post go back where you came from
   S.route = path;
   if (api.initError && !S.me) { setView(errorCard(api.initError)); return; }
   const found = ROUTES.find(([re]) => re.test(path));

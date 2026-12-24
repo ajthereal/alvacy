@@ -76,7 +76,7 @@ a.b-card.b-row.weight-row { border-radius: 18px; }
 .saved-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; min-height: calc(100dvh - 200px); }
 .saved-h { margin: 0; font: 400 40px/46px var(--serif); outline: none; }
 .saved-h em { font-style: italic; color: var(--orange); }
-.full { width: 100%; margin-top: 12px; }
+.w-full { width: 100%; margin-top: 12px; }
 .reading { display: flex; flex-direction: column; gap: 6px; }
 
 /* meals */
@@ -98,7 +98,7 @@ a.b-card.b-row.weight-row { border-radius: 18px; }
 .coach-card { padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
 .coach-id { display: flex; gap: 16px; align-items: center; }
 .coach-id h2 { margin: 0; font: 400 24px/28px var(--serif); overflow-wrap: anywhere; }
-.agreed { margin-top: 4px; font: 400 21px/29px var(--serif); overflow-wrap: anywhere; }
+p.agreed { margin-top: 4px; font: 400 21px/29px var(--serif); overflow-wrap: anywhere; }
 .note-d + .note-d { border-top: 1px solid var(--line); }
 .note-d summary { cursor: pointer; list-style: none; }
 .note-d[open] .chev { transform: rotate(90deg); }
@@ -150,6 +150,4 @@ a.b-card.b-row.weight-row { border-radius: 18px; }
 .swbox:checked::after { transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .swbox::after { transition: none; } }
 
-.b-tab { color: var(--ink-2); }
-.b-tab.on { color: var(--ink); }
 @media (max-width: 374px) { .sheet-panel .wrap-seg { gap: 6px; } .sheet-panel .wrap-seg button { padding-inline: 9px; min-width: 0; } }

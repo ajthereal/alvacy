@@ -15,7 +15,7 @@
 import { html, str, esc, icon, initials, raw, toast } from './util.js';
 import { faceUrl } from './api.js';
 
-export const S = { me: null, client: null, team: null, nav: 0, route: '', keepScroll: false, dirty: new Set(), typed: false };
+export const S = { me: null, client: null, team: null, nav: 0, route: '', prev: '', keepScroll: false, dirty: new Set(), typed: false };
 export const actions = {};
 export const inputs = {};
 export const forms = {};
@@ -122,6 +122,8 @@ export function sheet(content, { label = '', onClose } = {}) {
   return me;
 }
 actions.sheetClose = () => {};
+// for a saved form: reroute() alone leaves its sheet open
+export const closeSheet = () => open?.close();
 export function confirmSheet({ title, text = '', yes = 'Yes', no = 'Cancel', danger = false }) {
   return new Promise((resolve) => {
     let answer = false;

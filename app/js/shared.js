@@ -187,7 +187,8 @@ export async function postView({ id }) {
   if (post.photo_path) { try { url = (await api.signedUrls([post.photo_path]))[post.photo_path]; } catch (e) { toast(errMsg(e), 'error'); } }
   const own = owns(post);
   const link = own ? back(isCoach() ? '#/me/meals' : '#/meals', 'Meals')
-    : client?.is_self ? back('#/team', 'Team') : back('#/client/' + post.client_id, client?.full_name || 'Client');
+    : S.prev === '/home' ? back('#/home', 'Needs you')
+    : client?.is_self || S.prev === '/team' ? back('#/team', 'Team') : back('#/client/' + post.client_id, client?.full_name || 'Client');
   const kind = post.kind === 'meal' ? (SLOT[post.slot] || 'Meal') : post.kind === 'weighin' ? 'Weigh-in' : 'Note';
   return { html: html`
     ${link}

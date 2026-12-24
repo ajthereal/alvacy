@@ -237,7 +237,7 @@ function savedPage() {
     ${sticker('proud', 132, -4)}
     <h1 class="saved-h" tabindex="-1">${a} <em>${b}</em></h1>
     <p class="b-lede">${trend} ${seen}</p>
-    <div class="stack-sm full"><a class="b-btn" href="${isCoach() ? '#/me/numbers' : '#/progress'}">${isCoach() ? 'See my numbers' : 'See my progress'}</a>
+    <div class="stack-sm w-full"><a class="b-btn" href="${isCoach() ? '#/me/numbers' : '#/progress'}">${isCoach() ? 'See my numbers' : 'See my progress'}</a>
     <button type="button" class="b-btn ghost" data-act="weighEdit">Fix the number</button>
     <a class="text-btn" href="${homeLink()}">Done</a></div></div>`;
 }

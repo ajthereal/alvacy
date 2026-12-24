@@ -5,7 +5,7 @@
    coachable(client) weekday(day) */
 import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, waLink, firstName, coachName, errMsg, formError, icon } from './util.js';
 import * as api from './api.js';
-import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, sheet, confirmSheet, setDirty } from './shell.js';
+import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js';
 import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode } from './plan.js';
 import { photoImg, sheetTable, SLOT } from './shared.js';
 import { pushCard } from './push.js';
@@ -13,7 +13,7 @@ import { STICKERS, sticker } from './art.js';
 import { weekFor, weekGrid, weekDots } from './week.js';
 import { parseNum } from './checks.js';
 
-const repaint = () => { S.keepScroll = true; reroute(); };
+const repaint = () => { closeSheet(); S.keepScroll = true; reroute(); };
 export const weekday = (day) => parseYmd(day).toLocaleDateString('en-GB', { weekday: 'long' });
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 export function coachable(c) {
