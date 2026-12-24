@@ -57,7 +57,7 @@ export function buildChecklist(client, date = today()) {
   return [morning, bf, noon, aft].filter((x) => x.items.length || x.notes.length);
 }
 // R2 Night is the one item taken at night; where its dose does not say so, the screens do.
-export const doseText = (i) => (i.name === 'R2 Night' && !/bed|night|evening/i.test(i.dose) ? `${i.dose}, before bed` : i.dose);
+export const doseText = (i) => (i.name === 'R2 Night' && !/bed|night|evening/i.test(i.dose) ? `${i.dose}, in the evening` : i.dose);
 // Lifestyle reorder date: plan.next_reorder, or start + 90 days. Shown rolled forward monthly so it is never in the past.
 export const rawReorder = (client) => (client.plan || {}).next_reorder || addDays(client.start_date, 90);
 export function shownReorder(client) {
