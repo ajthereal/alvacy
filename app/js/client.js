@@ -4,10 +4,10 @@ import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, f
 import * as api from './api.js';
 import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js';
 import { buildChecklist, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, TAPE, OMRON } from './plan.js';
-import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT } from './shared.js';
+import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js';
 import { sticker, trail, STICKERS } from './art.js';
 import { parseNum } from './checks.js';
-import { mealButton, openMealSheet, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js';
+import { mealButton, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js';
 import { pushCard } from './push.js';
 import { SC_ORDER, SC_HELP, bodySvg } from './guide.js';
 
@@ -136,7 +136,7 @@ const namesOf = (items) => items.map((i) => i.name).join(', ');
 const toggle = (m, st, cls = '') => html`<button type="button" class="inline-link ${cls}" data-act="openItems" data-m="${m.id}" data-key="open-${m.id}" aria-expanded="${day.open.has(m.id) ? 'true' : 'false'}">${day.open.has(m.id) ? 'Hide' : st.finished ? 'See each one' : 'One by one'}</button>`;
 function sentRow(m, post, c) {
   const p = post.plate;
-  const guess = p ? ` App's guess: ${Math.round(p.protein)}% protein.` : '';
+  const guess = p ? ` App's guess: ${Math.round(p.protein)}% protein.` : plateJobs.get(post.id)?.state === 'failed' ? ' The app could not check this plate. Tap to try again.' : '';
   return html`<div class="sent-row">${photoImg(day.urls[post.photo_path], SLOT[m.meal] + ' photo', 'sent-img')}
     <a class="grow" href="#/post/${post.id}"><span class="row-t block">${c.is_self ? 'Logged' : 'Sent to your coach'}</span><span class="b-sub block">${fmtTime(post.created_at)}.${guess}</span></a>
     ${recent.post?.id === post.id ? html`<button type="button" class="inline-link danger" data-act="undoMeal" data-key="undo-meal">Undo</button>` : ''}</div>`;

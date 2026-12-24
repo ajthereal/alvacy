@@ -1,8 +1,8 @@
 /* compare.js - before/after photo compare (client Progress and coach client profile) and the 1080x1350 share card. */
 import { html, busy, toast, num, fmtNum, fmtDate, fmtDateY, daysBetween, errMsg } from './util.js';
 import * as api from './api.js';
-import { S, actions, inputs, back, lede, reroute, isCoach } from './shell.js';
-import { coachDone, doneReviews, reviewLabel } from './plan.js';
+import { S, actions, inputs, back, lede, reroute } from './shell.js';
+import { doneReviews, reviewLabel } from './plan.js';
 import { saveBlob } from './extras.js';
 
 const ANGLES = ['front', 'back', 'left', 'right'];
