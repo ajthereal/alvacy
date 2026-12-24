@@ -3,7 +3,7 @@
    new release (version.json against the ?v=N this file was loaded with; no ?v means development, no check).
    A view is async (match) -> {html, opts, after?}. Route guards: public, client, coach, any, own
    (own = a customer, or a coach who has started their own tracking; other coaches are sent to #/me/start). */
-import { html, toast, errMsg } from './js/util.js';
+import { html, toast, clearToasts, errMsg } from './js/util.js';
 import * as api from './js/api.js';
 import { S, actions, inputs, forms, setView, loadingView, errorCard, isCoach, navigate, rememberCoach } from './js/shell.js';
 import * as auth from './js/auth.js';
@@ -110,7 +110,7 @@ async function route() {
   const path = (location.hash || '#/').slice(1).split('?')[0] || '/';
   const samePage = path === S.route && S.keepScroll;
   if (path !== S.route && S.route && takeUpdate(true)) return;
-  if (path !== S.route) S.prev = S.route; // lets a post go back where you came from
+  if (path !== S.route) { S.prev = S.route; clearToasts(); } // prev lets a post go back where you came from
   S.route = path;
   if (api.initError && !S.me) { setView(errorCard(api.initError)); return; }
   const found = ROUTES.find(([re]) => re.test(path));

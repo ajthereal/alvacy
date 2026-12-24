@@ -5,7 +5,7 @@
    hasMealDraft()  recent                 recent.post: the meal posted on the page that is still open
    guardNumbers(root, entries, prev, accepted, retry) -> boolean   the number warnings under [data-warn]
    weighView  readingsView */
-import { html, str, icon, num, fmtNum, fmtDate, fmtDateY, today, addDays, parseYmd, resizeImage, toast, busy, errMsg, coachName } from './util.js';
+import { html, str, icon, num, fmtNum, fmtDate, fmtDateY, today, addDays, parseYmd, dateOfIso, resizeImage, toast, busy, errMsg, coachName } from './util.js';
 import * as api from './api.js';
 import { S, setView, actions, inputs, forms, sheet, back, isCoach, reroute, setDirty, confirmSheet, ownTab } from './shell.js';
 import { SLOT, runPlate } from './shared.js';
@@ -34,12 +34,18 @@ export function openLogSheet() {
 }
 
 // ---------- A meal ----------
-const draft = { cid: '', blob: null, url: '', slot: '', day: 'today', caption: '', path: '', error: '', sending: false };
+const draft = { taken: new Set(), cid: '', blob: null, url: '', slot: '', day: 'today', caption: '', path: '', error: '', sending: false };
 export const recent = { post: null, route: '' };
 window.addEventListener('hashchange', () => { if (recent.post && location.hash.slice(1).split('?')[0] !== recent.route) recent.post = null; });
 let box = null; // the open meal sheet
 
 const guessSlot = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'; };
+const ORDER = ['breakfast', 'lunch', 'dinner', 'snack'];
+const logged = (slot, day) => draft.taken.has(`${day === 'yesterday' ? addDays(today(), -1) : today()}:${slot}`);
+function freeSlot() {
+  const from = ORDER.indexOf(guessSlot());
+  return [...ORDER.slice(from), ...ORDER.slice(0, from)].find((s) => !logged(s, 'today')) || ORDER[from];
+}
 export const hasMealDraft = () => !!draft.blob && draft.cid === S.client?.id;
 function clearDraft() {
   if (draft.url) URL.revokeObjectURL(draft.url);
@@ -50,10 +56,13 @@ export const mealButton = (slot, label, cls = '') => html`<label class="b-btn fi
 
 inputs.mealPick = async (el) => {
   const file = el.files?.[0]; el.value = ''; if (!file) return;
-  const slot = el.dataset.slot || draft.slot || guessSlot();
   try {
     const blob = await resizeImage(file, { max: 640, quality: 0.6 });
     if (draft.cid !== S.client.id) clearDraft();
+    let posts = [];
+    try { posts = await api.getPosts(S.client.id); } catch (e) { console.warn(e); }
+    draft.taken = new Set(posts.filter((p) => p.kind === 'meal').map((p) => `${dateOfIso(p.created_at)}:${p.slot}`));
+    const slot = el.dataset.slot || draft.slot || freeSlot();
     if (draft.url) URL.revokeObjectURL(draft.url);
     Object.assign(draft, { cid: S.client.id, blob, url: URL.createObjectURL(blob), slot, path: '', error: '' });
     setDirty('meal');
@@ -70,6 +79,7 @@ function mealForm() {
         <label class="b-btn ghost small file-btn">Change photo<input class="vh" type="file" accept="image/*" data-on="mealPick"></label></div>
       ${seg('Which meal', 'mealSlot', Object.entries(SLOT), draft.slot)}
       ${seg('Which day', 'mealDay', [['today', 'Today'], ['yesterday', 'Yesterday']], draft.day)}
+      ${logged(draft.slot, draft.day) ? html`<p class="b-sub" role="status">${SLOT[draft.slot]} is already logged ${draft.day}. This adds a second one.</p>` : ''}
       <label class="field"><span>Caption (optional)</span><input name="caption" value="${draft.caption}" data-on="mealCaption" maxlength="200" autocomplete="off" enterkeyhint="send"></label>
       <div class="err" data-err role="alert" ${draft.error ? '' : 'hidden'}>${draft.error}</div>
       <button class="b-btn" type="submit">Post meal</button>
@@ -227,11 +237,14 @@ function savedPage() {
   const c = S.client;
   const now = w.saved, last = w.prev.weight ?? null;
   const firstR = w.reviews.find((r) => r.status === 'done' && r.id !== w.entry.id && num(r.weight) !== null);
-  const d = now !== null && last !== null ? Math.round((last - now) * 10) / 10 : null;
-  const total = now !== null && firstR ? Math.round((num(firstR.weight) - now) * 10) / 10 : null;
-  const [a, b] = d === null ? ['Saved,', now === null ? 'thank you' : 'first one'] : d > 0 ? [`${d.toFixed(1)} kg`, 'down'] : d < 0 ? ['Saved,', 'keep going'] : ['Holding', 'steady'];
-  const since = firstR && firstR.review_date <= c.start_date ? 'day 1' : firstR ? fmtDate(firstR.review_date) : '';
-  const trend = total !== null && total > 0 ? `${total.toFixed(1)} kg down since ${since}.` : d === null ? 'This is where your line starts.' : 'One week is only one dot on the line.';
+  const diff = (from) => Math.round((now - from) * 10) / 10;
+  const said = (d, same) => (d === 0 ? same : `${Math.abs(d).toFixed(1)} kg ${d < 0 ? 'down' : 'up'}`);
+  const d = now !== null && last !== null ? diff(last) : null;
+  const [a, b] = now === null ? ['Saved,', 'thank you'] : d === null ? ['Saved.', 'This is your starting point.']
+    : d === 0 ? ['Same as', 'last time'] : [`${Math.abs(d).toFixed(1)} kg`, d < 0 ? 'down' : 'up'];
+  const day1 = firstR && firstR.review_date <= c.start_date ? 'day 1' : firstR ? fmtDate(firstR.review_date) : '';
+  const trend = d === null ? '' : [w.lastDate ? `Since ${fmtDate(w.lastDate)}.` : '', firstR ? `${said(diff(num(firstR.weight)), 'Same as')}${diff(num(firstR.weight)) === 0 ? '' : ' since'} ${day1}.` : '',
+    d > 0 ? 'Water and sleep move the scale too. ' + (c.is_self ? 'Look at the trend, not one day.' : 'Your coach will look at the trend.') : ''].filter(Boolean).join(' ');
   const seen = c.is_self ? (c.share_with_leader ? 'You and your team leader can see it.' : 'Only you can see it.') : `${w.coach} can see it now.`;
   return html`<div class="saved-screen" role="status">
     ${sticker('proud', 132, -4)}

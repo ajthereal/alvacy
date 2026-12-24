@@ -151,3 +151,5 @@ p.agreed { margin-top: 4px; font: 400 21px/29px var(--serif); overflow-wrap: any
 @media (prefers-reduced-motion: reduce) { .swbox::after { transition: none; } }
 
 @media (max-width: 374px) { .sheet-panel .wrap-seg { gap: 6px; } .sheet-panel .wrap-seg button { padding-inline: 9px; min-width: 0; } }
+.word-reply { flex: none; font-size: 13px; font-weight: 600; color: var(--orange-text); text-decoration: underline; }
+.word-row { display: flex; align-items: center; gap: 12px; }

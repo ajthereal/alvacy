@@ -3,7 +3,7 @@
    The review flow lives in review.js, the Team tab in team.js, challenge pack and lifestyle in extras.js.
    Exports homeView clientsView newClientView clientView({id, tab}) planView sheetView loadCoach loadFaces
    coachable(client) weekday(day) */
-import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, waLink, firstName, coachName, errMsg, formError, icon } from './util.js';
+import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, waLink, firstName, coachName, errMsg, formError, icon } from './util.js';
 import * as api from './api.js';
 import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js';
 import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode } from './plan.js';
@@ -106,7 +106,16 @@ function renderHome() {
   const title = g.allAnswered ? html`All meals <em>answered</em>.`
     : g.total === 0 ? html`You are <em>all caught up</em>.`
       : html`${g.total} ${g.total === 1 ? 'person' : 'people'} <em>${g.total === 1 ? 'needs you' : 'need you'}</em>.`;
-  const shown = home.all ? g.meals : g.meals.slice(0, 5);
+  const people = new Map(); // one card per person, newest meal first
+  g.meals.forEach((m) => { if (!people.has(m.client.id)) people.set(m.client.id, []); people.get(m.client.id).push(m); });
+  const queue = [...people.values()].map((list) => list.sort((a, b) => b.post.created_at.localeCompare(a.post.created_at)));
+  const shown = home.all ? queue : queue.slice(0, 5);
+  const person = ([first, ...older]) => {
+    if (!older.length) return mealCard(first);
+    const id = first.client.id;
+    return html`${mealCard(first)}${home.open.has(id) ? older.map(mealCard)
+      : html`<button type="button" class="b-btn ghost small more-meals" data-act="nyMore" data-client="${id}">${older.length} more from ${firstName(first.client.full_name)}</button>`}`;
+  };
   const group = (label, list, row) => (list.length ? html`<h2 class="lab">${label}</h2><div class="b-card">${list.map(row)}</div>` : '');
   const linkRow = (x, tab = '') => html`<a class="b-row linkrow" href="#/client/${x.client.id}${tab}">${face(x.client, faces)}${two(x.client.full_name, x.text)}${chip(x.tag, x.hot ? 'orange' : 'fill')}</a>`;
 
@@ -131,20 +140,22 @@ function renderHome() {
     const href = x.invite ? inviteWa(c) : waLink(c.phone, nudgeText(c));
     const label = x.invite ? 'Send again' : 'Nudge';
     const aria = x.invite ? `Send the invite to ${c.full_name} again on WhatsApp` : `Nudge ${c.full_name} on WhatsApp`;
-    return html`<div class="b-row"><a class="row-link" href="#/client/${c.id}">${face(c, faces)}${two(c.full_name, text)}</a>
-      ${href ? html`<a class="b-btn ghost small auto" href="${href}" target="_blank" rel="noopener" aria-label="${aria}">${label}</a>` : html`<button type="button" class="b-btn ghost small auto" data-act="noPhone">${label}</button>`}</div>`;
+    const done = !x.invite && nudged()[c.id] === today();
+    return html`<div class="b-row"><a class="row-link" href="#/client/${c.id}">${face(c, faces)}${two(c.full_name, done ? 'Nudged today' : text)}</a>
+      ${href && done ? html`<a class="linkbtn again" href="${href}" target="_blank" rel="noopener" data-nudge="${c.id}" aria-label="Nudge ${c.full_name} again on WhatsApp">Nudge again</a>`
+    : href ? html`<a class="b-btn ghost small auto" href="${href}" target="_blank" rel="noopener" aria-label="${aria}" ${x.invite ? '' : raw(`data-nudge="${esc(c.id)}"`)}>${label}</a>` : html`<button type="button" class="b-btn ghost small auto" data-act="noPhone">${label}</button>`}</div>`;
   };
 
   return html`
     <h1 class="b-display">${title}</h1>
     ${g.total === 0 && !g.allAnswered ? html`<p class="b-lede">${d.mine.size ? 'Nothing is waiting. Open Clients to say hello.' : 'Add your first client to get started.'}</p>` : ''}
     ${d.mine.size ? '' : html`<a class="b-btn" href="#/clients/new">+ Add client</a>`}
-    ${shown.length ? html`<h2 class="lab">Meals waiting for you</h2>${shown.map(mealCard)}
-      ${g.meals.length > shown.length ? html`<button type="button" class="b-btn ghost" data-act="nyAll">Show all ${g.meals.length}</button>` : ''}` : ''}
+    ${shown.length ? html`<h2 class="lab">Meals waiting for you</h2>${shown.map(person)}
+      ${queue.length > shown.length ? html`<button type="button" class="b-btn ghost" data-act="nyAll">Show all ${queue.length}</button>` : ''}` : ''}
     ${group('Reviews', n.review, reviewRow)}
     ${group('Gone quiet', n.quiet, quietRow)}
     ${group('Also waiting for a reply', g.other, (x) => html`<a class="b-row linkrow" href="#/post/${x.posts[0].id}">${face(x.client, faces)}${two(x.client.full_name, plural(x.posts.length, 'update'))}${chev}</a>`)}
-    ${group('Stalled', n.stalled, (x) => linkRow(x, '/numbers'))}
+    ${group('Stalled', n.stalled, (x) => html`<a class="b-row linkrow" href="#/client/${x.client.id}/numbers">${face(x.client, faces)}${two(x.client.full_name, x.text)}${chev}</a>`)}
     ${group('Reorder soon', n.reorder, linkRow)}
     ${group('Reorder due', n.lifeReorder, linkRow)}
     ${group('Day 90 done without lifestyle', n.close, (x) => linkRow(x, '/reviews'))}
@@ -152,6 +163,14 @@ function renderHome() {
     ${ownCard()}`;
 }
 
+// Nudges sent from this device, so the row can say so for the rest of the day
+const NUDGE_KEY = 'st_nudged';
+const nudged = () => { try { return JSON.parse(localStorage.getItem(NUDGE_KEY)) || {}; } catch (e) { return {}; } };
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest?.('[data-nudge]'); if (!a) return;
+  try { localStorage.setItem(NUDGE_KEY, JSON.stringify({ ...nudged(), [a.dataset.nudge]: today() })); } catch (e) { /* private mode */ }
+  setTimeout(() => paintHome()); // after the link has opened
+});
 const INVITE_KEY = 'st_me_invite';
 const inviteHidden = () => { try { return localStorage.getItem(INVITE_KEY) === 'off'; } catch (e) { return false; } };
 function ownCard() {
@@ -180,9 +199,10 @@ export async function homeView() {
   try { urls = await api.signedUrls([...needs.meals.map((m) => m.post.photo_path), ...[...sent.values()].map((s) => s.post.photo_path)]); } catch (e) { toast(errMsg(e), 'error'); }
   let ownPosts = null;
   if (S.client) { try { ownPosts = await api.getPosts(S.client.id, 12); } catch (e) { console.warn(e); } }
-  home = { meals: needs.meals, needs, d, faces, urls, pc, ownPosts, all: home?.all || false };
+  home = { meals: needs.meals, needs, d, faces, urls, pc, ownPosts, all: home?.all || false, open: home?.open || new Set() };
   return { html: renderHome(), opts: { tab: 'home' } };
 }
+actions.nyMore = (el) => { home.open.add(el.dataset.client); paintHome(); };
 actions.nyAll = () => { home.all = true; paintHome(); };
 actions.nyNotNow = () => { try { localStorage.setItem(INVITE_KEY, 'off'); } catch (e) { /* private mode */ } paintHome(); };
 inputs.nyDraft = (el) => {
@@ -291,7 +311,7 @@ actions.clScope = (el) => { cl.scope = el.dataset.s; repaint(); };
 let added = null;
 window.addEventListener('hashchange', () => { if (location.hash !== '#/clients/new') added = null; });
 const invitePanel = (c) => html`<p class="b-sub linkbox">${inviteLink(c)}</p>
-  <div class="two"><button type="button" class="b-btn ghost" data-act="copy" data-text="${inviteLink(c)}">${icon('copy')} Copy</button>
+  <div class="two invite-two"><button type="button" class="b-btn ghost" data-act="copy" data-text="${inviteLink(c)}">${icon('copy')} Copy</button>
   <a class="b-btn ghost" target="_blank" rel="noopener" href="${inviteWa(c)}">${icon('wa')} Send on WhatsApp</a></div>`;
 
 const sexField = (v = '') => html`<label class="field"><span>Sex</span><select name="sex"><option value="">Choose</option>${[['female', 'Female'], ['male', 'Male']].map(([k, l]) => html`<option value="${k}" ${v === k ? raw('selected') : ''}>${l}</option>`)}</select></label>`;
@@ -397,7 +417,7 @@ function weekTab(c) {
   const week = weekFor(c, page.ticks, page.posts, page.reviews);
   const agreed = byDate(coachDone(page.reviews)).filter((r) => r.note).pop();
   return html`${lifeCard(c)}
-    <div class="b-card pad">${weekGrid(week)}<p class="b-sub grid-note">${week.total ? `The plan is ${plural(week.total, 'product')} a day. ` : ''}Dark is a full day (2 or more meals), pale is part of it.</p></div>
+    <div class="b-card pad">${weekGrid(week)}<p class="b-sub grid-note">Dark is a full day (all products, or 2 or more meals), pale is part of it.</p></div>
     ${mealsBlock(c)}
     ${agreed ? html`<a class="b-card pad agreed" href="#/client/${c.id}/review/${agreed.id}"><span class="b-sub block">You agreed on ${fmtDate(agreed.review_date)}</span><span class="agreed-text block">${agreed.note}</span></a>`
     : html`<div class="b-card pad"><p class="b-sub">What you agree on shows here after a review with a note.</p></div>`}`;

@@ -50,7 +50,7 @@ function page() {
   return html`${back(ctx.coach ? '#/client/' + ctx.c.id : '#/progress', ctx.coach ? ctx.c.full_name : 'Progress')}
     <h1 class="b-display flow-title">Compare <em>photos</em></h1>
     ${lede(deltaText() || 'Pick two days.', 'Same angle, side by side.')}
-    <div class="two"><label class="field"><span>Before</span><select data-on="cmpA">${ctx.list.map((r) => opt(r, s.a))}</select></label>
+    <div class="stack-sm"><label class="field"><span>Before</span><select data-on="cmpA">${ctx.list.map((r) => opt(r, s.a))}</select></label>
       <label class="field"><span>After</span><select data-on="cmpB">${ctx.list.map((r) => opt(r, s.b))}</select></label></div>
     <div class="seg" role="group" aria-label="Angle">${ANGLES.map((k) => html`<button type="button" data-act="cmpAngle" data-k="${k}" aria-pressed="${s.angle === k ? 'true' : 'false'}">${k[0].toUpperCase() + k.slice(1)}</button>`)}</div>
     <div class="cmp">${pane('Before', a)}${pane('After', b)}</div>

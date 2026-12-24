@@ -132,9 +132,21 @@ export function toast(msg, kind = 'ok') {
   const el = document.createElement('div');
   el.className = 'toast ' + kind;
   el.textContent = msg;
+  el.dataset.at = Date.now();
+  if (kind === 'error') {
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'toast-x'; x.setAttribute('aria-label', 'Close this message');
+    x.addEventListener('click', () => el.remove());
+    el.appendChild(x);
+  }
   box.appendChild(el);
-  setTimeout(() => el.classList.add('out'), kind === 'error' ? 7000 : 2800);
-  setTimeout(() => el.remove(), kind === 'error' ? 7500 : 3300);
+  const life = kind === 'error' ? 8000 : 3000;
+  setTimeout(() => el.classList.add('out'), life - 400);
+  setTimeout(() => el.remove(), life);
+}
+// On a new page: drop old success messages, keep the one that came with the move.
+export function clearToasts() {
+  document.querySelectorAll('#toasts .toast:not(.error)').forEach((el) => { if (Date.now() - el.dataset.at > 500) el.remove(); });
 }
 // Runs fn while the button shows a spinner and is disabled. Errors become a toast (or go to onError).
 export async function busy(btn, fn, onError) {

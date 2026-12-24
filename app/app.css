@@ -136,11 +136,12 @@ textarea { resize: vertical; line-height: 1.4; }
 .chg { font-size: 13px; color: var(--teal-text); font-variant-numeric: tabular-nums; }
 .chg.bad { color: var(--orange-text); }
 
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + var(--safe-b)); max-width: min(92vw, 520px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 16px; font-size: 14px; line-height: 20px; z-index: 50; transition: opacity .4s; }
-.toast + .toast { margin-bottom: 60px; }
-.toast.error { background: var(--orange-text); }
+.toast { pointer-events: none; max-width: min(92vw, 520px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 16px; font-size: 14px; line-height: 20px; transition: opacity .4s; }
+.toast.error { background: var(--orange-text); pointer-events: auto; display: flex; align-items: center; gap: 8px; padding-right: 6px; }
+.toast-x { flex: none; width: 44px; height: 44px; margin: -10px 0; border: 0; background: none; color: inherit; font-size: 22px; }
+.toast-x::before { content: "\00d7"; }
 .toast.out { opacity: 0; }
-#toasts { position: relative; z-index: 60; }
+#toasts { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 62px); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 
 /* lists */
 .tick-list .b-row { gap: 14px; font-size: 15px; }

@@ -3,7 +3,7 @@
 import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, fmtTime, dateOfIso, today, addDays, dayNumber, daysBetween, parseYmd, waLink, coachName, errMsg } from './util.js';
 import * as api from './api.js';
 import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js';
-import { buildChecklist, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, TAPE, OMRON } from './plan.js';
+import { buildChecklist, doseText, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, TAPE, OMRON } from './plan.js';
 import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js';
 import { sticker, trail, STICKERS } from './art.js';
 import { parseNum } from './checks.js';
@@ -39,7 +39,7 @@ function repaintDay() {
   if (key) (document.querySelector(`[data-key="${CSS.escape(key)}"]`) || document.querySelector('.moment.now'))?.focus({ preventScroll: true });
 }
 
-export const productRows = (items, notes = []) => html`<ul class="items">${items.map((i) => html`<li><button type="button" class="item" data-act="tick" data-key="${i.key}" role="checkbox" aria-checked="${day.done.has(i.key) ? 'true' : 'false'}"><span class="box">${CHECK}</span><span class="grow"><span class="item-n">${i.name}</span><span class="b-sub block">${i.dose}</span></span></button></li>`)}
+export const productRows = (items, notes = []) => html`<ul class="items">${items.map((i) => html`<li><button type="button" class="item" data-act="tick" data-key="${i.key}" role="checkbox" aria-checked="${day.done.has(i.key) ? 'true' : 'false'}"><span class="box">${CHECK}</span><span class="grow"><span class="item-n">${i.name}</span><span class="b-sub block">${doseText(i)}</span></span></button></li>`)}
   ${notes.map((n) => html`<li class="item-note b-sub"><b>${n.name}:</b> ${n.dose.replace('Photograph it in Meals.', 'Take a photo of it.')}</li>`)}</ul>`;
 export function takeButton(id, items, cls = '', label = '') {
   const all = items.every((i) => day.done.has(i.key));
@@ -74,22 +74,27 @@ actions.undoMeal = async (el) => {
   }, (m) => toast('The meal was not removed: ' + m, 'error'));
 };
 
-// The newest thing a coach said or sent on this person's meals in the last 3 days.
-export async function coachWord(c) {
+// The newest thing a coach said or sent on this person's meals in the last `days` days, or null.
+async function newestWord(c, days) {
   const [posts, comments, reactions] = await Promise.all([api.getPosts(c.id), api.getComments(c.id), api.getReactions(c.id)]);
-  const since = addDays(today(), -2);
+  const since = addDays(today(), 1 - days);
   const fresh = (x) => x.post_id && x.author_id !== c.user_id && dateOfIso(x.created_at) >= since && posts.some((p) => p.id === x.post_id);
   const all = [...comments, ...reactions].filter(fresh).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   const newest = all[all.length - 1];
-  if (!newest) return '';
+  if (!newest) return null;
   const post = posts.find((p) => p.id === newest.post_id);
   const said = comments.filter((x) => x.post_id === post.id && x.author_id === newest.author_id).pop();
   const who = (await loadPeople([newest.author_id]))[newest.author_id];
   const stk = reactions.filter((r) => r.post_id === post.id && r.author_id !== c.user_id).pop();
   const what = post.slot ? SLOT[post.slot].toLowerCase() : 'post';
-  return html`<a class="b-card coach-word" href="#/post/${post.id}">${avatar(who || 'Coach', 'md')}
-    <span class="grow"><span class="b-sub block">${coachName(who?.full_name)}, on your ${what}</span><span class="row-t clamp">${said ? said.body : `Sent you "${reactionLabel(newest.kind)}"`}</span></span>
-    ${stk ? sticker(stk.kind, 40) : ''}</a>`;
+  return { post, who, stk, what, when: newest.created_at, text: said ? said.body : `Sent you "${reactionLabel(newest.kind)}"` };
+}
+export async function coachWord(c) {
+  const w = await newestWord(c, 3);
+  if (!w) return '';
+  return html`<a class="b-card coach-word" href="#/post/${w.post.id}" data-reply="${w.post.id}">${avatar(w.who || 'Coach', 'md')}
+    <span class="grow"><span class="b-sub block">${coachName(w.who?.full_name)}, on your ${w.what}</span><span class="row-t clamp">${w.text}</span></span>
+    ${w.stk ? sticker(w.stk.kind, 40) : ''}<span class="word-reply">Reply</span></a>`;
 }
 
 // =================== TODAY ===================
@@ -122,14 +127,15 @@ function moments(c) {
   ].filter((m) => m.meal || m.items.length);
 }
 function momentState(m) {
-  const post = m.meal ? day.posts.filter((p) => p.slot === m.meal).pop() : null;
+  const post = m.meal ? day.posts.find((p) => p.slot === m.meal) : null; // the first one counts
   const taken = m.items.filter((i) => day.done.has(i.key)).length;
   return { post, taken, finished: taken === m.items.length && (!m.meal || !!post) };
 }
 function currentMoment(list) {
   const h = new Date().getHours();
   const from = h < 11 ? 0 : h < 15 ? list.findIndex((m) => m.id === 'lunch') : list.findIndex((m) => m.id === 'afternoon' || m.id === 'daily');
-  const fresh = recent.post && list.find((m) => m.meal === recent.post.slot && day.posts.some((p) => p.id === recent.post.id));
+  // a second photo of the same meal does not reopen it
+  const fresh = recent.post && list.find((m) => m.meal === recent.post.slot && momentState(m).post?.id === recent.post.id);
   return fresh || list.slice(Math.max(0, from)).find((m) => !momentState(m).finished) || list.find((m) => !momentState(m).finished) || null;
 }
 const namesOf = (items) => items.map((i) => i.name).join(', ');
@@ -379,6 +385,8 @@ export async function coachTabView() {
   const main = by[c.main_coach_id];
   const name = main ? coachName(main.full_name) : 'Your coach';
   const notes = coachDone(reviews).filter((r) => r.note).reverse();
+  const word = await newestWord(c, 14);
+  const urls = word?.post.photo_path ? await safeUrls([word.post.photo_path]) : {};
   const wa = main?.phone ? waLink(main.phone, `Hi ${name}, `) : '';
   ct = { name, wa };
   const helped = helpers.map((h) => (by[h.coach_id] ? coachName(by[h.coach_id].full_name) : '')).filter(Boolean).join(' and ');
@@ -388,6 +396,11 @@ export async function coachTabView() {
     <h1 class="b-display">Your <em>coach</em>.</h1>
     <section class="b-card coach-card"><div class="coach-id">${avatar(main || 'Coach', 'xl')}<div class="grow"><h2>${name}</h2>${helped ? html`<p class="b-sub">Helped by ${helped}</p>` : ''}</div></div>
       ${wa ? html`<a class="b-btn" href="${wa}" target="_blank" rel="noopener">Message on WhatsApp</a>` : html`<p class="b-sub">${main ? `${name} has not added a WhatsApp number yet.` : 'Your coach details did not load. Check your connection and try again.'}</p>`}</section>
+    ${word ? html`<h2 class="lab">Latest from your coach</h2>
+    <div class="b-card pad stack-sm latest-word"><div class="word-row">${word.post.photo_path ? html`<a href="#/post/${word.post.id}">${photoImg(urls[word.post.photo_path], word.what + ' photo', 'thumb')}</a>` : ''}
+      <div class="grow"><span class="b-sub block">${coachName(word.who?.full_name)}, on your ${word.what}, ${fmtDate(dateOfIso(word.when))}</span><span class="row-t block">${word.text}</span></div>
+      ${word.stk ? sticker(word.stk.kind, 44) : ''}</div>
+      <a class="b-btn ghost" href="#/post/${word.post.id}" data-reply="${word.post.id}">Reply</a></div>` : ''}
     <h2 class="lab">What we agreed</h2>
     ${notes.length ? html`<div class="b-card pad"><p class="b-sub">${noteTitle(notes[0])}</p><p class="agreed">${notes[0].note}</p></div>
       ${notes.length > 1 ? html`<div class="b-card">${notes.slice(1).map((r) => html`<details class="note-d"><summary class="b-row"><span class="grow"><span class="row-t block">${noteTitle(r)}</span><span class="b-sub one-line">${r.note}</span></span>${chev}</summary><p class="pad b-label note-text">${r.note}</p></details>`)}</div>` : ''}`

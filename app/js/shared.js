@@ -175,6 +175,9 @@ actions.fixDelete = async (el) => {
 };
 
 // ---------- Post detail ----------
+// "Reply" links open the meal with the reply box ready
+let wantReply = '';
+document.addEventListener('click', (ev) => { const a = ev.target.closest?.('[data-reply]'); if (a) wantReply = a.dataset.reply; });
 export async function postView({ id }) {
   const post = await api.getPost(id);
   if (!post) throw new Error('This post was not found. It may have been removed.');
@@ -199,7 +202,13 @@ export async function postView({ id }) {
     <div class="b-card meal-card whole">
       ${post.photo_path ? html`<div class="meal-photo">${photoImg(url, kind + ' photo')}${stickerBadge(reactions, post)}</div>` : ''}
       <div class="meal-body">${post.caption ? html`<p class="b-label"><b>${post.caption}</b></p>` : ''}${mealThread(post, { client, comments, reactions, people })}</div>
-    </div>`, opts: { tab: own ? (isCoach() ? 'me' : 'meals') : client?.is_self ? 'team' : 'clients' } };
+    </div>`, opts: { tab: own ? (isCoach() ? 'me' : 'meals') : client?.is_self ? 'team' : 'clients' },
+    after: () => {
+      if (wantReply !== id) return;
+      wantReply = '';
+      const box = document.querySelector('.reply input');
+      box?.scrollIntoView({ block: 'center' }); box?.focus({ preventScroll: true });
+    } };
 }
 
 // ---------- 13-week sheet table ----------

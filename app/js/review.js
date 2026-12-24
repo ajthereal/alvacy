@@ -389,10 +389,27 @@ async function persist(final) {
   return { finishing };
 }
 const fieldsOf = [() => [...OMRON.map((o) => o.f), 'antioxidant'], () => TAPE.map((t) => t.f), () => [], () => SPECS.map((s) => s.f)];
+const hasWeight = () => parseNum(dr.vals.weight) !== null;
+function needWeight() {
+  if (dr.step !== 0) { dr.step = 0; paint(dr, true); }
+  if (!document.querySelector('input[data-f="weight"]')) { dr.manual = true; paint(dr, true); }
+  showErr('Add the weight first. The other numbers can wait.');
+  const input = document.querySelector('input[data-f="weight"]');
+  input?.scrollIntoView({ block: 'center' }); input?.focus({ preventScroll: true });
+}
+function missing() {
+  const photos = BODY.filter((k) => !urlOf(k)).length;
+  return [
+    TAPE.every((t) => parseNum(dr.vals[t.f]) === null) ? 'tape' : '',
+    photos ? `${photos} body photo${photos > 1 ? 's' : ''}` : '',
+    dr.note.trim() ? '' : 'your note',
+  ].filter(Boolean);
+}
 actions.rvNext = async (el) => {
   showErr('');
   if (!numbersOk(fieldsOf[dr.step]())) return;
   if (dr.step === 0 && !await readyToSave()) return;
+  if (dr.step === 0 && !hasWeight()) return needWeight();
   const d = dr;
   await busy(document.querySelector('[data-act="rvNext"]') || el, async () => {
     await persist(false);
@@ -405,6 +422,9 @@ actions.rvSend = async (el) => {
   if (!planned && !dr.next) return showErr('Choose a date for the next review.');
   if (!numbersOk(fieldsOf[3]())) return;
   if (!await readyToSave()) return;
+  if (!hasWeight()) return needWeight();
+  const gaps = missing();
+  if (gaps.length && !await confirmSheet({ title: dr.c.user_id ? 'Send it like this?' : 'Save it like this?', text: `Not filled in yet: ${gaps.join(', ')}`, yes: 'Send anyway', no: 'Go back' })) return;
   const d = dr;
   await busy(document.querySelector('[data-act="rvSend"]') || el, async () => {
     showErr('');

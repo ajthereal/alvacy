@@ -84,3 +84,8 @@ button.b-row .grow { display: block; }
 .rv-queue .b-sub { font-size: 11px; }
 .b-chip.modest { align-self: flex-start; min-height: 44px; height: 44px; }
 .you .chev, .life-card .chev { color: var(--ink-2); }
+.more-meals { margin-top: -6px; }
+.linkbtn.again { display: inline-flex; align-items: center; min-height: 44px; flex: none; color: var(--ink-2); }
+.invite-two { grid-template-columns: auto 1fr; }
+@media (max-width: 400px) { .invite-two { grid-template-columns: 1fr; } }
+.invite-two .b-btn { white-space: nowrap; padding-inline: 12px; }
