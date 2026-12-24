@@ -1,9 +1,9 @@
 /* auth.js - login, invite join, coach sign-up, profile/settings, and loading the signed-in session. */
-import { html, raw, busy, formError, toast, errMsg, resizeImage, waLink, coachName } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { S, actions, inputs, forms, isCoach, navigate, lede, back, avatar, sheet, reroute, rememberedCoach, setDirty } from './shell.js?v=2';
-import { pushSwitchRow, dropThisDevice } from './push.js?v=2';
-import { inAppBrowser, inAppCard } from './setup.js?v=2';
+import { html, raw, busy, formError, toast, errMsg, resizeImage, waLink, coachName } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { S, actions, inputs, forms, isCoach, navigate, lede, back, avatar, sheet, reroute, rememberedCoach, setDirty } from './shell.js?v=3';
+import { pushSwitchRow, dropThisDevice } from './push.js?v=3';
+import { inAppBrowser, inAppCard } from './setup.js?v=3';
 
 export async function loadSession() {
   const u = await api.currentUser();
@@ -70,7 +70,7 @@ export async function joinView({ token }) {
   const info = await api.account({ action: 'invite_info', invite_token: token });
   return { html: html`
     <h1 class="b-display">Coach ${info.coach_name} <em>invited</em> you, ${info.client_name}.</h1>
-    ${lede('Your 90 days, in one calm place.', 'Follow your plan and show your coach your progress.')}
+    ${lede('Your plan, in one calm place.', 'Follow your plan and show your coach your progress.')}
     ${inAppBrowser() ? inAppCard() : ''}
     <ul class="b-card tick-list">
       <li class="b-row">${'✓'}<span>Photograph your meals, no calorie counting</span></li>

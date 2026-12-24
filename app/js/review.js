@@ -3,12 +3,12 @@
    put on its number. What cannot be placed waits under "Which one is this?".
    Drafts live in memory per client and are saved to the database after each step, so a closed tab or a failed
    upload loses nothing. Photos are resized on the device before upload. Exports reviewView */
-import { icon, html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, today, dayNumber, addDays, firstName, resizeImage, errMsg } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { S, actions, inputs, back, lede, navigate, setView, setDirty, confirmSheet } from './shell.js?v=2';
-import { OMRON, TAPE, previousValues, autoKind, reviewLabel, firstLast, KIND_LABEL, doneReviews } from './plan.js?v=2';
-import { checkNumber, parseNum } from './checks.js?v=2';
-import { coachable, weekday } from './coach.js?v=2';
+import { icon, html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, today, dayNumber, addDays, firstName, resizeImage, errMsg } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { S, actions, inputs, back, lede, navigate, setView, setDirty, confirmSheet } from './shell.js?v=3';
+import { OMRON, TAPE, previousValues, autoKind, reviewLabel, firstLast, KIND_LABEL, doneReviews } from './plan.js?v=3';
+import { checkNumber, parseNum } from './checks.js?v=3';
+import { coachable, weekday } from './coach.js?v=3';
 
 const drafts = new Map(); // client id -> draft
 let dr = null;            // the draft on screen

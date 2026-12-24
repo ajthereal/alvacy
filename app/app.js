@@ -3,22 +3,22 @@
    new release (version.json against the ?v=N this file was loaded with; no ?v means development, no check).
    A view is async (match) -> {html, opts, after?}. Route guards: public, client, coach, any, own
    (own = a customer, or a coach who has started their own tracking; other coaches are sent to #/me/start). */
-import { html, toast, clearToasts, errMsg } from './js/util.js?v=2';
-import * as api from './js/api.js?v=2';
-import { S, actions, inputs, forms, setView, loadingView, errorCard, isCoach, navigate, rememberCoach } from './js/shell.js?v=2';
-import * as auth from './js/auth.js?v=2';
-import * as client from './js/client.js?v=2';
-import * as coach from './js/coach.js?v=2';
-import { reviewView } from './js/review.js?v=2';
-import { postView } from './js/shared.js?v=2';
-import * as push from './js/push.js?v=2';
-import { challengeView, lifestyleView } from './js/extras.js?v=2';
-import { compareView } from './js/compare.js?v=2';
-import { meView, meNumbersView, meMealsView, meStartView } from './js/me.js?v=2';
-import { setupView } from './js/setup.js?v=2';
-import { openLogSheet, weighView, readingsView } from './js/log.js?v=2';
-import { teamView } from './js/team.js?v=2';
-import { guideView, planPageView } from './js/guide.js?v=2';
+import { html, toast, clearToasts, errMsg } from './js/util.js?v=3';
+import * as api from './js/api.js?v=3';
+import { S, actions, inputs, forms, setView, loadingView, errorCard, isCoach, navigate, rememberCoach } from './js/shell.js?v=3';
+import * as auth from './js/auth.js?v=3';
+import * as client from './js/client.js?v=3';
+import * as coach from './js/coach.js?v=3';
+import { reviewView } from './js/review.js?v=3';
+import { postView } from './js/shared.js?v=3';
+import * as push from './js/push.js?v=3';
+import { challengeView, lifestyleView } from './js/extras.js?v=3';
+import { compareView } from './js/compare.js?v=3';
+import { meView, meNumbersView, meMealsView, meStartView } from './js/me.js?v=3';
+import { setupView } from './js/setup.js?v=3';
+import { openLogSheet, weighView, readingsView } from './js/log.js?v=3';
+import { teamView } from './js/team.js?v=3';
+import { guideView, planPageView } from './js/guide.js?v=3';
 
 // [pattern, guard, handler]
 const ROUTES = [

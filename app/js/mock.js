@@ -6,8 +6,9 @@
    &as=newcoach   Lala: no own record yet
    &as=client     Rina          &as=newclient   joined today, nothing logged
    &as=dimas      kickstart due &as=maya        lifestyle
+   &as=lifeclient Nina, lifestyle from the start with her own product switches
    Demo logins: coach@test.com / client@test.com, password test1234. &aifail=1 fails AI calls, &dbfail=<table> fails that table. */
-import { buildChecklist } from './plan.js?v=2';
+import { buildChecklist } from './plan.js?v=3';
 
 const uid = () => 'id-' + Math.random().toString(36).slice(2, 10);
 const pad = (n) => String(n).padStart(2, '0');
@@ -51,10 +52,11 @@ client('c4', 'u-coach', 'u-budi', 'Budi Santoso', 40, { sex: 'male', birth_year:
 client('c5', 'u-coach2', 'u-yoh', 'Yohana Siregar', 95);
 client('c6', 'u-coach', 'u-dewi', 'Ibu Dewi Lestari', 12);
 client('c7', 'u-coach', 'u-maya', 'Maya Tan', 130, { status: 'lifestyle', plan: { omega: true, next_reorder: dstr(-10) } });
+client('c10', 'u-coach', 'u-nina', 'Nina Hartati', 3, { status: 'lifestyle', plan: { life_lifepak: true, life_yspan: true, life_shake: true, life_omega: false, life_r2: false, life_reset: false, next_reorder: dstr(-27) } });
 client('s1', 'u-coach', 'u-coach', 'AJ Jonathan', 60, { sex: 'male', height_cm: 174, status: 'lifestyle', is_self: true, plan: { mode: 'lifestyle', omega: true, duo: false, reset: false, remind: false } });
 client('s2', 'u-coach2', 'u-coach2', 'Lucky Melita', 20, { is_self: true, share_with_leader: true, plan: { mode: 'program', cold_water: true, remind: true } });
 client('c9', 'u-bdg', 'u-other', 'Sinta Maharani', 9, { team_id: 't2' });
-db.users.push({ id: 'u-dimas', email: 'dimas@test.com', password: 'test1234' }, { id: 'u-maya', email: 'maya@test.com', password: 'test1234' });
+db.users.push({ id: 'u-dimas', email: 'dimas@test.com', password: 'test1234' }, { id: 'u-maya', email: 'maya@test.com', password: 'test1234' }, { id: 'u-nina', email: 'nina@test.com', password: 'test1234' });
 if (as === 'newclient') { client('c8', 'u-coach', 'u-new', 'Kak Putri Anggraini', 0); db.users.push({ id: 'u-new', email: 'new@test.com', password: 'test1234' }); }
 
 const rv = (client_id, kind, status, d, o) => db.reviews.push({ id: uid(), client_id, kind, status, review_date: dstr(d), created_by: 'u-coach', created_at: iso(d), note: null, ...o });
@@ -126,10 +128,10 @@ const tick = (client_id, days, keep = () => true) => {
 };
 tick('c1', [1, 2, 4, 5, 6]); tick('c1', [3], (x, i) => i > 0); tick('c1', [0], (x) => /^(morning|breakfast):/.test(x.key));
 tick('c2', [1, 2, 3, 5], (x, i) => i % 3 !== 0); tick('c4', [0, 2, 3], (x, i) => i < 4); tick('c6', [5, 6]); tick('c7', [0, 1, 2, 3, 4, 5, 6]);
-tick('s1', [1, 2, 3]); tick('s2', [0, 1, 2, 3, 4]);
+tick('c10', [1, 2]); tick('s1', [1, 2, 3]); tick('s2', [0, 1, 2, 3, 4]);
 
 let session = null;
-const START = { coach: 'u-coach', coach2: 'u-coach2', newcoach: 'u-coach3', client: 'u-rina', newclient: 'u-new', dimas: 'u-dimas', maya: 'u-maya' };
+const START = { coach: 'u-coach', coach2: 'u-coach2', newcoach: 'u-coach3', client: 'u-rina', newclient: 'u-new', dimas: 'u-dimas', maya: 'u-maya', lifeclient: 'u-nina' };
 if (START[as]) session = { user: { id: START[as] } };
 
 // ----- who sees and writes what (same rules as the database) -----

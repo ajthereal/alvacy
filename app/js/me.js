@@ -1,13 +1,13 @@
 /* me.js - the coach's own day, numbers, meals and start screen. It shares log.js and the customer pieces in client.js. */
-import { html, icon, raw, num, fmtNum, fmtDelta, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { S, actions, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=2';
-import { buildChecklist, planMode, isLifestyle, doneReviews, series } from './plan.js?v=2';
-import { photoImg, SLOT } from './shared.js?v=2';
-import { sticker, trail } from './art.js?v=2';
-import { loadDay, day, setDayPaint, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js?v=2';
-import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=2';
-import { enablePush, pushState } from './push.js?v=2';
+import { html, icon, raw, num, fmtNum, fmtDelta, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { S, actions, inputs, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=3';
+import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series } from './plan.js?v=3';
+import { photoImg, SLOT } from './shared.js?v=3';
+import { sticker, trail } from './art.js?v=3';
+import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js?v=3';
+import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=3';
+import { enablePush, pushState } from './push.js?v=3';
 
 const isLeader = () => S.team?.leader_id === S.me.id;
 const shared = () => !!S.client?.share_with_leader && !isLeader();
@@ -40,15 +40,18 @@ function mealCard() {
         ${recent.post?.id === post.id ? html`<button type="button" class="inline-link danger" data-act="undoMeal" data-key="undo-meal">Undo</button>` : ''}</div>`
       : hasMealDraft() ? html`<button type="button" class="b-btn" data-act="mealResume">${icon('camera')}<span>Finish your meal</span></button>` : mealButton(slot, `Photograph ${slot}`)}</section>`;
 }
+// one row per time of day, each taken on its own
 function productCard(c) {
-  const items = buildChecklist(c).flatMap((g) => g.items);
-  if (!items.length) return '';
-  const taken = items.filter((i) => day.done.has(i.key)).length;
-  const open = day.open.has('me');
-  const text = taken === items.length ? `All ${items.length} taken` : taken ? `${taken} of ${items.length} taken` : items.map((i) => i.name).join(', ');
-  return html`<section class="b-card moment"><div class="moment-row"><div class="grow"><span class="row-t block">My products</span><span class="b-sub block">${text}</span>
-    <button type="button" class="inline-link" data-act="openItems" data-m="me" data-key="open-me" aria-expanded="${open ? 'true' : 'false'}">${open ? 'Hide' : 'One by one'}</button></div>
-    ${takeButton('me', items, '', items.length === 1 ? 'I took it' : 'I took them')}</div>${open ? productRows(items) : ''}</section>`;
+  const list = moments(c).filter((m) => m.items.length);
+  if (!list.length) return '';
+  return html`<section class="b-card moment products" aria-label="My products"><div class="moment-head"><h2>My products</h2></div>${list.map(({ id, title, items }) => {
+    const row = 'me-' + id; const open = day.open.has(row);
+    const taken = items.filter((i) => day.done.has(i.key)).length;
+    const text = taken === items.length ? (taken === 1 ? 'Taken' : `All ${taken} taken`) : taken ? `${taken} of ${items.length} taken` : items.map((i) => i.name).join(', ');
+    return html`<div class="prod-row"><div class="moment-row"><div class="grow"><span class="row-t block">${title}</span><span class="b-sub block">${text}</span>
+      <button type="button" class="inline-link" data-act="openItems" data-m="${row}" data-key="open-${row}" aria-label="${open ? 'Hide' : 'One by one'}, ${title}" aria-expanded="${open ? 'true' : 'false'}">${open ? 'Hide' : 'One by one'}</button></div>
+      ${takeButton(row, items, '', items.length === 1 ? 'I took it' : 'I took them')}</div>${open ? productRows(items) : ''}</div>`;
+  })}</section>`;
 }
 const swRow = (act, on, title, sub) => html`<button type="button" class="b-row switch-row" data-act="${act}" data-key="${act}" role="switch" aria-checked="${on ? 'true' : 'false'}"><span class="grow"><span class="row-t block">${title}</span><span class="b-sub block">${sub}</span></span><span class="sw ${on ? 'on' : ''}" aria-hidden="true"><i></i></span></button>`;
 function mePage() {
@@ -66,7 +69,7 @@ function mePage() {
     <a class="b-card b-row weight-row" href="#/weigh"><span class="grow"><span class="row-t block">This week's weight</span><span class="b-sub block">${weight}</span></span>${chev}</a>
     <div class="b-card">
       ${isLeader() ? '' : swRow('meShare', c.share_with_leader, 'Share with my team leader', 'Meals and numbers only. Body photos always stay private.')}
-      ${swRow('meRemind', remind, 'Remind me about meals', remind && !me.pushOn ? 'Also turn on notifications in your profile, or nothing can reach you.' : 'A short nudge at breakfast, lunch and in the afternoon.')}
+      ${swRow('meRemind', remind, 'Remind me about meals', remind && !me.pushOn ? 'Also turn on notifications in your profile, or nothing can reach you.' : `A short nudge at breakfast${hasShake(c) ? ', lunch and for your TrimShake' : ' and lunch'}.`)}
       <a class="b-row" href="#/me/start"><span class="grow"><span class="row-t block">My plan and my data</span><span class="b-sub block">Change what you follow, or delete it all</span></span>${chev}</a></div>`, opts: { tab: 'me' } };
 }
 async function saveSwitch(el, save, message) {
@@ -128,36 +131,41 @@ const MODES = [
 let pick = 'lifestyle';
 export function meStartView() {
   const c = S.client;
-  if (c) pick = planMode(c);
+  // past day 90 a program record already sees the lifestyle products, so show those
+  if (c) pick = planMode(c) === 'program' && isLifestyle(c) ? 'lifestyle' : planMode(c);
   const plan = c?.plan || {};
-  const sw = (k, title, sub) => html`<label class="b-row switch-row"><span class="grow"><span class="row-t block">${title}</span><span class="b-sub block">${sub}</span></span><input type="checkbox" role="switch" class="swbox" name="${k}" ${plan[k] ? 'checked' : ''}></label>`;
+  const sw = (k, title, sub, on = plan[k]) => html`<label class="b-row switch-row"><span class="grow"><span class="row-t block">${title}</span><span class="b-sub block">${sub}</span></span><input type="checkbox" role="switch" class="swbox" name="${k}" ${on ? 'checked' : ''}></label>`;
+  const products = (mode, rows) => html`<div class="stack" data-products="${mode}" ${pick === mode ? '' : raw('hidden')}><h2 class="lab">My products</h2><div class="b-card">${rows}</div></div>`;
   return { html: html`
     ${c ? back('#/me', 'Me') : ''}
     <h1 class="b-display flow-title">${c ? html`Your <em>plan</em>.` : html`Do it with <em>your clients</em>.`}</h1>
     ${c ? '' : html`<p class="b-lede pull">Log your own food and numbers here. It is the same app they use, so you always know how it feels.</p>`}
     <form class="stack" data-form="mestart" novalidate>
-      <fieldset class="picks"><legend class="vh">What are you doing now?</legend>${MODES.map(([k, title, sub, stk]) => html`<label class="pick"><input type="radio" name="mode" value="${k}" ${pick === k ? 'checked' : ''}>${sticker(stk, 56)}<span class="grow"><span class="row-t block">${title}</span><span class="b-sub block">${sub}</span></span></label>`)}</fieldset>
-      ${c ? html`<h2 class="lab">My products</h2><div class="b-card">${sw('duo', 'Ultimate Duo', 'R2 Day, R2 Night, Y-Span')}${sw('reset', 'RESET', '2 softgels a day')}${sw('omega', 'Marine Omega', 'As your coach advised')}</div>
-        <p class="b-sub">Products do not apply to "Just food and weight".</p>`
+      <fieldset class="picks"><legend class="vh">What are you doing now?</legend>${MODES.map(([k, title, sub, stk]) => html`<label class="pick"><input type="radio" name="mode" value="${k}" data-on="mePlanPick" ${pick === k ? 'checked' : ''}>${sticker(stk, 56)}<span class="grow"><span class="row-t block">${title}</span><span class="b-sub block">${sub}</span></span></label>`)}</fieldset>
+      ${c ? html`${products('program', [sw('duo', 'Ultimate Duo', 'R2 Day, R2 Night, Y-Span'), sw('reset', 'RESET', '2 softgels a day'), sw('omega', 'Marine Omega', 'With breakfast')])}
+        ${products('lifestyle', LIFE.map(([k, title, sub]) => sw(k, title, k === 'life_omega' ? 'With breakfast' : sub, lifeOn(c, k))))}`
       : html`<div class="b-card pad lock-card">${icon('lock')}<span class="grow"><span class="row-t block">Only you can see it</span><span class="b-sub block">Not your clients, not your team. You can share meals and numbers with your team leader later.</span></span></div>`}
       <div class="err" data-err role="alert" hidden></div>
       <button class="b-btn" type="submit">${c ? 'Save' : 'Start'}</button>
     </form>
     ${c ? html`<button type="button" class="text-btn danger-text" data-act="meDelete">Delete my data</button>` : ''}`, opts: { tab: 'me' } };
 }
+// the switches follow the chosen plan; hidden ones keep what was set
+inputs.mePlanPick = (el) => el.form.querySelectorAll('[data-products]').forEach((x) => { x.hidden = x.dataset.products !== el.value; });
 forms.mestart = async (form) => {
   const mode = form.querySelector('[name=mode]:checked')?.value;
   if (!mode) return setFieldError(form, 'Choose one of the three first.');
   if (offlineNote()) return setFieldError(form, 'You are offline. Connect and try again.');
   const c = S.client;
-  const restart = c && mode === 'program' && planMode(c) !== 'program';
+  const restart = c && mode === 'program' && (planMode(c) !== 'program' || isLifestyle(c));
   if (restart && !await confirmSheet({ title: 'Start your 90 days today?', text: 'Today becomes day 1.', yes: 'Start today', no: 'Not yet' })) return;
   setFieldError(form, '');
   await busy(form.querySelector('[type=submit]'), async () => {
     if (!c) S.client = await api.startMyTracking(mode);
     else {
       const flag = (k) => form.querySelector(`[name=${k}]`).checked;
-      const patch = { mode, duo: flag('duo'), reset: flag('reset'), omega: flag('omega'), ...(restart ? { cold_water: true } : {}) };
+      const keys = { program: ['duo', 'reset', 'omega'], lifestyle: LIFE.map(([k]) => k), free: [] }[mode];
+      const patch = { mode, ...Object.fromEntries(keys.map((k) => [k, flag(k)])), ...(restart ? { cold_water: true } : {}) };
       S.client = await api.mergePlan(c.id, patch, { status: mode === 'program' ? 'active' : 'lifestyle', ...(restart ? { start_date: today() } : {}) });
       toast('Saved');
     }

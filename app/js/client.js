@@ -1,15 +1,15 @@
 /* client.js - the customer's screens: Today, Meals, Progress, Self-check, Coach.
-   The coach's own day (me.js) reuses: loadDay, setDayPaint, productRows, takeButton, coachWord, mealGrid, dayLabel. */
-import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, fmtTime, dateOfIso, today, addDays, dayNumber, daysBetween, parseYmd, waLink, coachName, errMsg } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js?v=2';
-import { buildChecklist, doseText, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, TAPE, OMRON } from './plan.js?v=2';
-import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js?v=2';
-import { sticker, trail, STICKERS } from './art.js?v=2';
-import { parseNum } from './checks.js?v=2';
-import { mealButton, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js?v=2';
-import { pushCard } from './push.js?v=2';
-import { SC_ORDER, SC_HELP, bodySvg } from './guide.js?v=2';
+   The coach's own day (me.js) reuses: loadDay, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, dayLabel. */
+import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, fmtTime, dateOfIso, today, addDays, dayNumber, daysBetween, parseYmd, waLink, coachName, errMsg } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js?v=3';
+import { buildChecklist, doseText, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, hasShake, TAPE, OMRON } from './plan.js?v=3';
+import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js?v=3';
+import { sticker, trail, STICKERS } from './art.js?v=3';
+import { parseNum } from './checks.js?v=3';
+import { mealButton, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js?v=3';
+import { pushCard } from './push.js?v=3';
+import { SC_ORDER, SC_HELP, bodySvg } from './guide.js?v=3';
 
 const CHECK = raw('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -108,7 +108,8 @@ export async function todayView() {
   setDayPaint(todayPage);
   return todayPage();
 }
-function moments(c) {
+// the day in three moments, with each one's products
+export function moments(c) {
   const groups = buildChecklist(c);
   const of = (...names) => ({ items: groups.filter((g) => names.includes(g.name)).flatMap((g) => g.items), notes: groups.filter((g) => names.includes(g.name)).flatMap((g) => g.notes) });
   const cold = (c.plan || {}).cold_water ? 'cold water only' : '';
@@ -121,9 +122,9 @@ function moments(c) {
     ].filter((m) => m.meal || m.items.length);
   }
   return [
-    { id: 'morning', title: 'Breakfast', meal: 'breakfast', hint: 'protein first', items: [], notes: [] },
-    { ...lunch, items: [], notes: [] },
-    { id: 'daily', title: 'Every day', hint: cold, ...of('Every day') },
+    { id: 'morning', title: 'Breakfast', meal: 'breakfast', hint: cold || 'protein first', ...of('Breakfast') },
+    { ...lunch, ...of('Lunch') },
+    { id: 'dinner', title: 'Dinner', hint: hasShake(c) ? 'TrimShake is your dinner' : cold, ...of('Dinner') },
   ].filter((m) => m.meal || m.items.length);
 }
 function momentState(m) {
@@ -133,7 +134,8 @@ function momentState(m) {
 }
 function currentMoment(list) {
   const h = new Date().getHours();
-  const from = h < 11 ? 0 : h < 15 ? list.findIndex((m) => m.id === 'lunch') : list.findIndex((m) => m.id === 'afternoon' || m.id === 'daily');
+  const late = list.findIndex((m) => m.id === 'afternoon' || m.id === 'dinner');
+  const from = h < 11 ? 0 : h < 15 ? list.findIndex((m) => m.id === 'lunch') : late < 0 ? list.length - 1 : late;
   // a second photo of the same meal does not reopen it
   const fresh = recent.post && list.find((m) => m.meal === recent.post.slot && momentState(m).post?.id === recent.post.id);
   return fresh || list.slice(Math.max(0, from)).find((m) => !momentState(m).finished) || list.find((m) => !momentState(m).finished) || null;

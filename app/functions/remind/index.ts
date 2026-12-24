@@ -83,13 +83,14 @@ async function planMeal(slot: string, date: string, summary: Record<string, any>
   const notes: Note[] = [];
   for (const c of clients) {
     if (!c.user_id || skipSelf(c)) continue;
-    // same rule as isLifestyle() in js/plan.js: lifestyle clients have no TrimShake
+    // same rules as js/plan.js: after day 90 or on lifestyle, TrimShake (dinner) is only for those who switched it on
     const day = Math.round((Date.parse(date) - Date.parse(c.start_date)) / 86400000) + 1;
-    if (slot === "shake" && (c.status === "lifestyle" || day > 90)) { summary.skipped_no_shake++; continue; }
+    const life = c.status === "lifestyle" || day > 90;
+    if (slot === "shake" && life && (c.plan?.life_shake !== true || c.plan?.mode === "free")) { summary.skipped_no_shake++; continue; }
     const done = posts.some((p: any) => p.client_id === c.id) || ticks.some((t: any) => t.client_id === c.id &&
       (slot === "breakfast" ? t.item.startsWith("breakfast:") : slot === "shake" && t.item === "afternoon:TrimShake"));
     if (done) { summary.skipped_done++; continue; }
-    notes.push({ userId: c.user_id, body: msg.body, url: c.is_self ? "/app/#/me" : msg.url });
+    notes.push({ userId: c.user_id, body: slot === "shake" && life ? "Your TrimShake is dinner today." : msg.body, url: c.is_self ? "/app/#/me" : msg.url });
   }
   return notes;
 }

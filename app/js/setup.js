@@ -1,12 +1,12 @@
 /* setup.js - steps 2 and 3 after joining: put the app on the home screen, then reminders.
    #/setup is step 2, #/setup?reminders is step 3 (so the phone's back button works).
    inAppBrowser() and inAppCard() are also used on the invite page. */
-import { html, icon, toast, busy, coachName, errMsg } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { S, actions, navigate } from './shell.js?v=2';
-import { pushState, enablePush, isIOS, standalone } from './push.js?v=2';
-import { isLifestyle, planMode } from './plan.js?v=2';
-import { sticker } from './art.js?v=2';
+import { html, icon, toast, busy, coachName, errMsg } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { S, actions, navigate } from './shell.js?v=3';
+import { pushState, enablePush, isIOS, standalone } from './push.js?v=3';
+import { hasShake } from './plan.js?v=3';
+import { sticker } from './art.js?v=3';
 
 export const inAppBrowser = () => /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
 export const inAppCard = () => html`<div class="warn-card stack-sm in-app"><p><b>Open this in ${isIOS() ? 'Safari' : 'Chrome'} first.</b> Inside WhatsApp or Instagram the app cannot be saved to your phone. Use the menu at the top or bottom, then "Open in ${isIOS() ? 'Safari' : 'browser'}".</p>
@@ -46,7 +46,7 @@ async function reminders() {
   let name = 'your coach';
   try { name = coachName((await api.getProfiles([c.main_coach_id]))[0]?.full_name); } catch (e) { console.warn(e); }
   const st = await pushState().catch((e) => ({ kind: 'unsupported', on: false, err: errMsg(e) }));
-  const times = [['Breakfast', '07:00'], ['Lunch', '12:00'], ...(planMode(c) === 'program' && !isLifestyle(c) ? [['TrimShake', '17:00']] : [])];
+  const times = [['Breakfast', '07:00'], ['Lunch', '12:00'], ...(hasShake(c) ? [['TrimShake', '17:00']] : [])];
   const blocked = {
     'ios-hint': 'Reminders work once you open Transform from your home screen. Do that first, then turn them on from the card on Today.',
     unsupported: 'This browser cannot show reminders. Open the app in Safari or Chrome on your phone to turn them on.',

@@ -1,10 +1,10 @@
 /* extras.js - coach screens added later: the Nu Skin challenge pack (compare day 0 with the latest review and
    build a ZIP in the browser) and the Day 90 lifestyle step. */
-import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, today, dayNumber, daysBetween, addMonths, addDays, firstName, errMsg, esc, icon } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { coachable } from './coach.js?v=2';
-import { S, actions, inputs, back, lede, chip, navigate, reroute } from './shell.js?v=2';
-import { OMRON, TAPE, coachDone, rawReorder } from './plan.js?v=2';
+import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, today, dayNumber, daysBetween, addMonths, addDays, firstName, errMsg, esc, icon } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { coachable } from './coach.js?v=3';
+import { S, actions, inputs, back, lede, chip, navigate, reroute } from './shell.js?v=3';
+import { OMRON, TAPE, coachDone, rawReorder, lifePlan } from './plan.js?v=3';
 
 export function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -164,9 +164,10 @@ export async function lifestyleView({ id }) {
   const day = dayNumber(c);
   return { html: html`${back('#/client/' + c.id, c.full_name)}
     <h1 class="b-title">${started ? html`Lifestyle <em>plan</em>` : html`Start the <em>lifestyle</em> plan`}</h1>
-    ${lede(day > 90 ? `${firstName(c.full_name)} finished the 90 days.` : `${firstName(c.full_name)} is on day ${day} of 90.`, 'After day 90 the goal is to keep the results steady.')}
+    ${started ? lede(`${firstName(c.full_name)} is on the lifestyle plan.`, 'The goal is to keep the results steady.')
+      : lede(day > 90 ? `${firstName(c.full_name)} finished the 90 days.` : `${firstName(c.full_name)} is on day ${day} of 90.`, 'After day 90 the goal is to keep the results steady.')}
     <div class="b-card pad stack-sm"><p class="b-label"><b>What the lifestyle plan is</b></p>
-      <p class="b-sub">LifePak and Marine Omega every day, on a monthly repeat order. The daily checklist becomes just those two, plus the 50 : 30 : 20 plate at lunch.</p></div>
+      <p class="b-sub">It starts with LifePak and Marine Omega on a monthly repeat order, plus Ultimate Duo or RESET if they were on. Other products can be switched on in Setup. Lunch keeps the 50 : 30 : 20 plate.</p></div>
     <label class="field"><span>Next reorder</span><input type="date" value="${lifeDate.v}" data-on="lifeDate"></label>
     <p class="b-sub">After this date the reminder moves forward one month at a time. ${started ? '' : 'Default is 90 days after the start.'}</p>
     <div class="err" data-err role="alert" hidden></div>
@@ -180,7 +181,7 @@ actions.lifeStart = async (el) => {
   if (!lifeDate?.v) return lifeErr('Choose the next reorder date.');
   await busy(el, async () => {
     lifeErr('');
-    await api.mergePlan(lifeDate.id, { omega: true, next_reorder: lifeDate.v }, { status: 'lifestyle' });
+    await api.mergePlan(lifeDate.id, { ...lifePlan(await api.getClient(lifeDate.id)), omega: true, next_reorder: lifeDate.v }, { status: 'lifestyle' });
     toast('Lifestyle plan started'); const id = lifeDate.id; lifeDate = null; navigate('#/client/' + id);
   }, (m) => lifeErr('Could not start the lifestyle plan: ' + m));
 };

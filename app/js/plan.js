@@ -2,34 +2,57 @@
    computation, the 13-week sheet rows and the SVG line chart.
    planMode(client) -> 'program' | 'lifestyle' | 'free'
    isLifestyle(client, date?)  buildChecklist(client, date?) -> [{name, items:[{key,name,dose}], notes}]  checklistCount(client, date?)
+   LIFE [[planKey, name, dose]]  lifeOn(client, planKey)  lifePlan(client) -> the six booleans  hasShake(client)
+     The lifestyle checklist (Breakfast, Lunch, Dinner) has only the products switched on; its item keys are the 90-day ones.
    rawReorder shownReorder KIND_LABEL doneReviews coachDone autoKind reviewLabel previousValues(reviews, beforeId)
    OMRON TAPE FIELDS buildSheet METRICS series firstLast lineChart
    computeNeeds(data, me) -> {review, meals:[{client, post}], quiet:[{client, text, tag, gap, invite}], answer, stalled, reorder, close, lifeReorder}
      data: {clients, reviews, posts, comments, reactions, helpers?, ticks?} (never pass is_self records) */
-import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, dayNumberOn, html, raw, esc } from './util.js?v=2';
+import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, dayNumberOn, html, raw, esc } from './util.js?v=3';
 
 // ---------- Checklist ----------
 export const planMode = (client) => ((client.plan || {}).mode === 'free' ? 'free' : client.status === 'lifestyle' || (client.plan || {}).mode === 'lifestyle' ? 'lifestyle' : 'program');
 export const isLifestyle = (client, date = today()) => client.status === 'lifestyle' || dayNumberOn(client, date) > 90;
+
+// ---------- Lifestyle products, each switched on or off per person ----------
+export const LIFE = [
+  ['life_lifepak', 'LifePak', '1 sachet with breakfast, 1 with dinner'],
+  ['life_reset', 'RESET', '2 softgels at lunch'],
+  ['life_yspan', 'Y-Span', '2 capsules with breakfast, 2 with dinner'],
+  ['life_r2', 'R2', '6 R2 Day with breakfast, 2 R2 Night in the evening'],
+  ['life_omega', 'Marine Omega', 'As your coach advised'],
+  ['life_shake', 'TrimShake', '1 sachet, for dinner'],
+];
+// records saved before the switches existed keep the products they showed then
+export function lifeOn(client, key) {
+  const p = client.plan || {}; const own = !!client.is_self;
+  if (typeof p[key] === 'boolean') return p[key];
+  return { life_lifepak: true, life_omega: !own || !!p.omega, life_yspan: own && !!p.duo, life_r2: own && !!p.duo, life_reset: own && !!p.reset, life_shake: false }[key];
+}
+// for the move to lifestyle: all six written out, and the extras used on the 90 days come along
+export function lifePlan(client) {
+  const p = client.plan || {}; const had = { life_r2: p.duo, life_yspan: p.duo, life_reset: p.reset };
+  return Object.fromEntries(LIFE.map(([k]) => [k, (typeof p[k] !== 'boolean' && !!had[k]) || lifeOn(client, k)]));
+}
 
 export function buildChecklist(client, date = today()) {
   const plan = client.plan || {}; const day = dayNumberOn(client, date);
   const g = (name) => ({ name, items: [], notes: [] });
   if (planMode(client) === 'free') return [];
   if (isLifestyle(client, date)) {
-    const daily = g('Every day');
-    daily.items.push({ key: 'life:LifePak', name: 'LifePak', dose: '1 sachet' });
-    if (!client.is_self || plan.omega) daily.items.push({ key: 'life:Marine Omega', name: 'Marine Omega', dose: 'as your coach advised' });
-    // a coach on their own lifestyle plan chooses extras; a customer's lifestyle list stays as above
-    if (client.is_self && plan.duo) {
-      daily.items.push({ key: 'life:R2 Day', name: 'R2 Day', dose: '6 capsules' });
-      daily.items.push({ key: 'life:Y-Span', name: 'Y-Span', dose: '2 capsules' });
-      daily.items.push({ key: 'life:R2 Night', name: 'R2 Night', dose: '2 capsules' });
-    }
-    if (client.is_self && plan.reset) daily.items.push({ key: 'life:RESET', name: 'RESET', dose: '2 softgels' });
-    const m = g('Meals');
-    m.notes.push({ name: 'Lunch', dose: 'plate 50 : 30 : 20 protein : vegetables : carbs' });
-    return [daily, m];
+    const bf = g('Breakfast'), noon = g('Lunch'), din = g('Dinner');
+    const add = (on, gr, slot, name, dose) => { if (lifeOn(client, on)) gr.items.push({ key: `${slot}:${name}`, name, dose }); };
+    add('life_lifepak', bf, 'breakfast', 'LifePak', '1 sachet');
+    add('life_r2', bf, 'breakfast', 'R2 Day', '6 capsules');
+    add('life_yspan', bf, 'breakfast', 'Y-Span', '2 capsules');
+    add('life_omega', bf, 'breakfast', 'Marine Omega', 'as your coach advised');
+    add('life_reset', noon, 'noon', 'RESET', '2 softgels');
+    add('life_shake', din, 'afternoon', 'TrimShake', '1 sachet + 250 ml cold water');
+    add('life_lifepak', din, 'afternoon', 'LifePak', '1 sachet');
+    add('life_yspan', din, 'afternoon', 'Y-Span', '2 capsules');
+    add('life_r2', din, 'afternoon', 'R2 Night', '2 capsules');
+    noon.notes.push({ name: 'Lunch', dose: 'plate 50 : 30 : 20 protein : vegetables : carbs' });
+    return [bf, noon, din].filter((x) => x.items.length || x.notes.length);
   }
   const early = day <= 7;
   const lp = early ? '1 green + 1 orange' : '1 sachet';
@@ -66,6 +89,7 @@ export function shownReorder(client) {
   return d;
 }
 export const checklistCount = (client, date) => buildChecklist(client, date).reduce((n, gr) => n + gr.items.length, 0);
+export const hasShake = (client) => buildChecklist(client).some((gr) => gr.items.some((i) => i.key === 'afternoon:TrimShake'));
 
 // ---------- Review helpers ----------
 export const KIND_LABEL = { kickstart: 'Kickstart', day7: 'Day 7 review', review: 'Review', close: 'Day 90 close', checkin: 'Lifestyle check-in', self: 'Self-check' };
@@ -75,7 +99,7 @@ export const coachDone = (rs) => doneReviews(rs).filter((r) => r.kind !== 'self'
 export function autoKind(client, reviews) {
   const done = coachDone(reviews); const day = dayNumber(client);
   if (!done.length) return 'kickstart';
-  if (day > 90) return 'checkin';
+  if (day > 90 || client.status === 'lifestyle') return 'checkin';
   if (done.length === 1 && day >= 5 && day <= 10) return 'day7';
   return 'review';
 }

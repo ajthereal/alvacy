@@ -12,10 +12,10 @@
    sheetTable(rows)                        SLOT {breakfast: 'Breakfast', ...}
    REACTIONS / reactionLabel(kind)         the five sticker kinds plus the old heart / like / fire (read only)
    postView({id})                          route #/post/:id */
-import { html, busy, toast, fmtTime, fmtDate, dateOfIso, fmtNum, fmtDelta, coachName, resizeImage, errMsg } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { S, actions, inputs, forms, isCoach, back, avatar, reroute, navigate, confirmSheet, setDirty } from './shell.js?v=2';
-import { STICKERS, sticker } from './art.js?v=2';
+import { html, busy, toast, fmtTime, fmtDate, dateOfIso, fmtNum, fmtDelta, coachName, resizeImage, errMsg } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { S, actions, inputs, forms, isCoach, back, avatar, reroute, navigate, confirmSheet, setDirty } from './shell.js?v=3';
+import { STICKERS, sticker } from './art.js?v=3';
 
 export const REACTIONS = [...STICKERS, { kind: 'heart', label: 'Heart', old: true }, { kind: 'like', label: 'Like', old: true }, { kind: 'fire', label: 'Fire', old: true }];
 export const reactionLabel = (kind) => REACTIONS.find((r) => r.kind === kind)?.label || 'Reaction';

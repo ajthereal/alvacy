@@ -3,15 +3,15 @@
    The review flow lives in review.js, the Team tab in team.js, challenge pack and lifestyle in extras.js.
    Exports homeView clientsView newClientView clientView({id, tab}) planView sheetView loadCoach loadFaces
    coachable(client) weekday(day) */
-import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=2';
-import * as api from './api.js?v=2';
-import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js?v=2';
-import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode } from './plan.js?v=2';
-import { photoImg, sheetTable, SLOT } from './shared.js?v=2';
-import { pushCard } from './push.js?v=2';
-import { STICKERS, sticker } from './art.js?v=2';
-import { weekFor, weekGrid, weekDots } from './week.js?v=2';
-import { parseNum } from './checks.js?v=2';
+import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, addMonths, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=3';
+import * as api from './api.js?v=3';
+import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js?v=3';
+import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode, isLifestyle, LIFE, lifeOn, lifePlan } from './plan.js?v=3';
+import { photoImg, sheetTable, SLOT } from './shared.js?v=3';
+import { pushCard } from './push.js?v=3';
+import { STICKERS, sticker } from './art.js?v=3';
+import { weekFor, weekGrid, weekDots } from './week.js?v=3';
+import { parseNum } from './checks.js?v=3';
 
 const repaint = () => { closeSheet(); S.keepScroll = true; reroute(); };
 export const weekday = (day) => parseYmd(day).toLocaleDateString('en-GB', { weekday: 'long' });
@@ -290,7 +290,7 @@ export async function clientsView() {
     <p class="b-sub" data-nomatch hidden role="status">No client with that name.</p>
     ${section(html`<p class="list-head"><span>Least active first</span><span>Last 7 days</span></p>`, main, (x) => row(x, statusLine(x.c, x.rs), weekDots(x.week)))}
     ${main.length ? html`<p class="dot-key"><i class="full"></i>products and meals<i class="part"></i>only one of them</p>` : ''}
-    ${section(html`<h2 class="lab">After day 90</h2>`, after, (x) => row(x, statusLine(x.c, x.rs), chev))}
+    ${section(html`<h2 class="lab">Lifestyle</h2>`, after, (x) => row(x, statusLine(x.c, x.rs), chev))}
     ${section(html`<h2 class="lab">Paused or finished</h2>`, stopped, (x) => row(x, x.c.status === 'paused' ? 'Paused' : 'Finished', chev))}`,
   opts: { tab: 'clients' }, after: () => inputs.clientSearch(document.querySelector('.search')) };
 }
@@ -313,6 +313,12 @@ window.addEventListener('hashchange', () => { if (location.hash !== '#/clients/n
 const invitePanel = (c) => html`<p class="b-sub linkbox">${inviteLink(c)}</p>
   <div class="two invite-two"><button type="button" class="b-btn ghost" data-act="copy" data-text="${inviteLink(c)}">${icon('copy')} Copy</button>
   <a class="b-btn ghost" target="_blank" rel="noopener" href="${inviteWa(c)}">${icon('wa')} Send on WhatsApp</a></div>`;
+
+const PLAN_PICKS = [['program', '90 days ageLOC® TRME®', 'Day counter, reviews and the full pack'], ['lifestyle', 'Lifestyle', 'Only the products you turn on, no day counter']];
+const planPicks = (value, on) => html`<h2 class="lab">Plan</h2><fieldset class="picks"><legend class="vh">Plan</legend>${PLAN_PICKS.map(([k, title, sub]) => html`<label class="pick"><input type="radio" name="cplan" value="${k}" data-on="${on}" ${value === k ? raw('checked') : ''}>${two(title, sub)}</label>`)}</fieldset>`;
+// the add form's switches: a new lifestyle client starts with LifePak and Marine Omega
+const addSwitches = () => html`<div class="b-card" data-life hidden>${LIFE.map(([k, title, sub]) => html`<label class="b-row switch-row">${two(title, sub)}<input type="checkbox" role="switch" class="swbox" name="${k}" ${lifeOn({}, k) ? raw('checked') : ''}></label>`)}</div>`;
+inputs.addPlan = (el) => { el.form.querySelector('[data-life]').hidden = el.value !== 'lifestyle'; };
 
 const sexField = (v = '') => html`<label class="field"><span>Sex</span><select name="sex"><option value="">Choose</option>${[['female', 'Female'], ['male', 'Male']].map(([k, l]) => html`<option value="${k}" ${v === k ? raw('selected') : ''}>${l}</option>`)}</select></label>`;
 const field = (label, name, value = '', type = 'text', extra = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" value="${value}" ${raw(extra)}></label>`;
@@ -345,6 +351,8 @@ export function newClientView() {
   return { html: html`${back('#/clients', 'Clients')}<h1 class="b-title">Add a <em>client</em></h1>
     <form class="stack" data-form="newclient" novalidate><div class="err" data-err role="alert" hidden></div>
       ${clientFields()}
+      ${planPicks('program', 'addPlan')}
+      ${addSwitches()}
       <p class="b-sub">Main coach: ${S.me.full_name} (you)</p>
       <button class="b-btn" type="submit">Add client</button></form>`, opts: { tab: 'clients' } };
 }
@@ -353,8 +361,10 @@ forms.newclient = async (form) => {
   const row = readClient(form);
   if (!row) return;
   if (!S.me.team_id) return formError(form, 'Your account is not in a team yet, so a client cannot be added. Ask your team leader.');
+  const life = form.querySelector('[name=cplan]:checked').value === 'lifestyle';
+  const plan = { duo: false, reset: false, omega: false, cold_water: !life, ...(life ? { ...Object.fromEntries(LIFE.map(([k]) => [k, form.elements[k].checked])), next_reorder: addMonths(row.start_date, 1) } : {}) };
   await busy(form.querySelector('[type=submit]'), async () => {
-    added = await api.insertClient({ ...row, team_id: S.me.team_id, main_coach_id: S.me.id, status: 'active', plan: { duo: false, reset: false, omega: false, cold_water: true } });
+    added = await api.insertClient({ ...row, team_id: S.me.team_id, main_coach_id: S.me.id, status: life ? 'lifestyle' : 'active', plan });
     reroute();
   }, (m) => formError(form, 'Could not add the client: ' + m));
 };
@@ -410,7 +420,7 @@ function lifeCard(c) {
   const day = dayNumber(c);
   if (c.status === 'lifestyle') return html`<a class="b-card b-row linkrow life-card" href="#/client/${c.id}/lifestyle">${two('Lifestyle plan', `Next reorder ${fmtDateY(rawReorder(c))}. Tap to change.`)}${chev}</a>`;
   if (day <= 85 || c.status !== 'active') return '';
-  return html`<a class="b-card b-row linkrow life-card" href="#/client/${c.id}/lifestyle">${two(`${day > 90 ? 'Day 90 is done' : 'Day 90 is coming'}: start lifestyle plan`, 'LifePak and Marine Omega daily, on a monthly repeat.')}${chev}</a>`;
+  return html`<a class="b-card b-row linkrow life-card" href="#/client/${c.id}/lifestyle">${two(`${day > 90 ? 'Day 90 is done' : 'Day 90 is coming'}: start lifestyle plan`, 'Starts with LifePak and Marine Omega on a monthly repeat. More can be switched on in Setup.')}${chev}</a>`;
 }
 
 function weekTab(c) {
@@ -435,8 +445,10 @@ function reviewsTab(c) {
   const day = dayNumber(c);
   const closed = rs.some((r) => r.kind === 'close' && r.status === 'done');
   const left = 90 - day + 1;
+  // someone on lifestyle (also paused or finished) who has no close review never sees the day 90 row
+  const showClose = !(c.status === 'lifestyle' || (c.plan || {}).next_reorder) || rs.some((r) => r.kind === 'close');
   return html`${lifeCard(c)}
-    <div class="b-card">${rs.map((r) => {
+    ${rs.length || showClose ? html`<div class="b-card">${rs.map((r) => {
     const label = reviewLabel(c, r, rs);
     const href = `#/client/${c.id}/review/${r.id}`;
     if (r.status === 'done') return html`<a class="b-row linkrow" href="${href}">${two(label, `${fmtDate(r.review_date)}, done`)}${chev}</a>`;
@@ -444,7 +456,7 @@ function reviewsTab(c) {
     return html`<div class="b-row"><a class="row-link" href="${href}" aria-label="Start ${label}">${two(label, `${late ? 'Overdue since ' : ''}${weekday(r.review_date)} ${fmtDate(r.review_date)}`)}</a>
       <button type="button" class="b-btn ghost small auto" data-act="revMove" data-id="${r.id}" aria-label="Move ${label}">Move</button></div>`;
   })}
-      <div class="b-row">${two('Day 90 close', fmtDateY(addDays(c.start_date, 89)))}${chip(closed ? 'Done' : day > 90 ? 'Reached' : plural(left, 'day'), closed ? 'teal' : 'fill')}</div></div>
+      ${showClose ? html`<div class="b-row">${two('Day 90 close', fmtDateY(addDays(c.start_date, 89)))}${chip(closed ? 'Done' : day > 90 ? 'Reached' : plural(left, 'day'), closed ? 'teal' : 'fill')}</div>` : ''}</div>` : ''}
     ${rs.length ? '' : html`<p class="b-sub note-line">No reviews yet. Start with the kickstart.</p>`}
     <button type="button" class="b-btn ghost" data-act="revAdd">+ Add a review</button>
     <a class="b-btn ghost" href="#/client/${c.id}/challenge">Nu Skin challenge pack</a>`;
@@ -453,9 +465,14 @@ function reviewsTab(c) {
 const PLAN = [['duo', 'Ultimate Duo', 'R2 Day, R2 Night, Y-Span'], ['reset', 'RESET', '2 softgels at noon'], ['omega', 'Marine Omega', 'With breakfast'], ['cold_water', 'Cold water reminder', 'Shows "Cold water only" on their Today']];
 function setupTab(c) {
   const p = c.plan || {}; const name = firstName(c.full_name);
-  const sw = ([key, title, sub]) => html`<button type="button" class="b-row switch-row" data-act="planToggle" data-key="${key}" role="switch" aria-checked="${p[key] ? 'true' : 'false'}">${two(title, sub)}<span class="sw ${p[key] ? 'on' : ''}"><i></i></span></button>`;
-  const who = (id) => (id === S.me.id ? 'You' : coachName(page.by[id]?.full_name));
   const stopped = c.status === 'paused' || c.status === 'done';
+  const life = planMode(c) === 'lifestyle' || isLifestyle(c) || (stopped && !!p.next_reorder);
+  const sw = ([key, title, sub]) => {
+    const on = key.startsWith('life_') ? lifeOn(c, key) : !!p[key];
+    return html`<button type="button" class="b-row switch-row" data-act="planToggle" data-key="${key}" role="switch" aria-checked="${on ? 'true' : 'false'}">${two(title, sub)}<span class="sw ${on ? 'on' : ''}"><i></i></span></button>`;
+  };
+  const n = checklistCount(c);
+  const who = (id) => (id === S.me.id ? 'You' : coachName(page.by[id]?.full_name));
   const reminders = !c.user_id ? '' : page.pushOff === null
     ? html`<div class="b-row">${two('Reminders on their phone', 'Could not check this. Reload to try again.')}</div>`
     : page.pushOff.has(c.id)
@@ -464,8 +481,9 @@ function setupTab(c) {
   return html`
     ${c.user_id ? '' : html`<div class="b-card pad stack-sm"><p class="b-label"><b>Has not joined yet</b></p><p class="b-sub">Send ${name} this link. It opens the app and creates their account.</p>
       ${c.invite_token ? invitePanel(c) : ''}<button type="button" class="b-btn ghost small" data-act="newInvite">Make a new link</button></div>`}
-    <div class="b-card"><div class="b-row">${two('ageLOC® TRME® pack', 'Always on')}${chip('On', 'teal')}</div>${PLAN.map(sw)}</div>
-    <p class="b-sub note-line">${planMode(c) === 'lifestyle' ? 'These switches are for the 90-day plan. On the lifestyle plan the daily list is LifePak and Marine Omega.' : `${name} sees ${plural(checklistCount(c), 'item')} a day on Today.`}</p>
+    ${stopped ? '' : planPicks(life ? 'lifestyle' : 'program', 'clPlan')}
+    <div class="b-card">${life ? [...LIFE, PLAN[3]].map(sw) : html`<div class="b-row">${two('ageLOC® TRME® pack', 'Always on')}${chip('On', 'teal')}</div>${PLAN.map(sw)}`}</div>
+    ${stopped ? '' : html`<p class="b-sub note-line">${n ? `${name} sees ${plural(n, 'item')} a day on Today.` : `${name} sees no products on Today, just meals and weight.`}</p>`}
     <div class="b-card">
       <div class="b-row">${avatar(page.by[c.main_coach_id] || 'Coach')}${two(c.main_coach_id === S.me.id ? 'You coach ' + name : who(c.main_coach_id) + ' coaches ' + name, 'Main coach')}</div>
       ${page.helpers.map((h) => html`<div class="b-row">${avatar(page.by[h.coach_id] || 'Coach')}${two(h.coach_id === S.me.id ? 'You help' : who(h.coach_id) + ' helps', 'Sees everything you see here')}<button type="button" class="b-btn ghost small auto" data-act="rmHelper" data-coach="${h.coach_id}" aria-label="Remove ${who(h.coach_id)} as helper">Remove</button></div>`)}
@@ -587,8 +605,36 @@ forms.revadd = async (form) => {
 // ---------- setup ----------
 actions.planToggle = async (el) => {
   const key = el.dataset.key;
-  await busy(el, async () => { await api.mergePlan(page.c.id, { [key]: !(page.c.plan || {})[key] }); repaint(); },
+  const on = key.startsWith('life_') ? lifeOn(page.c, key) : !!(page.c.plan || {})[key];
+  await busy(el, async () => { await api.mergePlan(page.c.id, { [key]: !on }); repaint(); },
     (m) => toast('That switch was not saved: ' + m, 'error'));
+};
+// Plan choice: lifestyle saves at once, 90 days first asks which day it is
+const planRadio = (v) => document.querySelector(`[name=cplan][value=${v}]`);
+inputs.clPlan = async (el) => {
+  const c = page.c;
+  if (el.value === 'program') return ask90(c);
+  await busy(el.closest('fieldset'), async () => {
+    const next = (c.plan || {}).next_reorder;
+    await api.mergePlan(c.id, { ...lifePlan(c), next_reorder: next >= today() ? next : addMonths(today(), 1) }, { status: 'lifestyle' });
+    toast('Lifestyle plan started'); repaint();
+  }, (m) => { planRadio('program').checked = true; toast('The plan was not changed: ' + m, 'error'); });
+};
+function ask90(c) {
+  const day = dayNumber(c), later = c.start_date > today();
+  const keep = !later && day <= 90 && c.start_date !== today();
+  // a start date still ahead is kept, so there is nothing to choose between
+  sheet(html`<h2 class="sheet-title">90 days for <em>${firstName(c.full_name)}</em></h2><div class="err" data-err role="alert" hidden></div>
+    <button type="button" class="b-btn" data-act="to90" data-from="${later ? 'keep' : 'today'}">${later ? `Start on ${fmtDate(c.start_date)}, day 1` : 'Start today, day 1'}</button>
+    ${keep ? html`<button type="button" class="b-btn ghost" data-act="to90" data-from="keep">Continue from ${fmtDate(c.start_date)}, day ${day}</button>` : ''}
+    <button type="button" class="b-btn ghost" data-act="sheetClose">Cancel</button>`,
+  { onClose: () => { const r = planRadio('lifestyle'); if (r) r.checked = true; } });
+}
+actions.to90 = async (el) => {
+  await busy(el, async () => {
+    await api.mergePlan(page.c.id, { next_reorder: null }, { status: 'active', ...(el.dataset.from === 'today' ? { start_date: today() } : {}) });
+    toast('90 days plan is on'); repaint();
+  }, (m) => { const box = el.closest('.sheet-panel').querySelector('[data-err]'); box.textContent = 'The plan was not changed: ' + m; box.hidden = false; });
 };
 actions.helperAdd = () => {
   const addable = page.coaches.filter((p) => p.id !== page.c.main_coach_id && !page.helpers.some((h) => h.coach_id === p.id));

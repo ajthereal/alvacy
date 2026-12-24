@@ -32,6 +32,10 @@ li.b-row { min-height: 52px; }
 .moment-head h2 { margin: 0; font: 400 24px/28px var(--serif); }
 .moment-row { display: flex; align-items: center; gap: 12px; }
 .moment-row > .grow .inline-link { display: inline-block; }
+.moment.products { gap: 0; padding-bottom: 0; }
+.prod-row { margin: 0 -16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.products .moment-head { padding-bottom: 10px; }
+.products .prod-row .items { margin: 12px -16px -12px; }
 .take-row { display: flex; align-items: center; gap: 12px; }
 .take-row.split { border-top: 1px solid var(--line); padding-top: 12px; }
 .done-mark, .tl { width: 28px; height: 28px; border-radius: 28px; background: var(--teal); display: grid; place-items: center; flex: none; }

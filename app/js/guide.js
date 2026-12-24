@@ -1,7 +1,7 @@
 /* guide.js - the measuring guide (7 points with drawings) and the plan page (which product, when, doses). */
-import { html, raw, today, addDays, dayNumber } from './util.js?v=2';
-import { S, back, isCoach, ownTab } from './shell.js?v=2';
-import { buildChecklist, doseText, planMode, isLifestyle, TAPE } from './plan.js?v=2';
+import { html, raw, today, addDays, dayNumber } from './util.js?v=3';
+import { S, back, isCoach, ownTab } from './shell.js?v=3';
+import { buildChecklist, doseText, planMode, isLifestyle, TAPE } from './plan.js?v=3';
 
 export const SC_ORDER = ['waist_p5', 'navel', 'hips_m5', 'hips_m10', 'arm', 'thigh', 'calf'];
 export const SC_HELP = {
@@ -35,8 +35,8 @@ export function planPageView() {
   return { html: html`
     ${back('#/coach', 'Coach')}
     <h1 class="b-display flow-title">Which product, <em>when</em></h1>
-    <p class="b-lede pull">${program ? `Your doses for today, day ${day}.` : groups.length ? 'Your daily products.' : 'Your plan has no products. Just log your food and weight.'}${(c.plan || {}).cold_water ? ' Cold water only.' : ''}</p>
+    <p class="b-lede pull">${program ? `Your doses for today, day ${day}.` : groups.some((g) => g.items.length) ? 'Your daily products.' : 'Your plan has no products. Just log your food and weight.'}${(c.plan || {}).cold_water ? ' Cold water only.' : ''}</p>
     ${groups.map((g) => html`<h2 class="lab">${g.name}</h2><ul class="b-card">${g.items.map((i) => html`<li class="b-row"><span class="grow"><b class="row-t">${i.name}</b><span class="b-sub block">${doseText(i)}</span></span></li>`)}
-      ${g.notes.map((n) => html`<li class="b-row note-row"><span class="grow"><b class="row-t">${n.name}</b><span class="b-sub block">${n.dose.replace('Photograph it in Meals.', 'Take a photo of it.')}</span></span></li>`)}</ul>`)}
+      ${g.notes.map((n) => html`<li class="b-row note-row"><span class="grow"><b class="row-t">${n.name === g.name ? 'Your plate' : n.name}</b><span class="b-sub block">${n.dose.replace('Photograph it in Meals.', 'Take a photo of it.').replace(/^plate /, '')}</span></span></li>`)}</ul>`)}
     ${later ? html`<p class="b-sub">${day <= 7 ? 'From day 8 some doses go up. ' : ''}${buildChecklist(c, addDays(today(), 16 - day)).some((g) => g.items.some((i) => i.name === 'Jumpstart')) ? '' : 'Jumpstart ends after day 15.'}</p>` : ''}`, opts: { tab: 'coach' } };
 }
