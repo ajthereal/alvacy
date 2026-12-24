@@ -211,11 +211,21 @@ test('room links: each member only ever gets their own; admin sees all; bad link
   assert.strictEqual(ad.filter(m => m.name === 'Cat Gamma')[0].roomLink, LB);
   ['http://zoom.us/j/1', 'https://example.com/j/1', 'javascript:zoom.us', 'https://zoom.us/j/1 x', 'https://zoom.us/' + 'a'.repeat(300)].forEach(bad => {
     const r = A({ a: 'a_member_link', id: idOf('Bob Beta'), link: bad });
-    assert.strictEqual(r.ok, false); assert.strictEqual(r.msg, 'That does not look like a Zoom link.');
+    assert.strictEqual(r.ok, false); assert.strictEqual(r.msg, 'That does not look like a Google Meet or Zoom link.');
   });
   assert.strictEqual(call_noadmin({ a: 'a_member_link', id: idOf('Bob Beta'), link: LB }).ok, false);
   assert(A({ a: 'a_member_link', id: idOf('Cat Gamma'), link: '' }).ok);
   assert.strictEqual(as(cat, { a: 'view' }).roomLink, '');
+});
+test('room links: Google Meet is accepted, lookalike hosts are refused', () => {
+  const id = A({ a: 'a_view' }).members.filter(m => m.name === 'Bob Beta')[0].id;
+  const meet = 'https://meet.google.com/abc-defg-hij';
+  assert(A({ a: 'a_member_link', id, link: meet }).ok);
+  assert.strictEqual(as(bob, { a: 'view' }).roomLink, meet);
+  ['https://evil.com/meet.google.com', 'https://meet.google.com.evil.com/x', 'https://meet.google.com@evil.com/x', 'https://evilzoom.us/j/1', 'https://evil.com/?u=zoom.us', 'https://evil.com\\@zoom.us/j/1', 'http://meet.google.com/abc'].forEach(bad =>
+    assert.strictEqual(A({ a: 'a_member_link', id, link: bad }).ok, false, bad));
+  assert.strictEqual(as(bob, { a: 'view' }).roomLink, meet);
+  assert(A({ a: 'a_member_link', id, link: '' }).ok);
 });
 function call_noadmin(d) { return env.call(Object.assign({ k: 'wrong' }, d)); }
 test('a new member is written with 8 columns and an empty roomLink', () => {
