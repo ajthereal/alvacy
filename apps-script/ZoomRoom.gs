@@ -343,7 +343,7 @@ function zrAdminMember_(d) {
     }
     if (d.a === 'a_member_link') {
       const link = String(d.link == null ? '' : d.link).trim();
-      if (link.length > 300 || (link && !(/^https:\/\//i.test(link) && /zoom\.us/i.test(link) && !/\s/.test(link)))) zrFail_('BAD', 'That does not look like a Zoom link.');
+      if (link.length > 300 || (link && !(/^https:\/\/(meet\.google\.com|([a-z0-9-]+\.)*zoom\.us)(:\d+)?([\/?#]|$)/i.test(link) && !/\s/.test(link)))) zrFail_('BAD', 'That does not look like a Google Meet or Zoom link.');
       m.roomLink = link; m.updated = iso; zrWriteRow_(ZR_TAB.members, ZR_MB, m);
       zrLog_('admin', 'member-link', m.id, m.name + (link ? ' (link set)' : ' (link cleared)'));
       return { ok: true };
