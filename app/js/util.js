@@ -95,7 +95,7 @@ export function uuid() {
 }
 export function errMsg(e) {
   const m = e?.message || e?.error_description || e?.error || String(e || 'Something went wrong');
-  if (/failed to fetch|networkerror|load failed|network request/i.test(m)) return 'Could not reach the server. Check your internet connection and try again.';
+  if (/failed to fetch|networkerror|\bload failed|network request/i.test(m)) return 'Could not reach the server. Check your internet connection and try again.';
   return m;
 }
 

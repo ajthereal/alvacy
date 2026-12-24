@@ -1,4 +1,4 @@
-/* push.js - Web Push: service worker registration, the Notifications switch (profile) and the one-time
+/* push.js - Web Push: service worker registration, the Notifications switch (profile) and the
    prompt card on Today / Needs you. In ?mock=1 the browser parts are simulated with localStorage. */
 import { html, toast, errMsg } from './util.js';
 import * as api from './api.js';
@@ -6,8 +6,8 @@ import { S, actions, reroute, isCoach } from './shell.js';
 
 export const VAPID_PUBLIC = 'BIS7JOM7hq2-JyO9S_Fg-m5LH6HE9ojscAXKztWFOKaFdLZGHbN272zDCvfMpPE-kjPwfuXXbL0DmTXkkpnFX_w';
 const DISMISS = 'st_push_card_dismissed';
-const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const standalone = () => window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+export const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const standalone = () => window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
 const mockIOS = () => api.MOCK && new URLSearchParams(location.search).get('ios') === '1';
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
 
@@ -58,9 +58,17 @@ export async function dropThisDevice() {
   try { if (!api.MOCK) await disablePush(); } catch (e) { console.warn('Could not remove this phone from notifications:', e); }
 }
 
-// The one-time card. Returns '' when nothing should be shown.
+// A dismissed card comes back after 7 days, at most 3 times.
+function dismissed() {
+  const v = ls.get(DISMISS); if (!v) return { n: 0, at: 0 };
+  try { const o = JSON.parse(v); if (o && typeof o === 'object') return o; } catch (e) { /* older value */ }
+  return { n: 1, at: 0 };
+}
+const hidden = () => { const d = dismissed(); return d.n > 3 || (d.n > 0 && Date.now() - d.at < 7 * 86400000); };
+
+// The prompt card. Returns '' when nothing should be shown.
 export async function pushCard() {
-  if (ls.get(DISMISS)) return '';
+  if (hidden()) return '';
   let st; try { st = await pushState(); } catch (e) { console.warn(e); return ''; }
   if (st.on || st.kind === 'unsupported' || st.kind === 'blocked') return '';
   const body = st.kind === 'ios-hint'
@@ -68,10 +76,10 @@ export async function pushCard() {
     : html`<div class="two"><button class="b-btn" data-act="pushOn">Turn on</button><button class="b-btn ghost" data-act="pushDismiss">Not now</button></div>`;
   return html`<div class="b-card pad stack-sm push-card"><p class="b-label"><b>${isCoach() ? 'Turn on notifications so you see client posts and replies' : "Turn on notifications for meal reminders and your coach's replies"}</b></p>${body}</div>`;
 }
-actions.pushDismiss = () => { ls.set(DISMISS, '1'); reroute(); };
+actions.pushDismiss = () => { ls.set(DISMISS, JSON.stringify({ n: dismissed().n + 1, at: Date.now() })); S.keepScroll = true; reroute(); };
 actions.pushOn = async (el) => {
   const { busy } = await import('./util.js');
-  await busy(el, async () => { await enablePush(); ls.set(DISMISS, '1'); toast('Notifications are on'); reroute(); });
+  await busy(el, async () => { await enablePush(); toast('Notifications are on'); S.keepScroll = true; reroute(); });
 };
 
 // Row for the profile screen.

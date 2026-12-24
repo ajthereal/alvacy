@@ -92,13 +92,16 @@ export function sheet(content, { label = '', onClose } = {}) {
     if (ev.shiftKey && (document.activeElement === first || document.activeElement === panel)) { ev.preventDefault(); last.focus(); }
     else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
   };
+  const openedAt = location.hash;
+  // reroute() fires hashchange on the same address; only a real move closes the sheet
+  const onHash = () => { if (location.hash !== openedAt) me.close(); };
   const me = {
     el: panel,
     close() {
       if (open !== me) return;
       open = null;
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener('hashchange', me.close);
+      window.removeEventListener('hashchange', onHash);
       el.remove();
       document.body.classList.remove('sheet-open');
       document.body.style.top = '';
@@ -113,7 +116,7 @@ export function sheet(content, { label = '', onClose } = {}) {
   document.body.style.top = `-${scrollY}px`;
   document.body.classList.add('sheet-open');
   document.addEventListener('keydown', onKey);
-  window.addEventListener('hashchange', me.close);
+  window.addEventListener('hashchange', onHash);
   open = me;
   panel.focus();
   return me;

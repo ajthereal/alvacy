@@ -27,7 +27,7 @@ export async function compareView({ id }) {
   cardBlob = null;
   const backHref = coach ? '#/client/' + c.id : '#/progress';
   if (list.length < 1) {
-    return { html: html`${back(backHref, coach ? c.full_name : 'Progress')}<h1 class="b-title">Compare <em>photos</em></h1>
+    return { html: html`${back(backHref, coach ? c.full_name : 'Progress')}<h1 class="b-display flow-title">Compare <em>photos</em></h1>
       <div class="b-card pad empty"><p class="b-label"><b>No review photos yet.</b></p><p class="b-sub">Photos from the coach reviews show up here once the first review is done with photos.</p></div>`, opts: { tab: coach ? 'clients' : 'progress' } };
   }
   return { html: page(), opts: { tab: coach ? 'clients' : 'progress' } };
@@ -48,15 +48,15 @@ function deltaText() {
 function page() {
   const s = ctx.s, a = rv(s.a), b = rv(s.b);
   return html`${back(ctx.coach ? '#/client/' + ctx.c.id : '#/progress', ctx.coach ? ctx.c.full_name : 'Progress')}
-    <h1 class="b-title">Compare <em>photos</em></h1>
+    <h1 class="b-display flow-title">Compare <em>photos</em></h1>
     ${lede(deltaText() || 'Pick two days.', 'Same angle, side by side.')}
     <div class="two"><label class="field"><span>Before</span><select data-on="cmpA">${ctx.list.map((r) => opt(r, s.a))}</select></label>
       <label class="field"><span>After</span><select data-on="cmpB">${ctx.list.map((r) => opt(r, s.b))}</select></label></div>
-    <div class="chips scroll-x" role="group" aria-label="Angle">${ANGLES.map((k) => html`<button class="b-chip btn ${s.angle === k ? 'on' : ''}" data-act="cmpAngle" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`)}</div>
+    <div class="seg" role="group" aria-label="Angle">${ANGLES.map((k) => html`<button type="button" data-act="cmpAngle" data-k="${k}" aria-pressed="${s.angle === k ? 'true' : 'false'}">${k[0].toUpperCase() + k.slice(1)}</button>`)}</div>
     <div class="cmp">${pane('Before', a)}${pane('After', b)}</div>
     <section class="stack-sm"><p class="b-label"><b>Share card</b></p>
       ${ctx.coach ? html`<p class="b-sub">Only make or share this card if ${ctx.c.full_name} has agreed to it.</p>` : html`<p class="b-sub">A 1080 by 1350 picture you can post. Your choice, nothing is shared until you share it.</p>`}
-      <button class="b-row switch-row b-card" data-act="cmpBlur" role="switch" aria-checked="${s.blur}"><span class="grow"><span class="b-label">Blur faces</span><span class="b-sub block">Blurs the top part of each photo.</span></span><span class="sw ${s.blur ? 'on' : ''}"><i></i></span></button>
+      <button class="b-row switch-row b-card" data-act="cmpBlur" type="button" role="switch" aria-checked="${s.blur}"><span class="grow"><span class="b-label">Blur faces</span><span class="b-sub block">Blurs the top part of each photo.</span></span><span class="sw ${s.blur ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
       <div class="err" data-err hidden></div>
       <button class="b-btn" data-act="cmpMake">Make share card</button>
       <div data-card></div></section>`;
