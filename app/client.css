@@ -140,7 +140,8 @@ p.agreed { margin-top: 4px; font: 400 21px/29px var(--serif); overflow-wrap: any
 .lock-line .b-ic { width: 16px; height: 16px; }
 .spark { width: 100px; height: 36px; flex: none; }
 .spark-v { font: 400 24px/30px var(--serif); }
-.spark-d { width: 44px; text-align: right; font-size: 13px; color: var(--teal-text); font-weight: 500; flex: none; }
+.me-shot { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; background: var(--fill); font-size: 11px; }
+.spark-d { min-width: 44px; text-align: right; font-size: 13px; color: var(--teal-text); font-weight: 500; flex: none; }
 .spark-d.flat { color: var(--ink-2); }
 .picks { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pick { position: relative; display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 20px; padding: 14px 16px; border: 1.8px solid var(--line-2); cursor: pointer; }

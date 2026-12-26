@@ -89,3 +89,11 @@ button.b-row .grow { display: block; }
 .invite-two { grid-template-columns: auto 1fr; }
 @media (max-width: 400px) { .invite-two { grid-template-columns: 1fr; } }
 .invite-two .b-btn { white-space: nowrap; padding-inline: 12px; }
+
+/* a coach's own check */
+.rv-how { width: 100%; margin: -10px 0 -6px; }
+.rv-how summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.rv-how-body { display: flex; gap: 14px; align-items: center; padding-bottom: 10px; }
+.rv-how-body .body-svg { width: 92px; height: 120px; flex: none; }
+.rv-how-body ul { display: flex; flex-direction: column; gap: 4px; }
+.slot-cell { min-width: 0; }

@@ -315,6 +315,8 @@ actions.progMetric = (el) => {
 const self = { cid: '', step: 0, vals: {}, accepted: {}, prev: {}, entry: null };
 export async function selfCheckView() {
   const c = S.client;
+  // a coach's own record has the full check instead, with Omron photos and body photos
+  if (c.is_self) { location.replace('#/me/check'); return { html: '', opts: { tab: 'me' } }; }
   const reviews = await api.getReviews(c.id);
   self.entry = todaysSelf(reviews);
   self.prev = previousValues(reviews, self.entry?.id);
@@ -326,7 +328,6 @@ export async function selfCheckView() {
 }
 function selfPage() {
   const steps = 1 + SC_ORDER.length;
-  const own = isCoachOwn() ? '#/me/numbers' : '#/progress';
   const row = (f, label, unit, d, title) => html`<label class="b-row num-row"><span class="grow"><b class="row-t">${title || label}${unit ? ', ' + unit : ''}</b><span class="b-sub block">${self.prev[f] != null ? 'Last ' + fmtNum(self.prev[f], d) : 'Not measured yet'}</span></span><input class="numin" inputmode="decimal" autocomplete="off" data-on="scVal" data-f="${f}" value="${self.vals[f] ?? ''}" aria-label="${label}"></label>`;
   let body;
   if (self.step === 0) {
@@ -339,14 +340,13 @@ function selfPage() {
       <div class="b-card">${row(f, t.label, 'cm', 1, 'Your measurement')}</div>`;
   }
   const last = self.step === steps - 1;
-  return { html: html`${back(own, 'Cancel')}
+  return { html: html`${back('#/progress', 'Cancel')}
     <form class="stack" data-form="selfcheck" novalidate>${body}<div data-warn></div><div class="err" data-err role="alert" hidden></div>
     ${self.step === 0 ? html`<button class="b-btn" type="submit" value="save">Save</button><button class="b-btn ghost" type="button" data-act="scNext">Add tape measurements</button>`
       : html`<button class="b-btn" type="${last ? 'submit' : 'button'}" ${last ? '' : raw('data-act="scNext"')}>${last ? 'Save' : 'Next'}</button>
     ${last ? '' : html`<button class="b-btn ghost" type="submit">Save and finish</button>`}
     <button class="text-btn" type="button" data-act="scBack">Back</button>`}</form>`, opts: { flow: true } };
 }
-const isCoachOwn = () => !!S.client?.is_self;
 const goStep = (n) => { self.step = n; const v = selfPage(); setView(v.html, v.opts); };
 inputs.scVal = (el) => { self.vals[el.dataset.f] = el.value; delete self.accepted[el.dataset.f]; setDirty('selfcheck'); el.closest('form').querySelector('[data-warn]').innerHTML = ''; };
 const scCheck = (form, fields, retry) => guardNumbers(form, fields.map((f) => ({ f, value: self.vals[f] })), self.prev, self.accepted, retry);
@@ -372,7 +372,7 @@ const scSave = async (form) => {
     await api.saveReview(self.entry?.id || null, row);
     Object.assign(self, { step: 0, vals: {}, accepted: {} }); setDirty('selfcheck', false);
     toast('Numbers saved');
-    navigate(isCoachOwn() ? '#/me/numbers' : '#/progress');
+    navigate('#/progress');
   }, (m) => setFieldError(form, `Your numbers were not saved: ${m} They are still here.`));
 };
 const quietOk = (f) => { const d = document.createElement('div'); d.innerHTML = '<div data-warn></div>'; return guardNumbers(d, [{ f, value: self.vals[f] }], self.prev, self.accepted, () => {}); };

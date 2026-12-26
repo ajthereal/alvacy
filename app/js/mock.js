@@ -74,6 +74,10 @@ rv('c6', 'kickstart', 'done', 12, { weight: 68.2, body_fat: 37, navel: 91 });
 rv('c7', 'kickstart', 'done', 130, { weight: 70, body_fat: 35, navel: 90 });
 rv('c7', 'close', 'done', 41, { weight: 61.5, body_fat: 28, navel: 78 });
 [[56, 70.1, 20.6, 34.4, 8, 83, 37], [35, 69.8, 20.1, 34.8, 8, 82, 36], [22, 69.2, 19.7, 34.9, 7, 81.5, 35], [8, 68.9, 19.4, 35.1, 7, 81, 34]].forEach(([d, weight, body_fat, muscle, visceral, navel, body_age]) => rv('s1', 'self', 'done', d, { weight, body_fat, muscle, visceral, navel, body_age }));
+// two of AJ's own readings have body photos, so Compare has something to show
+db.reviews.filter((r) => r.client_id === 's1' && (r.review_date === dstr(56) || r.review_date === dstr(8))).forEach((r) => {
+  ['front', 'back', 'left', 'right'].forEach((k) => db.photos.push({ id: uid(), client_id: 's1', review_id: r.id, kind: k, path: `s1/${r.id}-${k}.jpg`, created_by: 'u-coach', created_at: r.created_at }));
+});
 rv('s2', 'kickstart', 'done', 20, { weight: 64.5, body_fat: 31, muscle: 26, navel: 80, created_by: 'u-coach2' });
 rv('s2', 'self', 'done', 6, { weight: 63.1, navel: 78, created_by: 'u-coach2' });
 db.reviews.filter((r) => r.client_id === 'c1' && r.status === 'done' && r.kind !== 'self').forEach((r, i) => {

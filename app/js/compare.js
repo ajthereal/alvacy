@@ -1,4 +1,5 @@
-/* compare.js - before/after photo compare (client Progress and coach client profile) and the 1080x1350 share card. */
+/* compare.js - before/after photo compare (client Progress, coach client profile, and a coach's own record with
+   compareView({own: true})) and the 1080x1350 share card. */
 import { html, busy, toast, num, fmtNum, fmtDate, fmtDateY, daysBetween, errMsg } from './util.js?v=3';
 import * as api from './api.js?v=3';
 import { S, actions, inputs, back, lede, reroute } from './shell.js?v=3';
@@ -10,7 +11,7 @@ const st = {}; // per client: {a, b, angle, blur}
 let ctx = null; // {c, reviews, byReview, urls}
 let cardBlob = null;
 
-export async function compareView({ id }) {
+export async function compareView({ id, own = false }) {
   const coach = !!id;
   const c = coach ? await api.getClient(id) : S.client;
   if (!c) throw new Error('This client was not found.');
@@ -23,14 +24,17 @@ export async function compareView({ id }) {
   if (!list.find((r) => r.id === s.b)) s.b = list[list.length - 1]?.id;
   let urls = {};
   try { urls = await api.signedUrls(Object.values(byReview).flatMap((m) => Object.values(m))); } catch (e) { toast(errMsg(e), 'error'); }
-  ctx = { c, coach, reviews, list, byReview, urls, s };
+  const tab = coach ? 'clients' : own ? 'me' : 'progress';
+  const backHref = coach ? '#/client/' + c.id : own ? '#/me/numbers' : '#/progress';
+  const backLabel = coach ? c.full_name : own ? 'My numbers' : 'Progress';
+  ctx = { c, coach, own, reviews, list, byReview, urls, s, backHref, backLabel };
   cardBlob = null;
-  const backHref = coach ? '#/client/' + c.id : '#/progress';
   if (list.length < 1) {
-    return { html: html`${back(backHref, coach ? c.full_name : 'Progress')}<h1 class="b-display flow-title">Compare <em>photos</em></h1>
-      <div class="b-card pad empty"><p class="b-label"><b>No review photos yet.</b></p><p class="b-sub">Photos from the coach reviews show up here once the first review is done with photos.</p></div>`, opts: { tab: coach ? 'clients' : 'progress' } };
+    return { html: html`${back(backHref, backLabel)}<h1 class="b-display flow-title">Compare <em>photos</em></h1>
+      ${own ? html`<div class="b-card pad stack-sm empty"><p class="b-label"><b>No photos yet.</b></p><p class="b-sub">Add body photos in a full check and they show up here.</p><a class="b-btn" href="#/me/check">Full check</a></div>`
+      : html`<div class="b-card pad empty"><p class="b-label"><b>No review photos yet.</b></p><p class="b-sub">Photos from the coach reviews show up here once the first review is done with photos.</p></div>`}`, opts: { tab } };
   }
-  return { html: page(), opts: { tab: coach ? 'clients' : 'progress' } };
+  return { html: page(), opts: { tab } };
 }
 const rv = (id) => ctx.list.find((r) => r.id === id);
 const opt = (r, sel) => html`<option value="${r.id}" ${r.id === sel ? 'selected' : ''}>${reviewLabel(ctx.c, r, ctx.reviews)} · ${fmtDate(r.review_date)}</option>`;
@@ -47,7 +51,7 @@ function deltaText() {
 }
 function page() {
   const s = ctx.s, a = rv(s.a), b = rv(s.b);
-  return html`${back(ctx.coach ? '#/client/' + ctx.c.id : '#/progress', ctx.coach ? ctx.c.full_name : 'Progress')}
+  return html`${back(ctx.backHref, ctx.backLabel)}
     <h1 class="b-display flow-title">Compare <em>photos</em></h1>
     ${lede(deltaText() || 'Pick two days.', 'Same angle, side by side.')}
     <div class="stack-sm"><label class="field"><span>Before</span><select data-on="cmpA">${ctx.list.map((r) => opt(r, s.a))}</select></label>

@@ -9,7 +9,7 @@ import { S, actions, inputs, forms, setView, loadingView, errorCard, isCoach, na
 import * as auth from './js/auth.js?v=3';
 import * as client from './js/client.js?v=3';
 import * as coach from './js/coach.js?v=3';
-import { reviewView } from './js/review.js?v=3';
+import { reviewView, ownCheckView } from './js/review.js?v=3';
 import { postView } from './js/shared.js?v=3';
 import * as push from './js/push.js?v=3';
 import { challengeView, lifestyleView } from './js/extras.js?v=3';
@@ -19,6 +19,9 @@ import { setupView } from './js/setup.js?v=3';
 import { openLogSheet, weighView, readingsView } from './js/log.js?v=3';
 import { teamView } from './js/team.js?v=3';
 import { guideView, planPageView } from './js/guide.js?v=3';
+
+// screens for a coach's own record; a coach without one starts it first
+const ownRecord = (view) => { if (S.client) return view(); location.replace('#/me/start'); return { html: '' }; };
 
 // [pattern, guard, handler]
 const ROUTES = [
@@ -46,6 +49,8 @@ const ROUTES = [
   [/^\/me\/numbers$/, 'coach', meNumbersView],
   [/^\/me\/meals$/, 'coach', meMealsView],
   [/^\/me\/start$/, 'coach', meStartView],
+  [/^\/me\/check(?:\/([^/]+))?$/, 'coach', (m) => ownRecord(() => ownCheckView({ rid: m[1] }))],
+  [/^\/me\/compare$/, 'coach', () => ownRecord(() => compareView({ own: true }))],
   [/^\/client\/([^/]+?)(?:\/(week|numbers|reviews|setup))?$/, 'coach', (m) => coach.clientView({ id: m[1], tab: m[2] || 'week' })],
   [/^\/client\/([^/]+)\/plan$/, 'coach', (m) => coach.planView({ id: m[1] })],
   [/^\/client\/([^/]+)\/compare$/, 'coach', (m) => compareView({ id: m[1] })],

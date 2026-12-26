@@ -18,7 +18,8 @@
              getComments getCommentsFor addComment removeComment(id) getReactions getReactionsFor addReaction -> row  removeReaction(id)
    Days      getChecklist(clientId, day) getTicks(clientIds, fromDay) setCheck(clientId, day, item, done)
    Photos    getPhotos(clientId, reviewId?) getPhotosForClients(ids, kind?) insertPhoto(row | rows) uploadBlob(clientId, blob) -> path
-             signedUrls(paths) -> {path: url} */
+             signedUrls(paths) -> {path: url}
+             removeReviewPhotos(reviewId, kind, keepPath?) -> {warning}  a review's photos of one kind, but keepPath */
 import { addDays, today, uuid, errMsg } from './util.js?v=3';
 
 export const SUPABASE_URL = 'https://hcxebnkhpzhlaizfoske.supabase.co';
@@ -250,6 +251,16 @@ async function removeFiles(paths) {
   if (!error) return '';
   console.warn('Photo file not removed:', error);
   return 'It is deleted, but the photo file could not be removed from storage.';
+}
+
+// Removes a review's photos of one kind (all but keepPath): the rows first, then the files, best effort.
+export async function removeReviewPhotos(reviewId, kind, keepPath = '') {
+  const rows = must(await need().from('photos').select('id, path').eq('review_id', reviewId).eq('kind', kind)).filter((p) => p.path !== keepPath);
+  if (!rows.length) return { warning: '' };
+  const gone = must(await need().from('photos').delete().in('id', rows.map((p) => p.id)).select('id'));
+  invalidate();
+  if (!gone?.length) throw new Error('Nothing was deleted. ' + NOT_ALLOWED);
+  return { warning: await removeFiles(rows.map((p) => p.path)) };
 }
 
 // ---------- Posts, comments, reactions ----------

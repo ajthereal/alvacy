@@ -4,10 +4,11 @@
    openMealSheet(slot)                    the meal sheet with the kept draft
    hasMealDraft()  recent                 recent.post: the meal posted on the page that is still open
    guardNumbers(root, entries, prev, accepted, retry) -> boolean   the number warnings under [data-warn]
-   weighView  readingsView */
+   weighView  readingsView
+   carry {weight}                         a weight typed on a coach's weigh screen, taken into the full check */
 import { html, str, icon, num, fmtNum, fmtDate, fmtDateY, today, addDays, parseYmd, dateOfIso, resizeImage, toast, busy, errMsg, coachName } from './util.js?v=3';
 import * as api from './api.js?v=3';
-import { S, setView, actions, inputs, forms, sheet, back, isCoach, reroute, setDirty, confirmSheet, ownTab } from './shell.js?v=3';
+import { S, setView, actions, inputs, forms, sheet, back, isCoach, navigate, reroute, setDirty, confirmSheet, ownTab } from './shell.js?v=3';
 import { SLOT, runPlate } from './shared.js?v=3';
 import { checkNumber, parseNum } from './checks.js?v=3';
 import { FIELDS, OMRON, TAPE, KIND_LABEL, previousValues } from './plan.js?v=3';
@@ -166,6 +167,7 @@ let w = null; // {cid, entry, prev, lastDate, reviews, vals, accepted, more, sav
 
 export const todaysSelf = (reviews) => reviews.filter((r) => r.kind === 'self' && r.status === 'done' && r.review_date === today() && r.created_by === S.me.id).pop() || null;
 
+export const carry = { weight: '' };
 export async function weighView() {
   const c = S.client;
   const reviews = await api.getReviews(c.id);
@@ -197,11 +199,11 @@ function weighForm() {
       <div data-warn></div>
       <div class="err" data-err role="alert" hidden></div>
       <button class="b-btn" type="submit">Save</button>
-      <button type="button" class="text-btn accent" data-act="weighMore" aria-expanded="${w.more ? 'true' : 'false'}">${w.more ? 'Hide the extra numbers' : 'Add body fat, waist and more'}</button>
+      ${S.client.is_self ? html`<button type="button" class="text-btn accent" data-act="weighFull">Add Omron, tape and photos</button>` : html`<button type="button" class="text-btn accent" data-act="weighMore" aria-expanded="${w.more ? 'true' : 'false'}">${w.more ? 'Hide the extra numbers' : 'Add body fat, waist and more'}</button>
       <div class="stack" data-extra ${w.more ? '' : 'hidden'}>
         <div class="b-card">${EXTRA.map(([f, label]) => html`<label class="b-row num-row"><span class="grow"><b class="row-t">${label}</b><span class="b-sub block">${w.prev[f] != null ? 'Last ' + fmtNum(w.prev[f]) : 'Not measured yet'}</span></span><input class="numin" data-on="weighVal" data-f="${f}" value="${w.vals[f]}" inputmode="decimal" autocomplete="off" aria-label="${label}" maxlength="6"></label>`)}</div>
         <a class="text-btn" href="#/self-check">All tape and Omron numbers, step by step</a>
-      </div>
+      </div>`}
     </form>`;
 }
 inputs.weighVal = (el) => {
@@ -213,9 +215,16 @@ actions.weighMore = (el) => {
   el.setAttribute('aria-expanded', String(w.more)); el.textContent = w.more ? 'Hide the extra numbers' : 'Add body fat, waist and more';
   el.closest('form').querySelector('[data-extra]').hidden = !w.more;
 };
+actions.weighFull = () => {
+  if (w.vals.weight.trim() && parseNum(w.vals.weight) !== num(w.entry?.weight)) carry.weight = w.vals.weight.trim();
+  setDirty('weigh', false);
+  navigate('#/me/check');
+};
 forms.weigh = async (form) => {
   setFieldError(form, '');
-  const typed = W_FIELDS.map((f) => ({ f, value: w.vals[f] }));
+  // a coach's own screen has the weight only, so it never writes the other numbers of today's reading
+  const fields = S.client.is_self ? ['weight'] : W_FIELDS;
+  const typed = fields.map((f) => ({ f, value: w.vals[f] }));
   if (typed.every((t) => parseNum(t.value) === null)) return setFieldError(form, 'Type your weight first, such as 70.4.');
   if (!guardNumbers(form, typed, w.prev, w.accepted, () => form.requestSubmit())) {
     if (form.querySelector('[data-warn]').textContent && typed.some((t) => t.f !== 'weight' && !checkNumber(t.f, t.value, w.prev[t.f]).ok)) { w.more = true; form.querySelector('[data-extra]').hidden = false; }
@@ -224,7 +233,7 @@ forms.weigh = async (form) => {
   if (offlineNote()) return setFieldError(form, 'You are offline. Your number is still here. Connect and tap Save again.');
   await busy(form.querySelector('[type=submit]'), async () => {
     const row = { client_id: w.cid, kind: 'self', status: 'done', review_date: today(), created_by: S.me.id };
-    W_FIELDS.forEach((f) => { const v = parseNum(w.vals[f]); if (v !== null || w.entry) row[f] = v; });
+    fields.forEach((f) => { const v = parseNum(w.vals[f]); if (v !== null || w.entry) row[f] = v; });
     const entry = await api.saveReview(w.entry?.id || null, row);
     w.entry = entry; setDirty('weigh', false);
     w.saved = num(entry.weight);
@@ -267,18 +276,32 @@ const SHORT = { weight: 'Weight', body_fat: 'Body fat', muscle: 'Muscle', viscer
 const summary = (r) => ALL.filter((f) => num(r[f]) !== null).map((f) => `${SHORT[f]} ${fmtNum(r[f])}${UNIT[f] ? (UNIT[f] === '%' ? '%' : ' ' + UNIT[f]) : ''}`).join(', ');
 const mine = (r) => r.kind === 'self' && r.created_by === S.me.id;
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// a coach's own record: "4 photos" (body), then Omron screen photos
+function photoText(id) {
+  const list = rd.photos.filter((p) => p.review_id === id);
+  const screens = list.filter((p) => p.kind.startsWith('omron_')).length;
+  return [list.length - screens ? plural(list.length - screens, 'photo') : '', screens ? plural(screens, 'Omron photo') : ''].filter(Boolean).join(', ');
+}
 export async function readingsView() {
+  const own = !!S.client.is_self;
   const reviews = await api.getReviews(S.client.id);
-  rd = { reviews };
-  const list = reviews.filter((r) => r.status === 'done' && FIELDS.some((f) => num(r[f]) !== null)).reverse();
+  let photos = []; let photoError = '';
+  if (own) { try { photos = await api.getPhotos(S.client.id); } catch (e) { console.warn(e); photoError = errMsg(e); } }
+  rd = { reviews, photos };
+  // your own readings are listed even when they hold only photos, so they can be changed or deleted
+  const list = reviews.filter((r) => r.status === 'done' && (FIELDS.some((f) => num(r[f]) !== null) || (own && (mine(r) || photos.some((p) => p.review_id === r.id))))).reverse();
   return { html: html`
     ${back(isCoach() ? '#/me/numbers' : '#/progress', isCoach() ? 'My numbers' : 'Progress')}
     <h1 class="b-display flow-title">My <em>readings</em></h1>
+    ${photoError ? html`<div class="err" role="alert">Your photos could not be loaded, so readings with only photos may be missing: ${photoError}</div>` : ''}
     ${list.length ? html`<ul class="stack-sm">${list.map((r) => html`<li class="b-card pad reading">
       <p class="b-label"><b>${fmtDateY(r.review_date)}</b></p>
-      <p class="b-sub">${r.kind === 'self' ? 'Weighed at home' : `${KIND_LABEL[r.kind] || 'Review'} with a coach, read only`}</p>
-      <p class="b-label">${summary(r)}</p>
-      ${mine(r) ? html`<div class="two"><button type="button" class="b-btn ghost small" data-act="rdEdit" data-id="${r.id}" aria-label="Edit the reading of ${fmtDate(r.review_date)}">Edit</button>
+      <p class="b-sub">${r.kind === 'self' ? (own ? 'Your own check' : 'Weighed at home') : `${KIND_LABEL[r.kind] || 'Review'} with a coach, read only`}</p>
+      ${summary(r) ? html`<p class="b-label">${summary(r)}</p>` : ''}
+      ${own ? (photoText(r.id) ? html`<p class="b-label">${photoText(r.id)}</p>` : summary(r) || photoError ? '' : html`<p class="b-sub">Nothing recorded.</p>`) : ''}
+      ${mine(r) ? html`<div class="two">${own ? html`<a class="b-btn ghost small" href="#/me/check/${r.id}" aria-label="Edit the reading of ${fmtDate(r.review_date)}">Edit</a>`
+        : html`<button type="button" class="b-btn ghost small" data-act="rdEdit" data-id="${r.id}" aria-label="Edit the reading of ${fmtDate(r.review_date)}">Edit</button>`}
         <button type="button" class="b-btn ghost small danger-text" data-act="rdDelete" data-id="${r.id}" aria-label="Delete the reading of ${fmtDate(r.review_date)}">Delete</button></div>` : ''}</li>`)}</ul>`
       : html`<div class="b-card pad stack-sm empty"><p class="b-label"><b>No readings yet.</b></p><p class="b-sub">Weigh in once and your line starts.</p><a class="b-btn" href="#/weigh">Weigh in</a></div>`}`, opts: { tab: ownTab('progress') } };
 }
@@ -309,7 +332,9 @@ forms.reading = async (form) => {
 };
 actions.rdDelete = async (el) => {
   const r = rd.reviews.find((x) => x.id === el.dataset.id);
-  if (!await confirmSheet({ title: `Delete the reading of ${fmtDate(r.review_date)}?`, text: summary(r), yes: 'Delete', no: 'Keep it', danger: true })) return;
+  const pics = rd.photos.some((p) => p.review_id === r.id) ? `Also deleted: ${photoText(r.id)}.` : '';
+  const text = [summary(r) && pics ? summary(r) + '.' : summary(r), pics].filter(Boolean).join(' ');
+  if (!await confirmSheet({ title: `Delete the reading of ${fmtDate(r.review_date)}?`, text, yes: 'Delete', no: 'Keep it', danger: true })) return;
   try {
     const { warning } = await api.deleteReview(r.id);
     toast(warning || 'Reading deleted', warning ? 'error' : 'ok'); S.keepScroll = true; reroute();

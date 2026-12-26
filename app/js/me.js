@@ -1,8 +1,8 @@
 /* me.js - the coach's own day, numbers, meals and start screen. It shares log.js and the customer pieces in client.js. */
-import { html, icon, raw, num, fmtNum, fmtDelta, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=3';
+import { html, icon, raw, num, fmtNum, fmtDelta, fmtDateY, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=3';
 import * as api from './api.js?v=3';
 import { S, actions, inputs, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=3';
-import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series } from './plan.js?v=3';
+import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series, OMRON, TAPE } from './plan.js?v=3';
 import { photoImg, SLOT } from './shared.js?v=3';
 import { sticker, trail } from './art.js?v=3';
 import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js?v=3';
@@ -91,24 +91,55 @@ actions.meRemind = (el) => saveSwitch(el, async (on) => {
 }, (on) => (on ? 'Meal reminders are on' : 'Meal reminders are off'));
 
 // ---------- My numbers ----------
-const ROWS = [['weight', 'Weight, kg', true], ['body_fat', 'Body fat, %', true], ['muscle', 'Muscle, %', false], ['visceral', 'Visceral fat', true], ['navel', 'Waist, cm', true], ['body_age', 'Body age', true]];
+// [field, label, is going down good (null: neither way)]
+const unit = (s) => (s.unit ? `${s.label}, ${s.unit}` : s.label);
+const GROUPS = [
+  ['Omron', [...OMRON.map((o) => [o.f, unit(o), o.f === 'muscle' ? false : o.f === 'bmr' ? null : true]), ['antioxidant', 'Antioxidant score', false]]],
+  ['Tape', TAPE.map((t) => [t.f, unit(t), true])],
+];
+const BODY = ['front', 'back', 'left', 'right'];
 function spark(vals) {
   const lo = Math.min(...vals), r = Math.max(...vals) - lo || 1;
   const pts = vals.map((v, i) => [vals.length === 1 ? 50 : 4 + i * (92 / (vals.length - 1)), 30 - ((v - lo) / r) * 24]);
   const end = pts[pts.length - 1];
   return raw(`<svg class="spark" viewBox="0 0 100 36" aria-hidden="true"><path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="#172554" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="3.6" fill="#EA580C"/></svg>`);
 }
+function sparkRow([, label, down], s) {
+  const d = s.length > 1 ? Math.round((s[s.length - 1].v - s[0].v) * 10) / 10 : null;
+  const good = d === null || d === 0 || (down !== null && (down ? d < 0 : d > 0));
+  return html`<li class="b-row spark-row"><span class="grow"><span class="b-sub block">${label}</span><span class="spark-v">${fmtNum(s[s.length - 1].v)}</span></span>${spark(s.slice(-8).map((p) => p.v))}<span class="spark-d ${good ? '' : 'flat'}">${d === null ? '' : fmtDelta(d)}</span></li>`;
+}
+// the newest reading that has body photos; they stay private even when numbers are shared
+async function photoBlock(c, reviews) {
+  try {
+    const photos = (await api.getPhotos(c.id)).filter((p) => BODY.includes(p.kind));
+    const last = doneReviews(reviews).filter((r) => photos.some((p) => p.review_id === r.id))
+      .sort((a, b) => (a.review_date + a.created_at).localeCompare(b.review_date + b.created_at)).pop();
+    if (!last) return '';
+    const byKind = Object.fromEntries(photos.filter((p) => p.review_id === last.id).map((p) => [p.kind, p.path]));
+    const urls = await api.signedUrls(Object.values(byKind));
+    return html`<h2 class="lab">Photos, ${fmtDateY(last.review_date)}</h2>
+      <div class="b-card pad stack-sm"><div class="mt-grid">${BODY.filter((k) => byKind[k]).map((k) => html`<span class="mt">${photoImg(urls[byKind[k]], k + ' photo', 'me-shot')}<span>${k[0].toUpperCase() + k.slice(1)}</span></span>`)}</div>
+      ${shared() ? html`<p class="b-sub">Your photos are private. Only you can see them.</p>` : ''}
+      <a class="b-btn ghost small" href="#/me/compare">Compare photos</a></div>`;
+  } catch (e) {
+    console.warn(e);
+    return html`<h2 class="lab">Photos</h2><div class="err" role="alert">Your photos could not be loaded: ${errMsg(e)}</div>`;
+  }
+}
 export async function meNumbersView() {
   if (!S.client) return meStartView();
-  const reviews = await api.getReviews(S.client.id);
-  const rows = ROWS.map(([f, label, down]) => ({ f, label, down, s: series(reviews, f) })).filter((x) => x.s.length);
+  const c = S.client;
+  const reviews = await api.getReviews(c.id);
+  const groups = GROUPS.map(([title, rows]) => [title, rows.map((row) => ({ row, s: series(reviews, row[0]) })).filter((x) => x.s.length)]).filter((g) => g[1].length);
+  const photos = await photoBlock(c, reviews);
+  const any = reviews.some((r) => r.status === 'done' && r.created_by === S.me.id) || groups.length;
   return { html: html`${head('body')}
-    ${rows.length ? html`<ul class="b-card">${rows.map(({ label, down, s }) => {
-      const d = s.length > 1 ? Math.round((s[s.length - 1].v - s[0].v) * 10) / 10 : null;
-      return html`<li class="b-row spark-row"><span class="grow"><span class="b-sub block">${label}</span><span class="spark-v">${fmtNum(s[s.length - 1].v)}</span></span>${spark(s.slice(-8).map((p) => p.v))}<span class="spark-d ${d === null || d === 0 || (down ? d < 0 : d > 0) ? '' : 'flat'}">${d === null ? '' : fmtDelta(d)}</span></li>`;
-    })}</ul>` : html`<div class="b-card pad empty"><p class="row-t">No numbers yet.</p><p class="b-sub">Add your weight and your trend starts here.</p></div>`}
-    <a class="b-btn" href="#/weigh">Add new numbers</a>
-    ${rows.length ? html`<a class="text-btn" href="#/readings">See, fix or delete readings</a>` : ''}`, opts: { tab: 'me' } };
+    <div class="stack-sm"><a class="b-btn" href="#/me/check">Full check: Omron, tape, photos</a><a class="b-btn ghost" href="#/weigh">Just my weight</a></div>
+    ${groups.map(([title, rows]) => html`<h2 class="lab">${title}</h2><ul class="b-card">${rows.map((x) => sparkRow(x.row, x.s))}</ul>`)}
+    ${groups.length ? '' : html`<div class="b-card pad empty"><p class="row-t">No numbers yet.</p><p class="b-sub">Add your weight or a full check and your trend starts here.</p></div>`}
+    ${photos}
+    ${any ? html`<a class="text-btn" href="#/readings">See, fix or delete readings</a>` : ''}`, opts: { tab: 'me' } };
 }
 
 // ---------- My meals ----------
