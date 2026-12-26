@@ -1,13 +1,13 @@
 /* me.js - the coach's own day, numbers, meals and start screen. It shares log.js and the customer pieces in client.js. */
-import { html, icon, raw, num, fmtNum, fmtDelta, fmtDateY, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=3';
-import * as api from './api.js?v=3';
-import { S, actions, inputs, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=3';
-import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series, OMRON, TAPE } from './plan.js?v=3';
-import { photoImg, SLOT } from './shared.js?v=3';
-import { sticker, trail } from './art.js?v=3';
-import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js?v=3';
-import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=3';
-import { enablePush, pushState } from './push.js?v=3';
+import { html, icon, raw, num, fmtNum, fmtDelta, fmtDateY, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=4';
+import * as api from './api.js?v=4';
+import { S, actions, inputs, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=4';
+import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series, OMRON, TAPE } from './plan.js?v=4';
+import { photoImg, SLOT } from './shared.js?v=4';
+import { sticker, trail } from './art.js?v=4';
+import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js?v=4';
+import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=4';
+import { enablePush, pushState } from './push.js?v=4';
 
 const isLeader = () => S.team?.leader_id === S.me.id;
 const shared = () => !!S.client?.share_with_leader && !isLeader();

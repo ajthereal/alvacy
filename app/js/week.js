@@ -4,8 +4,8 @@
      total = today's product count; each day has its own total
    weekGrid(week) -> html  Products / Meals / Weight grid (dark = all products or 2+ meals, pale = some, dashed = none, blank before start)
    weekDots(week) -> html  7 dots for a client list (dark = products and a meal, pale = one of them, empty = neither) */
-import { html, addDays, today, dateOfIso, fmtDow, num } from './util.js?v=3';
-import { buildChecklist } from './plan.js?v=3';
+import { html, addDays, today, dateOfIso, fmtDow, num } from './util.js?v=4';
+import { buildChecklist } from './plan.js?v=4';
 
 export function weekFor(client, ticks = [], posts = [], reviews = []) {
   const end = today();

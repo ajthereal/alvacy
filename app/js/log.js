@@ -6,13 +6,13 @@
    guardNumbers(root, entries, prev, accepted, retry) -> boolean   the number warnings under [data-warn]
    weighView  readingsView
    carry {weight}                         a weight typed on a coach's weigh screen, taken into the full check */
-import { html, str, icon, num, fmtNum, fmtDate, fmtDateY, today, addDays, parseYmd, dateOfIso, resizeImage, toast, busy, errMsg, coachName } from './util.js?v=3';
-import * as api from './api.js?v=3';
-import { S, setView, actions, inputs, forms, sheet, back, isCoach, navigate, reroute, setDirty, confirmSheet, ownTab } from './shell.js?v=3';
-import { SLOT, runPlate } from './shared.js?v=3';
-import { checkNumber, parseNum } from './checks.js?v=3';
-import { FIELDS, OMRON, TAPE, KIND_LABEL, previousValues } from './plan.js?v=3';
-import { sticker } from './art.js?v=3';
+import { html, str, icon, num, fmtNum, fmtDate, fmtDateY, today, addDays, parseYmd, dateOfIso, resizeImage, toast, busy, errMsg, coachName } from './util.js?v=4';
+import * as api from './api.js?v=4';
+import { S, setView, actions, inputs, forms, sheet, back, isCoach, navigate, reroute, setDirty, confirmSheet, ownTab } from './shell.js?v=4';
+import { SLOT, runPlate } from './shared.js?v=4';
+import { checkNumber, parseNum } from './checks.js?v=4';
+import { FIELDS, OMRON, TAPE, KIND_LABEL, previousValues } from './plan.js?v=4';
+import { sticker } from './art.js?v=4';
 
 export const offlineNote = () => (navigator.onLine === false ? 'You are offline. ' : '');
 window.addEventListener('offline', () => toast('You are offline. Nothing can be sent until you reconnect.', 'error'));

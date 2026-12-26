@@ -1,10 +1,10 @@
 /* compare.js - before/after photo compare (client Progress, coach client profile, and a coach's own record with
    compareView({own: true})) and the 1080x1350 share card. */
-import { html, busy, toast, num, fmtNum, fmtDate, fmtDateY, daysBetween, errMsg } from './util.js?v=3';
-import * as api from './api.js?v=3';
-import { S, actions, inputs, back, lede, reroute } from './shell.js?v=3';
-import { doneReviews, reviewLabel } from './plan.js?v=3';
-import { saveBlob } from './extras.js?v=3';
+import { html, busy, toast, num, fmtNum, fmtDate, fmtDateY, daysBetween, errMsg } from './util.js?v=4';
+import * as api from './api.js?v=4';
+import { S, actions, inputs, back, lede, reroute } from './shell.js?v=4';
+import { doneReviews, reviewLabel } from './plan.js?v=4';
+import { saveBlob } from './extras.js?v=4';
 
 const ANGLES = ['front', 'back', 'left', 'right'];
 const st = {}; // per client: {a, b, angle, blur}

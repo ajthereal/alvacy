@@ -3,15 +3,15 @@
    The review flow lives in review.js, the Team tab in team.js, challenge pack and lifestyle in extras.js.
    Exports homeView clientsView newClientView clientView({id, tab}) planView sheetView loadCoach loadFaces
    coachable(client) weekday(day) */
-import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, addMonths, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=3';
-import * as api from './api.js?v=3';
-import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js?v=3';
-import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode, isLifestyle, LIFE, lifeOn, lifePlan } from './plan.js?v=3';
-import { photoImg, sheetTable, SLOT } from './shared.js?v=3';
-import { pushCard } from './push.js?v=3';
-import { STICKERS, sticker } from './art.js?v=3';
-import { weekFor, weekGrid, weekDots } from './week.js?v=3';
-import { parseNum } from './checks.js?v=3';
+import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, addMonths, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=4';
+import * as api from './api.js?v=4';
+import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js?v=4';
+import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode, isLifestyle, LIFE, lifeOn, lifePlan } from './plan.js?v=4';
+import { photoImg, sheetTable, SLOT } from './shared.js?v=4';
+import { pushCard } from './push.js?v=4';
+import { STICKERS, sticker } from './art.js?v=4';
+import { weekFor, weekGrid, weekDots } from './week.js?v=4';
+import { parseNum } from './checks.js?v=4';
 
 const repaint = () => { closeSheet(); S.keepScroll = true; reroute(); };
 export const weekday = (day) => parseYmd(day).toLocaleDateString('en-GB', { weekday: 'long' });

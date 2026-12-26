@@ -20,7 +20,7 @@
    Photos    getPhotos(clientId, reviewId?) getPhotosForClients(ids, kind?) insertPhoto(row | rows) uploadBlob(clientId, blob) -> path
              signedUrls(paths) -> {path: url}
              removeReviewPhotos(reviewId, kind, keepPath?) -> {warning}  a review's photos of one kind, but keepPath */
-import { addDays, today, uuid, errMsg } from './util.js?v=3';
+import { addDays, today, uuid, errMsg } from './util.js?v=4';
 
 export const SUPABASE_URL = 'https://hcxebnkhpzhlaizfoske.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_h_3wQh0YGqAS0DfFIaoQVA_lsuruGj0';
@@ -34,7 +34,7 @@ let mockApi = null;
 export async function initBackend() {
   try {
     if (MOCK) {
-      mockApi = await import('./mock.js?v=3');
+      mockApi = await import('./mock.js?v=4');
       sb = mockApi.createMock();
     } else {
       const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');

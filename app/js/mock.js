@@ -8,7 +8,7 @@
    &as=dimas      kickstart due &as=maya        lifestyle
    &as=lifeclient Nina, lifestyle from the start with her own product switches
    Demo logins: coach@test.com / client@test.com, password test1234. &aifail=1 fails AI calls, &dbfail=<table> fails that table. */
-import { buildChecklist } from './plan.js?v=3';
+import { buildChecklist } from './plan.js?v=4';
 
 const uid = () => 'id-' + Math.random().toString(36).slice(2, 10);
 const pad = (n) => String(n).padStart(2, '0');

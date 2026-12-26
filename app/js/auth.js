@@ -1,9 +1,9 @@
 /* auth.js - login, invite join, coach sign-up, profile/settings, and loading the signed-in session. */
-import { html, raw, busy, formError, toast, errMsg, resizeImage, waLink, coachName } from './util.js?v=3';
-import * as api from './api.js?v=3';
-import { S, actions, inputs, forms, isCoach, navigate, lede, back, avatar, sheet, reroute, rememberedCoach, setDirty } from './shell.js?v=3';
-import { pushSwitchRow, dropThisDevice } from './push.js?v=3';
-import { inAppBrowser, inAppCard } from './setup.js?v=3';
+import { html, raw, busy, formError, toast, errMsg, resizeImage, waLink, coachName } from './util.js?v=4';
+import * as api from './api.js?v=4';
+import { S, actions, inputs, forms, isCoach, navigate, lede, back, avatar, sheet, reroute, rememberedCoach, setDirty } from './shell.js?v=4';
+import { pushSwitchRow, dropThisDevice } from './push.js?v=4';
+import { inAppBrowser, inAppCard } from './setup.js?v=4';
 
 export async function loadSession() {
   const u = await api.currentUser();

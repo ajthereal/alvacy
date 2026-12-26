@@ -1,8 +1,8 @@
 /* push.js - Web Push: service worker registration, the Notifications switch (profile) and the
    prompt card on Today / Needs you. In ?mock=1 the browser parts are simulated with localStorage. */
-import { html, toast, errMsg } from './util.js?v=3';
-import * as api from './api.js?v=3';
-import { S, actions, reroute, isCoach } from './shell.js?v=3';
+import { html, toast, errMsg } from './util.js?v=4';
+import * as api from './api.js?v=4';
+import { S, actions, reroute, isCoach } from './shell.js?v=4';
 
 export const VAPID_PUBLIC = 'BIS7JOM7hq2-JyO9S_Fg-m5LH6HE9ojscAXKztWFOKaFdLZGHbN272zDCvfMpPE-kjPwfuXXbL0DmTXkkpnFX_w';
 const DISMISS = 'st_push_card_dismissed';
@@ -78,7 +78,7 @@ export async function pushCard() {
 }
 actions.pushDismiss = () => { ls.set(DISMISS, JSON.stringify({ n: dismissed().n + 1, at: Date.now() })); S.keepScroll = true; reroute(); };
 actions.pushOn = async (el) => {
-  const { busy } = await import('./util.js?v=3');
+  const { busy } = await import('./util.js?v=4');
   await busy(el, async () => { await enablePush(); toast('Notifications are on'); S.keepScroll = true; reroute(); });
 };
 
@@ -91,7 +91,7 @@ export async function pushSwitchRow() {
   return html`<div class="b-card"><button class="b-row switch-row" data-act="pushToggle" role="switch" aria-checked="${st.on}"><span class="grow"><span class="b-label">Notifications</span><span class="b-sub block">${isCoach() ? (st.on ? 'On. You will see replies and new posts on this phone.' : 'Off. Turn on to see replies and new posts.') : (st.on ? 'On. You will get meal reminders and coach replies on this phone.' : 'Off. Turn on to get meal reminders and coach replies.')}</span></span><span class="sw ${st.on ? 'on' : ''}"><i></i></span></button></div>`;
 }
 actions.pushToggle = async (el) => {
-  const { busy } = await import('./util.js?v=3');
+  const { busy } = await import('./util.js?v=4');
   const on = el.getAttribute('aria-checked') === 'true';
   await busy(el, async () => { if (on) await disablePush(); else await enablePush(); toast(on ? 'Notifications are off' : 'Notifications are on'); S.keepScroll = true; reroute(); });
 };

@@ -1,7 +1,7 @@
 /* guide.js - the measuring guide (7 points with drawings) and the plan page (which product, when, doses). */
-import { html, raw, today, addDays, dayNumber } from './util.js?v=3';
-import { S, back, isCoach, ownTab } from './shell.js?v=3';
-import { buildChecklist, doseText, planMode, isLifestyle, TAPE } from './plan.js?v=3';
+import { html, raw, today, addDays, dayNumber } from './util.js?v=4';
+import { S, back, isCoach, ownTab } from './shell.js?v=4';
+import { buildChecklist, doseText, planMode, isLifestyle, TAPE } from './plan.js?v=4';
 
 export const SC_ORDER = ['waist_p5', 'navel', 'hips_m5', 'hips_m10', 'arm', 'thigh', 'calf'];
 export const SC_HELP = {
