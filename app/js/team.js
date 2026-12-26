@@ -11,7 +11,8 @@ const two = (title, sub) => html`<span class="grow"><span class="b-label"><b>${t
 const chev = html`<span class="chev" aria-hidden="true">›</span>`;
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const joinText = (code) => `Join our team on #transformwithST. Open https://alvacy.com/app/#/coach-join and use the team code ${code}`;
-const sendButton = (code, label, cls = '') => html`<a class="b-btn small auto ${cls}" href="https://wa.me/?text=${encodeURIComponent(joinText(code))}" target="_blank" rel="noopener" aria-label="${label}">Send</a>`;
+// a saved copy has no codes, so the button waits for the refresh
+const sendButton = (code, label, cls = '') => !code ? '' : html`<a class="b-btn small auto ${cls}" href="https://wa.me/?text=${encodeURIComponent(joinText(code))}" target="_blank" rel="noopener" aria-label="${label}">Send</a>`;
 let board = null; // {rows} for the coach detail sheet
 
 async function separateTeams() {
@@ -21,7 +22,7 @@ async function separateTeams() {
   catch (e) { return html`<h2 class="lab">Separate teams</h2><div class="b-card pad"><p class="b-sub">The other teams could not be loaded: ${e.message}. Reload to try again.</p></div>`; }
   return html`<h2 class="lab">Separate teams</h2>
     <div class="b-card"><div class="b-row">${two('Give another leader their own team', 'Own code, own coaches, own clients. Teams never see each other.')}<button type="button" class="b-btn ghost small auto" data-act="teamNew">+ New</button></div>
-      ${teams.filter((t) => t.id !== S.me.team_id).map((t) => html`<div class="b-row">${two(t.name, `Code ${t.join_code}, ${t.coaches ? plural(t.coaches, 'coach', 'coaches') : 'no coaches yet'}`)}${sendButton(t.join_code, 'Send the code for ' + t.name, 'ghost')}</div>`)}</div>`;
+      ${teams.filter((t) => t.id !== S.me.team_id).map((t) => html`<div class="b-row">${two(t.name, `${t.join_code ? `Code ${t.join_code}, ` : ''}${t.coaches ? plural(t.coaches, 'coach', 'coaches') : 'no coaches yet'}`)}${sendButton(t.join_code, 'Send the code for ' + t.name, 'ghost')}</div>`)}</div>`;
 }
 actions.teamNew = () => {
   sheet(html`<h2 class="sheet-title">A new <em>team</em></h2>
@@ -48,10 +49,9 @@ forms.newteam = async (form) => {
 const nameOf = (p) => (p.id === S.me.id ? 'You' : coachName(p.full_name));
 
 export async function teamView() {
+  await S.teamReady;
   const t = S.team;
-  const coaches = S.me.team_id ? await api.getTeamCoaches(S.me.team_id) : [];
-  await api.faceUrls(coaches);
-  const teams = await separateTeams();
+  const [coaches, teams] = await Promise.all([S.me.team_id ? api.getTeamCoaches(S.me.team_id) : [], separateTeams()]);
   if (!t || t.leader_id !== S.me.id) {
     const list = [...coaches].sort((a, b) => (b.id === t?.leader_id) - (a.id === t?.leader_id) || a.full_name.localeCompare(b.full_name));
     return { html: html`<h1 class="b-display">Your <em>team</em>.</h1>
@@ -90,7 +90,7 @@ export async function teamView() {
     return html`<a class="b-row linkrow" href="#/client/${c.id}">${avatar(p || c.full_name)}${two(`${coachName(c.full_name)} shares meals and numbers with you`, 'You can look and cheer, not change')}${chev}</a>`;
   })}</div>` : ''}
     <h2 class="lab">Invite a coach to your team</h2>
-    <div class="b-card pad code-card"><button type="button" class="code code-btn" data-act="copy" data-text="${t.join_code}" aria-label="Copy team code ${t.join_code}">${t.join_code}</button>${sendButton(t.join_code, 'Send the team code on WhatsApp')}</div>
+    <div class="b-card pad code-card"><button type="button" class="code code-btn" data-act="copy" data-text="${t.join_code || ''}" aria-label="Copy team code ${t.join_code || ''}" ${t.join_code ? '' : 'disabled'}>${t.join_code || '...'}</button>${sendButton(t.join_code, 'Send the team code on WhatsApp')}</div>
     <p class="b-sub note-line">Tap the code to copy it.</p>
     <h2 class="lab">How the team is doing</h2>
     <div class="tiles"><div class="b-card tile"><span class="tile-v b-num">${onTime === null ? '-' : onTime + '%'}</span><span class="b-sub">Reviews on time</span></div><div class="b-card tile"><span class="tile-v b-num">${pct === null ? '-' : pct + '%'}</span><span class="b-sub">Clients posting 4 or more days this week</span></div></div>

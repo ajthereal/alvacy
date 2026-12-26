@@ -4,8 +4,9 @@
     python3 scripts/app_release.py          # next version (version.json + 1)
     python3 scripts/app_release.py 7        # exactly version 7 (running it again changes nothing)
 
-Adds ?v=N to every relative import in app/*.js and app/js/*.js, to app.js and the css links in
-app/index.html, and writes app/version.json. Run it, then commit and push the result.
+Adds ?v=N to every relative import in app/*.js and app/js/*.js, to app.js, the css links and the modulepreload
+links in app/index.html, and writes app/version.json. The files index.html names are what phones store, so it
+stops if a js file is missing there. app/vendor/ is never rewritten. Run it, then commit and push the result.
 """
 import argparse
 import json
@@ -35,6 +36,14 @@ def release(app: Path, version=None) -> int:
     html, count = ASSET.subn(lambda m: f"{m.group(1)}{m.group(2)}?v={version}{m.group(3)}", index.read_text(encoding="utf-8"))
     if 'app.js?v=' not in html or count < 2:
         raise SystemExit("index.html: could not find the app.js script and the css links.")
+    named = {m.group(2) for m in ASSET.finditer(html)}
+    for name in named:
+        if not (app / name).is_file():
+            raise SystemExit(f"index.html: names a file that does not exist: {name}")
+    # mock.js is only for ?mock=1
+    missing = sorted({f"js/{p.name}" for p in app.glob("js/*.js")} - named - {"js/mock.js"})
+    if missing:
+        raise SystemExit(f"index.html: add a modulepreload link for {', '.join(missing)}")
     changes[index] = html
     changes[version_file] = json.dumps({"v": version}, separators=(",", ":")) + "\n"
     for path, text in changes.items():

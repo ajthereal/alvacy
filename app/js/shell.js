@@ -1,7 +1,10 @@
 /* shell.js - app state, the page frame (header + content + tab bar), bottom sheets, and the action registries
    that views fill in. Views never touch each other directly; they import from here.
-   S                  {me, client, team, nav, route, keepScroll, dirty, typed}
+   S                  {me, client, team, teamReady, nav, route, keepScroll, dirty, typed, html}
                       S.client: a customer's record; a coach's own record or null (set by the router)
+   hydrate()          fills photo and face placeholders once the page is up (setView and sheet call it)
+   plain(html)        the page without its photo links, to see whether anything real changed
+   setSync({busy, error})   the sign under the header while a saved screen is refreshed
    actions[name](el, ev)  data-act    inputs[name](el, ev)  data-on    forms[name](form, ev)  data-form
    isCoach()  ownTab(customerTab) -> 'me' for a coach    setView(content, {tab, flow, wide})  loadingView()
    setDirty(key, on)  mark unsaved work (photo, draft) so an app update never reloads over it; setDirty(key, false) when saved
@@ -12,10 +15,10 @@
    chip(label, cls)  lede(first, rest)  esc
    rememberCoach(profile)  rememberedCoach() -> {name, phone} | null   (for the sign-in help)
    Built-in actions: reload, goto (data-to), copy (data-text), sheetClose */
-import { html, str, esc, icon, initials, raw, toast } from './util.js?v=4';
-import { faceUrl } from './api.js?v=4';
+import { html, str, esc, icon, initials, raw, toast, errMsg } from './util.js?v=4';
+import * as api from './api.js?v=4';
 
-export const S = { me: null, client: null, team: null, nav: 0, route: '', prev: '', keepScroll: false, dirty: new Set(), typed: false };
+export const S = { me: null, client: null, team: null, teamReady: null, nav: 0, route: '', prev: '', keepScroll: false, dirty: new Set(), typed: false, html: '' };
 export const actions = {};
 export const inputs = {};
 export const forms = {};
@@ -41,8 +44,44 @@ export const TABS = {
 
 export function avatar(who, cls = '') {
   const name = typeof who === 'string' ? who : who?.full_name;
-  const url = typeof who === 'string' ? '' : faceUrl(who?.avatar_path);
-  return html`<span class="face ${cls}" aria-hidden="true">${initials(name)}${url ? html`<img src="${url}" alt="">` : ''}</span>`;
+  const path = typeof who === 'string' ? '' : who?.avatar_path;
+  const url = api.faceUrl(path);
+  return html`<span class="face ${cls}" aria-hidden="true" ${path ? raw(`data-face="${esc(path)}"`) : ''}>${initials(name)}${url ? html`<img src="${url}" alt="">` : ''}</span>`;
+}
+
+// ---------- Photos come after the page ----------
+export const plain = (page) => page.replace(/<(?:img|div)[^>]*data-photo="([^"]*)"[^>]*>(?:<\/div>)?/g, '[$1]').replace(/<img src="[^"]*" alt="">/g, '');
+const noPhoto = (el) => { el.classList.remove('wait'); el.textContent = 'No photo'; };
+export function hydrate() {
+  const photos = [...document.querySelectorAll('.noimg.wait[data-photo], .noimg.gone[data-photo]')];
+  if (photos.length) {
+    api.signedUrls(photos.map((el) => el.dataset.photo)).then((urls) => photos.forEach((el) => {
+      const url = urls[el.dataset.photo];
+      if (!url) return noPhoto(el);
+      const img = document.createElement('img');
+      Object.assign(img, { className: el.className.replace(/^noimg (wait|gone) /, ''), src: url, alt: el.dataset.alt });
+      img.dataset.photo = el.dataset.photo;
+      el.replaceWith(img);
+    }), (e) => { photos.forEach(noPhoto); if (navigator.onLine !== false) toast(errMsg(e), 'error'); });
+  }
+  const faces = [...document.querySelectorAll('.face[data-face]')].filter((el) => !el.querySelector('img'));
+  if (!faces.length) return;
+  api.faceUrls(faces.map((el) => ({ avatar_path: el.dataset.face }))).then(() => faces.forEach((el) => {
+    const url = api.faceUrl(el.dataset.face);
+    if (!url || el.querySelector('img')) return;
+    const img = document.createElement('img'); img.src = url; img.alt = ''; el.append(img);
+  }));
+}
+
+// ---------- Refreshing a saved screen ----------
+let sync = { busy: false, error: '' };
+const syncBody = () => html`${sync.busy ? html`<span class="sync-line" aria-hidden="true"></span><span class="vh">Updating</span>` : ''}${sync.error
+  ? html`<div class="warn-card sync-fail"><span class="grow">Showing your last saved screen. Could not refresh: ${sync.error}</span><button type="button" class="b-btn ghost small auto" data-act="syncRetry">Try again</button></div>` : ''}`;
+export function setSync({ busy = false, error = '' } = {}) {
+  if (sync.busy === busy && sync.error === error) return;
+  sync = { busy, error };
+  const el = document.getElementById('sync');
+  if (el) el.innerHTML = str(syncBody());
 }
 
 function header() {
@@ -61,7 +100,9 @@ export function setView(content, opts = {}) {
   const root = document.getElementById('root');
   const tabs = S.me && !opts.flow ? (isCoach() ? TABS.coach : TABS.client) : null;
   root.className = (opts.flow ? 'is-flow ' : '') + (opts.wide ? 'is-wide ' : '') + (tabs ? 'has-tabs' : '');
-  root.innerHTML = str(html`${header()}<main class="wrap ${opts.wide ? 'wide' : ''}" id="main">${content}</main>${tabs ? tabBar(tabs, opts.tab) : ''}`);
+  S.html = str(content);
+  root.innerHTML = str(html`${header()}<div id="sync" class="sync" aria-live="polite">${syncBody()}</div><main class="wrap ${opts.wide ? 'wide' : ''}" id="main">${content}</main>${tabs ? tabBar(tabs, opts.tab) : ''}`);
+  hydrate();
   if (!S.keepScroll) window.scrollTo(0, 0);
   S.keepScroll = false;
   S.typed = false;
@@ -113,6 +154,7 @@ export function sheet(content, { label = '', onClose } = {}) {
   me.close = me.close.bind(me);
   el.addEventListener('click', (ev) => { if (ev.target === el || ev.target.closest('[data-act="sheetClose"]')) me.close(); });
   document.body.appendChild(el);
+  hydrate();
   document.body.style.top = `-${scrollY}px`;
   document.body.classList.add('sheet-open');
   document.addEventListener('keydown', onKey);

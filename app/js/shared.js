@@ -1,6 +1,7 @@
 /* shared.js - pieces used by both the customer and the coach side: the meal thread (plate check, stickers,
    comments, fix), the post page, the 13-week sheet table, signed photo helpers.
-   photoImg(url, alt, cls)                 -> <img> or a "No photo" box
+   photoImg(url, alt, cls, path)           -> <img> or a "No photo" box. With a storage path and no url yet: an empty
+                                              box of the same size that shell.hydrate() fills after the page is up
    loadPeople(userIds) -> {id: profile}    with faces ready for avatar()
    mealThread(post, {client, comments, reactions, people, reply = true, fix = true}) -> html
        plate block, stickers, comments, reply box and "Wrong photo or meal?" for one post. comments / reactions may
@@ -12,7 +13,7 @@
    sheetTable(rows)                        SLOT {breakfast: 'Breakfast', ...}
    REACTIONS / reactionLabel(kind)         the five sticker kinds plus the old heart / like / fire (read only)
    postView({id})                          route #/post/:id */
-import { html, busy, toast, fmtTime, fmtDate, dateOfIso, fmtNum, fmtDelta, coachName, resizeImage, errMsg } from './util.js?v=4';
+import { html, raw, esc, busy, toast, fmtTime, fmtDate, dateOfIso, fmtNum, fmtDelta, coachName, resizeImage, errMsg } from './util.js?v=4';
 import * as api from './api.js?v=4';
 import { S, actions, inputs, forms, isCoach, back, avatar, reroute, navigate, confirmSheet, setDirty } from './shell.js?v=4';
 import { STICKERS, sticker } from './art.js?v=4';
@@ -21,14 +22,15 @@ export const REACTIONS = [...STICKERS, { kind: 'heart', label: 'Heart', old: tru
 export const reactionLabel = (kind) => REACTIONS.find((r) => r.kind === kind)?.label || 'Reaction';
 export const SLOT = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
 
-export function photoImg(url, alt = '', cls = '') {
-  return url ? html`<img class="${cls}" src="${url}" alt="${alt}" loading="lazy">` : html`<div class="noimg ${cls}">No photo</div>`;
+export function photoImg(url, alt = '', cls = '', path = '') {
+  const src = url || api.photoUrl(path);
+  if (src) return html`<img class="${cls}" src="${src}" alt="${alt}" loading="lazy" ${path ? raw(`data-photo="${esc(path)}"`) : ''}>`;
+  return path ? html`<div class="noimg wait ${cls}" data-photo="${path}" data-alt="${alt}"></div>` : html`<div class="noimg ${cls}">No photo</div>`;
 }
 export async function loadPeople(userIds) {
   const map = {};
   try {
     const list = await api.getProfiles([...new Set(userIds.filter(Boolean))]);
-    await api.faceUrls(list);
     list.forEach((p) => { map[p.id] = p; });
   } catch (e) { console.warn(e); }
   return map;

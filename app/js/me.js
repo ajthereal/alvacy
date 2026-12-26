@@ -5,9 +5,9 @@ import { S, actions, inputs, forms, navigate, reroute, back, confirmSheet } from
 import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series, OMRON, TAPE } from './plan.js?v=4';
 import { photoImg, SLOT } from './shared.js?v=4';
 import { sticker, trail } from './art.js?v=4';
-import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, safeUrls, chev } from './client.js?v=4';
+import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, chev } from './client.js?v=4';
 import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=4';
-import { enablePush, pushState } from './push.js?v=4';
+import { enablePush, pushState, quickPushState } from './push.js?v=4';
 
 const isLeader = () => S.team?.leader_id === S.me.id;
 const shared = () => !!S.client?.share_with_leader && !isLeader();
@@ -23,7 +23,9 @@ let me = null; // {reviews, word, pushOn}
 export async function meView() {
   if (!S.client) return meStartView();
   const c = S.client;
-  const [, reviews, word, push] = await Promise.all([loadDay(c), api.getReviews(c.id), coachWord(c), pushState().catch(() => ({ on: false }))]);
+  // no answer yet (saved screen): assume reminders reach them until the refresh knows better
+  const reminders = quickPushState().then((st) => st || { on: true }, () => ({ on: false }));
+  const [, reviews, word, push] = await Promise.all([loadDay(c), api.getReviews(c.id), coachWord(c), reminders, S.teamReady]);
   me = { reviews, word, pushOn: push.on };
   setDayPaint(mePage);
   return mePage();
@@ -35,7 +37,7 @@ function mealCard() {
   const other = day.posts.filter((p) => p.slot !== slot).pop();
   const p = post?.plate;
   return html`<section class="b-card now moment" aria-label="${SLOT[slot]}"><div class="moment-head"><h2>${SLOT[slot]}</h2>${other ? html`<span class="b-sub">${SLOT[other.slot].toLowerCase()} logged, ${fmtTime(other.created_at)}</span>` : ''}</div>
-    ${post ? html`<div class="sent-row">${photoImg(day.urls[post.photo_path], SLOT[slot] + ' photo', 'sent-img')}
+    ${post ? html`<div class="sent-row">${photoImg('', SLOT[slot] + ' photo', 'sent-img', post.photo_path)}
         <a class="grow" href="#/post/${post.id}"><span class="row-t block">Logged, ${fmtTime(post.created_at)}</span><span class="b-sub block">${p ? `App's guess: ${p.protein}% protein, ${p.veg}% greens, ${p.carbs}% carbs` : 'Tap to see it'}</span></a>
         ${recent.post?.id === post.id ? html`<button type="button" class="inline-link danger" data-act="undoMeal" data-key="undo-meal">Undo</button>` : ''}</div>`
       : hasMealDraft() ? html`<button type="button" class="b-btn" data-act="mealResume">${icon('camera')}<span>Finish your meal</span></button>` : mealButton(slot, `Photograph ${slot}`)}</section>`;
@@ -110,16 +112,15 @@ function sparkRow([, label, down], s) {
   return html`<li class="b-row spark-row"><span class="grow"><span class="b-sub block">${label}</span><span class="spark-v">${fmtNum(s[s.length - 1].v)}</span></span>${spark(s.slice(-8).map((p) => p.v))}<span class="spark-d ${good ? '' : 'flat'}">${d === null ? '' : fmtDelta(d)}</span></li>`;
 }
 // the newest reading that has body photos; they stay private even when numbers are shared
-async function photoBlock(c, reviews) {
+async function photoBlock(reviews, loading) {
   try {
-    const photos = (await api.getPhotos(c.id)).filter((p) => BODY.includes(p.kind));
+    const photos = (await loading).filter((p) => BODY.includes(p.kind));
     const last = doneReviews(reviews).filter((r) => photos.some((p) => p.review_id === r.id))
       .sort((a, b) => (a.review_date + a.created_at).localeCompare(b.review_date + b.created_at)).pop();
     if (!last) return '';
     const byKind = Object.fromEntries(photos.filter((p) => p.review_id === last.id).map((p) => [p.kind, p.path]));
-    const urls = await api.signedUrls(Object.values(byKind));
     return html`<h2 class="lab">Photos, ${fmtDateY(last.review_date)}</h2>
-      <div class="b-card pad stack-sm"><div class="mt-grid">${BODY.filter((k) => byKind[k]).map((k) => html`<span class="mt">${photoImg(urls[byKind[k]], k + ' photo', 'me-shot')}<span>${k[0].toUpperCase() + k.slice(1)}</span></span>`)}</div>
+      <div class="b-card pad stack-sm"><div class="mt-grid">${BODY.filter((k) => byKind[k]).map((k) => html`<span class="mt">${photoImg('', k + ' photo', 'me-shot', byKind[k])}<span>${k[0].toUpperCase() + k.slice(1)}</span></span>`)}</div>
       ${shared() ? html`<p class="b-sub">Your photos are private. Only you can see them.</p>` : ''}
       <a class="b-btn ghost small" href="#/me/compare">Compare photos</a></div>`;
   } catch (e) {
@@ -130,9 +131,11 @@ async function photoBlock(c, reviews) {
 export async function meNumbersView() {
   if (!S.client) return meStartView();
   const c = S.client;
-  const reviews = await api.getReviews(c.id);
+  const photoRows = api.getPhotos(c.id);
+  photoRows.catch(() => {}); // photoBlock shows the reason
+  const [reviews] = await Promise.all([api.getReviews(c.id), S.teamReady]);
   const groups = GROUPS.map(([title, rows]) => [title, rows.map((row) => ({ row, s: series(reviews, row[0]) })).filter((x) => x.s.length)]).filter((g) => g[1].length);
-  const photos = await photoBlock(c, reviews);
+  const photos = await photoBlock(reviews, photoRows);
   const any = reviews.some((r) => r.status === 'done' && r.created_by === S.me.id) || groups.length;
   return { html: html`${head('body')}
     <div class="stack-sm"><a class="b-btn" href="#/me/check">Full check: Omron, tape, photos</a><a class="b-btn ghost" href="#/weigh">Just my weight</a></div>
@@ -146,11 +149,10 @@ export async function meNumbersView() {
 export async function meMealsView() {
   if (!S.client) return meStartView();
   const id = S.client.id;
-  const [posts, reactions, comments] = await Promise.all([api.getPosts(id), api.getReactions(id), api.getComments(id)]);
-  const urls = await safeUrls(posts.map((p) => p.photo_path));
+  const [posts, reactions, comments] = await Promise.all([api.getPosts(id), api.getReactions(id), api.getComments(id), S.teamReady]);
   return { html: html`${head('food')}
     ${hasMealDraft() ? html`<button type="button" class="b-btn" data-act="mealResume">Finish your meal post</button>` : mealButton('', 'Add a meal', posts.length ? 'ghost' : '')}
-    ${posts.length ? mealGrid(posts, urls, reactions, comments, { byDay: false }) : html`<div class="b-card pad empty"><p class="row-t">No meals yet.</p><p class="b-sub">Photograph your next plate.</p></div>`}`, opts: { tab: 'me' } };
+    ${posts.length ? mealGrid(posts, reactions, comments, { byDay: false }) : html`<div class="b-card pad empty"><p class="row-t">No meals yet.</p><p class="b-sub">Photograph your next plate.</p></div>`}`, opts: { tab: 'me' } };
 }
 
 // ---------- Start, change, delete ----------
@@ -214,6 +216,7 @@ actions.meDelete = async (el) => {
     if (paths.length) { const { error } = await api.sb.storage.from('photos').remove(paths); if (error) throw new Error('The photos could not be removed, so nothing was deleted. ' + error.message); }
     const { data, error } = await api.sb.from('clients').delete().eq('id', c.id).select('id');
     api.invalidate();
+    await api.wipeSaved();
     if (error) throw new Error(error.message);
     if (!data?.length) throw new Error('The record was not deleted. Ask your team leader.');
     S.client = null; day.cid = '';

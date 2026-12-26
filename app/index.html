@@ -14,17 +14,60 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/playfair-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css?v=4">
 <link rel="stylesheet" href="client.css?v=4">
 <link rel="stylesheet" href="coach.css?v=4">
+<link rel="modulepreload" href="js/api.js?v=4">
+<link rel="modulepreload" href="js/saved.js?v=4">
+<link rel="modulepreload" href="js/shell.js?v=4">
+<link rel="modulepreload" href="js/util.js?v=4">
+<link rel="modulepreload" href="js/auth.js?v=4">
+<link rel="modulepreload" href="js/client.js?v=4">
+<link rel="modulepreload" href="js/coach.js?v=4">
+<link rel="modulepreload" href="js/review.js?v=4">
+<link rel="modulepreload" href="js/shared.js?v=4">
+<link rel="modulepreload" href="js/push.js?v=4">
+<link rel="modulepreload" href="js/extras.js?v=4">
+<link rel="modulepreload" href="js/compare.js?v=4">
+<link rel="modulepreload" href="js/me.js?v=4">
+<link rel="modulepreload" href="js/setup.js?v=4">
+<link rel="modulepreload" href="js/log.js?v=4">
+<link rel="modulepreload" href="js/team.js?v=4">
+<link rel="modulepreload" href="js/guide.js?v=4">
+<link rel="modulepreload" href="js/plan.js?v=4">
+<link rel="modulepreload" href="js/art.js?v=4">
+<link rel="modulepreload" href="js/checks.js?v=4">
+<link rel="modulepreload" href="js/week.js?v=4">
+<link rel="modulepreload" href="vendor/supabase.js?v=4">
 </head>
 <body>
 <div id="root"><div class="boot"><span class="spin"></span></div></div>
 <div id="toasts" aria-live="polite"></div>
 <noscript><p style="padding:24px">This app needs JavaScript.</p></noscript>
+<script>
+// If the app cannot even start (a file is missing or broken), drop the files kept on the phone and reload once.
+(function () {
+  var done = false;
+  function fail() {
+    var root = document.getElementById('root');
+    if (root) root.innerHTML = '<p style="padding:24px;text-align:center">The app could not start. Check your internet connection, then close it and open it again.</p>';
+  }
+  addEventListener('error', function (e) {
+    var t = e.target;
+    if (window.__started || done || (t !== window && t.tagName !== 'SCRIPT')) return;
+    done = true;
+    if (navigator.onLine === false) return fail();
+    try { if (sessionStorage.getItem('st_healed')) return fail(); sessionStorage.setItem('st_healed', '1'); } catch (err) { return fail(); }
+    var again = function () { location.reload(); };
+    if (!window.caches) return again();
+    caches.keys().then(function (names) {
+      return Promise.all(names.filter(function (n) { return n.indexOf('transform-') === 0; }).map(function (n) { return caches.delete(n); }));
+    }).then(again, again);
+  }, true);
+})();
+</script>
 <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

@@ -5,18 +5,35 @@ import { S, actions, inputs, forms, isCoach, navigate, lede, back, avatar, sheet
 import { pushSwitchRow, dropThisDevice } from './push.js?v=4';
 import { inAppBrowser, inAppCard } from './setup.js?v=4';
 
+// Profile and own record are asked for together (and, for a coach, the client list). S changes in one go, so a
+// screen already showing saved data never sees a half loaded person. S.teamReady settles when S.team is in.
+const ROLE = 'st_role'; // last role on this phone, only to skip a request a customer does not need
 export async function loadSession() {
   const u = await api.currentUser();
-  if (!u) { S.me = S.client = S.team = null; return null; }
+  if (!u) {
+    // still on the phone means the login could not be renewed, not that they signed out
+    if (api.storedUser()) throw new Error('Your sign in could not be renewed. Check your internet connection and try again.');
+    S.me = S.client = S.team = null; return null;
+  }
+  const record = api.getClientByUser(u.id);
+  record.catch(() => {});
+  let role = '';
+  try { role = localStorage.getItem(ROLE); } catch (e) { /* private mode */ }
+  if (role !== 'client' && /^#?\/?(home|clients|team)?$/.test(location.hash)) api.getClients().catch(() => {}); // the screen reports it
   const me = await api.getProfile(u.id);
   if (!me) throw new Error('You are signed in, but your profile was not found. Ask your coach to check your account.');
-  S.me = me; S.client = null; S.team = null;
+  try { localStorage.setItem(ROLE, me.role); } catch (e) { /* private mode */ }
+  let client = null;
   if (me.role === 'client') {
-    S.client = await api.getClientByUser(u.id);
-    if (!S.client) throw new Error('Your account is not linked to a coaching profile yet. Ask your coach for a new invite link.');
-  } else if (me.team_id) {
-    try { S.team = await api.getTeam(me.team_id); } catch (e) { console.warn(e); }
+    client = await record;
+    if (!client) throw new Error('Your account is not linked to a coaching profile yet. Ask your coach for a new invite link.');
+  } else {
+    try { const mine = await record; client = mine?.is_self ? mine : null; } catch (e) { console.warn(e); } // #/me asks again
   }
+  const team = me.role !== 'client' && me.team_id ? api.getTeam(me.team_id).catch((e) => { console.warn(e); return null; }) : null;
+  const same = S.me?.id === me.id;
+  S.me = me; S.client = client; S.team = same ? S.team : null;
+  S.teamReady = Promise.resolve(team).then((t) => { if (S.me?.id === me.id) S.team = t; });
   return me;
 }
 export const home = () => (isCoach() ? '#/home' : '#/today');
@@ -132,6 +149,7 @@ forms.coachjoin = async (form) => {
 
 let face = null; // {blob, url, error} while a new profile photo is not saved yet
 export async function profileView() {
+  await S.teamReady;
   const me = S.me;
   const pushRow = await pushSwitchRow();
   return { html: html`

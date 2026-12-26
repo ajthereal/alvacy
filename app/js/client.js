@@ -21,13 +21,12 @@ export async function safeUrls(paths) {
 }
 
 // =================== THE DAY (ticks and meals) ===================
-export const day = { cid: '', date: '', done: new Set(), posts: [], urls: {}, took: new Map(), open: new Set(), paint: null };
+export const day = { cid: '', date: '', done: new Set(), posts: [], took: new Map(), open: new Set(), paint: null };
 export async function loadDay(c) {
   const [rows, posts] = await Promise.all([api.getChecklist(c.id, today()), api.getPosts(c.id)]);
   if (day.cid !== c.id || day.date !== today()) Object.assign(day, { cid: c.id, date: today(), took: new Map(), open: new Set() });
   day.done = new Set(rows.filter((r) => r.done).map((r) => r.item));
   day.posts = posts.filter((p) => p.kind === 'meal' && dateOfIso(p.created_at) === today()).reverse();
-  day.urls = await safeUrls(day.posts.map((p) => p.photo_path));
 }
 export const setDayPaint = (fn) => { day.paint = fn; };
 function repaintDay() {
@@ -145,7 +144,7 @@ const toggle = (m, st, cls = '') => html`<button type="button" class="inline-lin
 function sentRow(m, post, c) {
   const p = post.plate;
   const guess = p ? ` App's guess: ${Math.round(p.protein)}% protein.` : plateJobs.get(post.id)?.state === 'failed' ? ' The app could not check this plate. Tap to try again.' : '';
-  return html`<div class="sent-row">${photoImg(day.urls[post.photo_path], SLOT[m.meal] + ' photo', 'sent-img')}
+  return html`<div class="sent-row">${photoImg('', SLOT[m.meal] + ' photo', 'sent-img', post.photo_path)}
     <a class="grow" href="#/post/${post.id}"><span class="row-t block">${c.is_self ? 'Logged' : 'Sent to your coach'}</span><span class="b-sub block">${fmtTime(post.created_at)}.${guess}</span></a>
     ${recent.post?.id === post.id ? html`<button type="button" class="inline-link danger" data-act="undoMeal" data-key="undo-meal">Undo</button>` : ''}</div>`;
 }
@@ -169,7 +168,7 @@ function momentCard(m, now, c) {
     return html`<section class="b-card moment done" aria-label="${m.title}, done"><div class="moment-row">
       <span class="done-mark">${CHECK}</span>
       <div class="grow"><span class="row-t block">${m.title}, all done</span><span class="b-sub block">${text.charAt(0).toUpperCase() + text.slice(1)}</span>${n ? toggle(m, st) : ''}</div>
-      ${day.took.has(m.id) ? takeButton(m.id, m.items) : st.post ? html`<a class="thumb-link" href="#/post/${st.post.id}">${photoImg(day.urls[st.post.photo_path], SLOT[m.meal] + ' photo', 'thumb')}</a>` : ''}</div>
+      ${day.took.has(m.id) ? takeButton(m.id, m.items) : st.post ? html`<a class="thumb-link" href="#/post/${st.post.id}">${photoImg('', SLOT[m.meal] + ' photo', 'thumb', st.post.photo_path)}</a>` : ''}</div>
       ${open ? productRows(m.items, m.notes) : ''}</section>`;
   }
   return html`<section class="b-card moment" aria-label="${m.title}"><div class="moment-row">
@@ -210,7 +209,7 @@ function todayPage() {
 }
 
 // =================== MEALS ===================
-export function mealGrid(posts, urls, reactions, comments, { byDay = true, skipDay = '' } = {}) {
+export function mealGrid(posts, reactions, comments, { byDay = true, skipDay = '' } = {}) {
   const groups = [];
   posts.forEach((p) => {
     const label = byDay ? dayLabel(p.created_at) : '';
@@ -223,14 +222,13 @@ export function mealGrid(posts, urls, reactions, comments, { byDay = true, skipD
     const kind = p.kind === 'meal' ? SLOT[p.slot] || 'Meal' : p.kind === 'weighin' ? 'Weigh-in' : 'Note';
     const note = stk ? reactionLabel(stk.kind) : n ? `${n} ${n > 1 ? 'replies' : 'reply'}` : fmtTime(p.created_at);
     return byDay
-      ? html`<a class="b-card meal-tile" href="#/post/${p.id}">${photoImg(urls[p.photo_path], `${kind} photo`, 'tile-img')}<span class="tile-t">${kind}</span><span class="tile-s">${note}</span></a>`
-      : html`<a class="own-tile" href="#/post/${p.id}">${photoImg(urls[p.photo_path], `${kind} photo`, 'tile-img')}<span>${dateOfIso(p.created_at) === today() ? 'Today' : daysBetween(dateOfIso(p.created_at), today()) < 7 ? fmtDow(dateOfIso(p.created_at)) : fmtDate(dateOfIso(p.created_at))} ${fmtTime(p.created_at)}</span></a>`;
+      ? html`<a class="b-card meal-tile" href="#/post/${p.id}">${photoImg('', `${kind} photo`, 'tile-img', p.photo_path)}<span class="tile-t">${kind}</span><span class="tile-s">${note}</span></a>`
+      : html`<a class="own-tile" href="#/post/${p.id}">${photoImg('', `${kind} photo`, 'tile-img', p.photo_path)}<span>${dateOfIso(p.created_at) === today() ? 'Today' : daysBetween(dateOfIso(p.created_at), today()) < 7 ? fmtDow(dateOfIso(p.created_at)) : fmtDate(dateOfIso(p.created_at))} ${fmtTime(p.created_at)}</span></a>`;
   })}</div>`);
 }
 export async function mealsView() {
   const c = S.client;
   const [posts, reactions, comments] = await Promise.all([api.getPosts(c.id), api.getReactions(c.id), api.getComments(c.id)]);
-  const urls = await safeUrls(posts.map((p) => p.photo_path));
   const [first, ...rest] = posts;
   const people = first ? await loadPeople([c.main_coach_id, ...comments.filter((x) => x.post_id === first.id).map((x) => x.author_id), ...reactions.filter((x) => x.post_id === first.id).map((x) => x.author_id)]) : {};
   const kind = first && (first.kind === 'meal' ? SLOT[first.slot] || 'Meal' : first.kind === 'weighin' ? 'Weigh-in' : 'Note');
@@ -238,10 +236,10 @@ export async function mealsView() {
     <h1 class="b-display">Your <em>meals</em>.</h1>
     ${hasMealDraft() ? html`<button type="button" class="b-btn" data-act="mealResume">Finish your meal post</button>` : ''}
     ${first ? html`<article class="b-card meal-card latest">
-      ${first.photo_path ? html`<div class="meal-photo"><a href="#/post/${first.id}">${photoImg(urls[first.photo_path], kind + ' photo')}</a>${stickerBadge(reactions, first)}</div>` : ''}
+      ${first.photo_path ? html`<div class="meal-photo"><a href="#/post/${first.id}">${photoImg('', kind + ' photo', '', first.photo_path)}</a>${stickerBadge(reactions, first)}</div>` : ''}
       <div class="meal-body"><div><h2 class="row-t">${kind}</h2><p class="b-sub">${dayLabel(first.created_at)}, ${fmtTime(first.created_at)}</p>${first.caption ? html`<p class="b-label">${first.caption}</p>` : ''}</div>
         ${mealThread(first, { client: c, comments, reactions, people })}</div></article>
-      ${mealGrid(rest, urls, reactions, comments)}`
+      ${mealGrid(rest, reactions, comments)}`
       : html`<div class="b-card pad stack-sm empty"><p class="row-t">No meals yet.</p><p class="b-sub">Photograph your next plate. Your coach replies here.</p>${hasMealDraft() ? '' : mealButton('', 'Photograph a meal')}</div>`}`, opts: { tab: 'meals' } };
 }
 

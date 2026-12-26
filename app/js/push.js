@@ -13,7 +13,7 @@ const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { r
 
 export async function registerSW() {
   if (api.MOCK || !('serviceWorker' in navigator)) return;
-  try { await navigator.serviceWorker.register('sw.js', { scope: './' }); }
+  try { await navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }); }
   catch (e) { console.error('Service worker failed:', e); }
 }
 
@@ -58,6 +58,13 @@ export async function dropThisDevice() {
   try { if (!api.MOCK) await disablePush(); } catch (e) { console.warn('Could not remove this phone from notifications:', e); }
 }
 
+// A saved screen never waits for the server here (only a phone with notifications set up has to ask it): after
+// a moment the answer is null, and the refresh brings the real one.
+export function quickPushState() {
+  const state = pushState();
+  return api.isSaved() ? Promise.race([state, new Promise((resolve) => setTimeout(() => resolve(null), 150))]) : state;
+}
+
 // A dismissed card comes back after 7 days, at most 3 times.
 function dismissed() {
   const v = ls.get(DISMISS); if (!v) return { n: 0, at: 0 };
@@ -69,8 +76,8 @@ const hidden = () => { const d = dismissed(); return d.n > 3 || (d.n > 0 && Date
 // The prompt card. Returns '' when nothing should be shown.
 export async function pushCard() {
   if (hidden()) return '';
-  let st; try { st = await pushState(); } catch (e) { console.warn(e); return ''; }
-  if (st.on || st.kind === 'unsupported' || st.kind === 'blocked') return '';
+  let st; try { st = await quickPushState(); } catch (e) { console.warn(e); return ''; }
+  if (!st || st.on || st.kind === 'unsupported' || st.kind === 'blocked') return '';
   const body = st.kind === 'ios-hint'
     ? html`<p class="b-sub">On iPhone this only works after you add the app to your Home Screen. Tap Share, then Add to Home Screen, and open the app from there.</p><div class="two"><button class="b-btn ghost" data-act="pushDismiss">Got it</button></div>`
     : html`<div class="two"><button class="b-btn" data-act="pushOn">Turn on</button><button class="b-btn ghost" data-act="pushDismiss">Not now</button></div>`;

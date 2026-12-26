@@ -2,10 +2,11 @@
    a coach's shared own record is read only), daily plan route and the monitoring sheet.
    The review flow lives in review.js, the Team tab in team.js, challenge pack and lifestyle in extras.js.
    Exports homeView clientsView newClientView clientView({id, tab}) planView sheetView loadCoach loadFaces
-   coachable(client) weekday(day) */
+   coachable(client) weekday(day)
+   Home and Clients paint as soon as the rows are in; shell.hydrate() adds the photos afterwards. */
 import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, addMonths, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=4';
 import * as api from './api.js?v=4';
-import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty } from './shell.js?v=4';
+import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty, hydrate } from './shell.js?v=4';
 import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode, isLifestyle, LIFE, lifeOn, lifePlan } from './plan.js?v=4';
 import { photoImg, sheetTable, SLOT } from './shared.js?v=4';
 import { pushCard } from './push.js?v=4';
@@ -40,7 +41,6 @@ export async function loadFaces(clients) {
   const out = {};
   try {
     const list = await api.getProfiles(clients.map((c) => c.user_id).filter(Boolean));
-    await api.faceUrls(list);
     const by = new Map(list.map((p) => [p.id, p]));
     clients.forEach((c) => { if (by.has(c.user_id)) out[c.id] = by.get(c.user_id); });
   } catch (e) { console.warn(e); }
@@ -60,7 +60,7 @@ actions.noPhone = () => toast('There is no phone number for this client yet. Add
 const sent = new Map();   // post id -> {post, client, index, kind: 'reaction' | 'comment', id, sticker, what}
 const lines = new Map();  // post id -> unsent line
 const sending = new Set();
-let home = null;          // {meals, needs, d, faces, urls, pc, ownPosts, all}
+let home = null;          // {meals, needs, d, faces, pc, ownPosts, all, open}
 window.addEventListener('hashchange', () => { if (location.hash !== '#/home') { sent.clear(); home = null; } });
 
 function mealWhen(post) {
@@ -78,7 +78,7 @@ function mealCard({ client: c, post }) {
   }
   const value = lines.get(post.id) || '';
   return html`<div class="b-card queue">
-    <div class="q-head"><a class="q-photo" href="#/post/${post.id}" aria-label="Open ${name}'s meal">${photoImg(home.urls[post.photo_path], name + '\'s meal', 'q-img')}</a>
+    <div class="q-head"><a class="q-photo" href="#/post/${post.id}" aria-label="Open ${name}'s meal">${photoImg('', name + '\'s meal', 'q-img', post.photo_path)}</a>
       <div class="grow"><a class="q-name" href="#/client/${c.id}">${c.full_name}</a><span class="b-sub block">Day ${dayNumber(c)}, ${mealWhen(post)}</span>
         ${post.caption ? html`<span class="q-text block">${post.caption}</span>` : ''}
         ${post.plate?.tip ? html`<span class="q-text block">App's guess: ${post.plate.tip}</span>` : ''}</div></div>
@@ -142,7 +142,7 @@ function renderHome() {
     const aria = x.invite ? `Send the invite to ${c.full_name} again on WhatsApp` : `Nudge ${c.full_name} on WhatsApp`;
     const done = !x.invite && nudged()[c.id] === today();
     return html`<div class="b-row"><a class="row-link" href="#/client/${c.id}">${face(c, faces)}${two(c.full_name, done ? 'Nudged today' : text)}</a>
-      ${href && done ? html`<a class="linkbtn again" href="${href}" target="_blank" rel="noopener" data-nudge="${c.id}" aria-label="Nudge ${c.full_name} again on WhatsApp">Nudge again</a>`
+      ${x.invite && !c.invite_token ? html`<button type="button" class="b-btn ghost small auto" disabled>${label}</button>` : href && done ? html`<a class="linkbtn again" href="${href}" target="_blank" rel="noopener" data-nudge="${c.id}" aria-label="Nudge ${c.full_name} again on WhatsApp">Nudge again</a>`
     : href ? html`<a class="b-btn ghost small auto" href="${href}" target="_blank" rel="noopener" aria-label="${aria}" ${x.invite ? '' : raw(`data-nudge="${esc(c.id)}"`)}>${label}</a>` : html`<button type="button" class="b-btn ghost small auto" data-act="noPhone">${label}</button>`}</div>`;
   };
 
@@ -187,19 +187,17 @@ function ownCard() {
 
 const paintHome = () => {
   const main = document.getElementById('main');
-  if (S.route === '/home' && home && main) main.innerHTML = String(renderHome());
+  if (S.route === '/home' && home && main) { main.innerHTML = String(renderHome()); hydrate(); }
 };
 
+// profiles for every client are asked for together with the rest, not after it
+const allFaces = () => api.getClients().then(loadFaces);
 export async function homeView() {
-  const [d, pc] = await Promise.all([loadCoach(), pushCard()]);
+  const own = S.client ? api.getPosts(S.client.id, 12).catch((e) => { console.warn(e); return null; }) : null;
+  const [d, pc, faces, ownPosts] = await Promise.all([loadCoach(), pushCard(), allFaces(), own]);
   const mineClients = d.clients.filter((c) => d.mine.has(c.id));
   const needs = computeNeeds({ ...d, clients: mineClients }, S.me);
-  const faces = await loadFaces(mineClients);
-  let urls = {};
-  try { urls = await api.signedUrls([...needs.meals.map((m) => m.post.photo_path), ...[...sent.values()].map((s) => s.post.photo_path)]); } catch (e) { toast(errMsg(e), 'error'); }
-  let ownPosts = null;
-  if (S.client) { try { ownPosts = await api.getPosts(S.client.id, 12); } catch (e) { console.warn(e); } }
-  home = { meals: needs.meals, needs, d, faces, urls, pc, ownPosts, all: home?.all || false, open: home?.open || new Set() };
+  home = { meals: needs.meals, needs, d, faces, pc, ownPosts, all: home?.all || false, open: home?.open || new Set() };
   return { html: renderHome(), opts: { tab: 'home' } };
 }
 actions.nyMore = (el) => { home.open.add(el.dataset.client); paintHome(); };
@@ -262,11 +260,11 @@ function statusLine(c, rs) {
   return `${day}, ${Math.abs(change).toFixed(1)} kg ${change < 0 ? 'down' : 'up'}`;
 }
 export async function clientsView() {
-  const d = await loadCoach();
+  const [d, faces] = await Promise.all([loadCoach(), allFaces(), S.teamReady]);
   const leader = S.team?.leader_id === S.me.id;
   if (!leader) cl.scope = 'mine';
   const list = d.clients.filter((c) => cl.scope === 'all' || d.mine.has(c.id));
-  const [faces, coaches] = await Promise.all([loadFaces(list), cl.scope === 'all' ? api.getTeamCoaches(S.me.team_id).catch((e) => { console.warn(e); return []; }) : []]);
+  const coaches = cl.scope === 'all' ? await api.getTeamCoaches(S.me.team_id).catch((e) => { console.warn(e); return []; }) : [];
   const coachOf = new Map(coaches.map((p) => [p.id, p.id === S.me.id ? 'You' : coachName(p.full_name)]));
   const items = list.map((c) => {
     const rs = d.reviews.filter((r) => r.client_id === c.id);
