@@ -2,120 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- alvacy.com/playpianoquest: storybook page for families and piano teachers. Hand-written, not in scripts/build.py PAGES. Built from scripts/playpianoquest-site (npm run build there, then copy app.js here). The game itself lives in ajthereal/piano-quest; its share cards and QR code point to this address. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- alvacy.com/playpianoquest: page for piano teachers and families. Hand-written, not in scripts/build.py PAGES. The game itself lives in ajthereal/piano-quest. -->
-<title>Piano Quest: a free sight reading game for piano students</title>
-<meta name="description" content="Students read a new line of music, play it on a real piano, and the notes become magic. Free, no account, no ads. With a free guide for piano teachers.">
+<title>Piano Quest · Sight reading, disguised as an adventure</title>
+<meta name="claude:search" content="A scroll-driven 3D storybook website for Piano Quest, a free pixel-art piano game for kids. As you scroll, a cloth-bound pop-up book opens, the game's painted lands rise from the pages, a little battle plays inside, the layers pull apart to show what children learn, and pages turn through eight lands. Warm paper look with a piano keyboard along the bottom; a landing page for parents and piano teachers.">
+<meta name="description" content="A free piano game for kids. Your child reads real notes on a real staff, and every right note casts a spell. Plays with a real piano, a digital piano or the keys on screen.">
 <link rel="canonical" href="https://alvacy.com/playpianoquest/">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<meta name="theme-color" content="#2c3a82">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Piano Quest">
-<meta property="og:title" content="Piano Quest: your real piano casts the spells">
-<meta property="og:description" content="A free sight reading game for piano students. No account, no ads.">
+<meta property="og:title" content="Piano Quest · Sight reading, disguised as an adventure">
+<meta property="og:description" content="A free piano game for kids. Every right note casts a spell.">
 <meta property="og:url" content="https://alvacy.com/playpianoquest/">
-<meta property="og:image" content="https://alvacy.com/playpianoquest/img/og.png">
+<meta property="og:image" content="https://alvacy.com/playpianoquest/assets/promo/poster_wide_1920x1080.png">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-@font-face{font-family:Quest;src:url(img/jersey-15-latin-400-normal.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Nunito;font-weight:400 700;src:url(img/nunito-latin-600-normal.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Nunito;font-weight:800;src:url(img/nunito-latin-800-normal.woff2) format('woff2');font-display:swap}
-*{box-sizing:border-box}
-body{margin:0;background:#17122b;color:#f7f1ff;font:600 1.06rem/1.55 Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-a{color:#ffcf5c}
-h1,h2{font-family:Quest,monospace;font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
-h2{font-size:2.1rem;color:#ffcf5c}
-p{margin:0}
-.px{image-rendering:pixelated}
-.hero{position:relative;min-height:min(680px,96svh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:32px 24px 24px;background:#2c3a82 url(img/hero.png) center bottom/cover;image-rendering:pixelated}
-.hero .logo{width:min(290px,72vw);height:auto}
-.hero h1{margin-top:14px;max-width:11em;font-size:clamp(2.5rem,10vw,3.6rem);color:#fff;text-shadow:0 3px 0 #17122b,0 0 14px #17122b88}
-.cta{display:grid;gap:10px;justify-items:center;width:100%}
-.btn{display:block;width:100%;max-width:420px;padding:14px;text-align:center;text-decoration:none;font:400 1.75rem/1.1 Quest,monospace;border:4px solid #17122b}
-.btn:active{transform:translateY(2px)}
-.btn:focus-visible{outline:4px solid #7fe3ff;outline-offset:3px}
-.gold{background:#ffcf5c;color:#2d1450;box-shadow:inset 0 -6px 0 #b9771a,inset 0 3px 0 #ffe9a8}
-.green{background:#1f6f3d;color:#fff;box-shadow:inset 0 -5px 0 #124a27}
-.tag{background:#17122b;padding:3px 10px;font-size:.95rem}
-main{max-width:1060px;margin:0 auto;padding:56px 24px 0;display:grid;gap:64px}
-section{display:grid;gap:16px}
-.shot{width:100%;height:auto;display:block;border:3px solid #f3e3b3}
-.paper{background:#fbf5e4;color:#2b2140;padding:28px 22px;border:4px solid #b9771a}
-.paper h2{color:#7a4708}
-.paper .btn{margin-top:6px}
-.small{font-size:.95rem}
-ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px}
-.cards img{width:100%;height:auto;display:block;border:3px solid #f3e3b3}
-.me{display:grid;gap:18px}
-.me img{width:100%;max-width:460px;height:auto;display:block;border:4px solid #ffcf5c}
-footer{margin-top:64px;padding:22px 24px calc(28px + env(safe-area-inset-bottom));text-align:center;color:#b9aee0;font-size:.95rem}
-@media (min-width:820px){
- .hero{min-height:720px;background-image:url(img/hero-wide.png);background-position:center bottom}.hero .logo{width:400px}.hero h1{max-width:none}
- .two{grid-template-columns:1.15fr 1fr;align-items:center;column-gap:44px}
- .two>.shot,.two>.cards{grid-row:1/span 3}
- .two>h2{align-self:end}.two>p{align-self:start}
- .flip>.shot{order:2;grid-column:2}
- .flip{grid-template-columns:1fr 1.15fr}.flip>h2,.flip>p{grid-column:1}
- .me{grid-template-columns:400px 1fr;align-items:center;column-gap:44px}
- .paper{padding:36px 40px}
-}
-</style>
+<meta name="theme-color" content="#f2eadb">
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
-<header class="hero">
- <div>
-  <img class="logo px" src="img/logo.png" width="900" height="330" alt="Piano Quest">
-  <h1>Sight reading that feels like a game</h1>
- </div>
- <div class="cta">
-  <a class="btn gold" href="https://ajthereal.github.io/piano-quest/" data-goatcounter-click="pianoquest-play-top">Play free</a>
-  <p class="tag">Best in Safari on an iPad. No account, no ads.</p>
- </div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header class="bar" id="bar">
+  <img src="assets/ui/logo_small.png" alt="Piano Quest" class="bar-logo">
+  <a class="pill small" data-play href="#">Play free</a>
 </header>
+
+<div class="loading" id="loading"><span>Opening the book…</span></div>
+<p class="fail" id="fail" hidden></p>
+
 <main>
- <section class="two">
-  <img class="shot" src="img/battle.jpg" width="1100" height="825" alt="A battle in the game: a line of music, a bard and a monster">
-  <h2>They read, then play it on a real piano</h2>
-  <p>Each battle shows a short line your student has never seen. The game listens through the microphone, and right notes become magic. The lines are new every time, so nobody can play from memory.</p>
- </section>
- <section class="two flip">
-  <img class="shot" src="img/progress.jpg" width="1100" height="825" loading="lazy" alt="The progress page: reading level, minutes played and tricky notes">
-  <h2>You see what to work on next</h2>
-  <p>Reading level, minutes played, each hand, and the exact notes that still slip. Families can send you this page before the lesson.</p>
- </section>
- <section class="paper" id="guide">
-  <h2>Free guide for teachers</h2>
-  <p>The six levels and the keys in each, a five-minute plan for the days between lessons, and what the game can't teach.</p>
-  <a class="btn green" href="https://wa.me/628170241185?text=Hi%20AJ%2C%20I%27m%20a%20piano%20teacher.%20Can%20I%20have%20the%20Piano%20Quest%20guide%3F%20I%20teach%20in%20(city)%20and%20have%20about%20(number)%20students." data-goatcounter-click="pianoquest-guide">Get it on WhatsApp</a>
-  <p class="small">It opens a chat with me. I'll use your number to send the guide, ask how it went, and tell you when something new is in the game.</p>
- </section>
- <section>
-  <h2>Put it on the Home Screen first</h2>
-  <p>On an iPad or iPhone this keeps your student's progress safe. In Safari it can be erased after a week without playing.</p>
-  <ol>
-   <li>Open the game in Safari and tap Share. On some iPhones it is behind the three dots.</li>
-   <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-   <li>Open the game from the new icon and make a bard there.</li>
-  </ol>
- </section>
- <section class="two">
-  <div class="cards"><img src="img/card-small.jpg" width="540" height="960" loading="lazy" alt="A card that says: I freed the Static Slime!"><img src="img/card-riddle.jpg" width="540" height="960" loading="lazy" alt="A card that asks: can you read this before it attacks?"></div>
-  <h2>Something to show after a good battle</h2>
-  <p>After a win, students can share a picture for their story, or send friends a line to read. No name is ever on it. Tag <a href="https://instagram.com/playpianoquest">@playpianoquest</a> so I can see it.</p>
- </section>
- <section class="me">
-  <img src="img/aj-piano.jpg" width="1000" height="1333" loading="lazy" alt="AJ and his two children next to a grand piano">
-  <div style="display:grid;gap:12px">
-   <h2>I made this for my own kids</h2>
-   <p>I'm AJ. I studied music in Singapore, worked as a keyboardist, and used to make video games. My kids needed sight reading practice, so I put the two together. If something confuses your students, tell me and I'll fix it.</p>
-   <p><a href="https://instagram.com/ajjonathanong">@ajjonathanong</a></p>
-  </div>
- </section>
- <a class="btn gold" style="margin:0 auto" href="https://ajthereal.github.io/piano-quest/" data-goatcounter-click="pianoquest-play-bottom">Play free</a>
+  <section class="ch" data-ch="hero" data-len="230">
+    <div class="copy">
+      <p class="eyebrow">A free piano game for kids</p>
+      <h1>Sight reading, <em>disguised</em> as an adventure.</h1>
+      <p class="lede">Your child reads real notes on a real staff. Every right note casts a spell against the Noise King, who stole all the music.</p>
+      <div class="cta"><a class="pill" data-play href="#">Play free</a><span class="fine">In Safari on iPhone, iPad or a computer. Nothing to download.</span></div>
+      <p class="hint" id="hint">Scroll to open the book</p>
+    </div>
+  </section>
+
+  <section class="ch" data-ch="play" data-len="260">
+    <div class="copy">
+      <p class="eyebrow">How it plays</p>
+      <h2>Every right note <em>casts a spell.</em></h2>
+      <p class="lede">The game shows a short line of music. Your child plays it on the piano in time with the band, and the notes fly at the monster. Miss one, and the monster laughs.</p>
+    </div>
+  </section>
+
+  <section class="ch" data-ch="layers" data-len="260">
+    <div class="copy">
+      <p class="eyebrow">What it trains</p>
+      <h2>Real music skills, <em>layer by layer.</em></h2>
+      <p class="lede">Under the story sits a proper reading course. New lines of music are written while they play, so they read the notes instead of remembering them.</p>
+      <ul class="sr">
+        <li>Reads real notes on the staff</li><li>Plays in time with a band</li><li>Right hand, left hand, then both</li><li>Six reading levels, at their own pace</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ch" data-ch="lands" data-len="560">
+    <div class="copy">
+      <p class="eyebrow">Eight lands · <span id="landNo">1</span> of 8</p>
+      <h2>Eight lands, each with <em>its own music.</em></h2>
+      <ol class="lands" id="lands">
+        <li class="on"><b>Melody Meadow</b><span>Classical. The first five notes, one hand at a time.</span></li>
+        <li><b>Bamboo Isles</b><span>Japanese-inspired. New hand positions and eighth notes.</span></li>
+        <li><b>Neon Alley</b><span>Jazz. A whole octave, and swing.</span></li>
+        <li><b>Carnival Coast</b><span>Latin. Minor keys, dots and rests.</span></li>
+        <li><b>Volcano Stage</b><span>Rock. Reading ahead while you play.</span></li>
+        <li><b>Frost Cathedral</b><span>Baroque. Both hands together, slowly.</span></li>
+        <li><b>Starlight Arcade</b><span>Chiptune. Both hands, and the left hand moves.</span></li>
+        <li><b>Noise King's Castle</b><span>Orchestra and choir. Everything at once.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ch" data-ch="piano" data-len="170">
+    <div class="copy">
+      <p class="eyebrow">Any piano</p>
+      <h2>Play on the piano <em>you already have.</em></h2>
+      <div class="ways">
+        <div class="way"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg><strong>Real piano</strong>It listens through the microphone.</div>
+        <div class="way"><svg viewBox="0 0 24 24"><path d="M7 3v5M17 3v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v3"/></svg><strong>Digital piano</strong>Plug in a cable for the most exact timing.</div>
+        <div class="way"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12v7M11 12v7M15 12v7M3 12h18"/></svg><strong>No piano</strong>Tap the keys on the screen.</div>
+      </div>
+      <p class="fine">About five minutes a day is plenty. The cable works in Chrome or Edge on a computer.</p>
+    </div>
+  </section>
+
+  <section class="ch" data-ch="aj" data-len="200">
+    <div class="copy">
+      <p class="eyebrow">From a dad who plays</p>
+      <h2>Made at home, <em>for my own kids.</em></h2>
+      <div class="note">
+        <p class="note-h">Hi, I'm AJ.</p>
+        <p>I studied music and I play keyboard professionally. I made Piano Quest for my own children, so reading music would feel like a game. Now it's free for every family.</p>
+        <p class="sig">AJ</p>
+      </div>
+      <div class="teach">
+        <strong>For piano teachers</strong>
+        <p>It's free for your students too. A progress page shows which notes they read well and which are tricky. It's practice beside your lessons, not a replacement for them.</p>
+        <p><a href="https://wa.me/628170241185?text=Hi%20AJ%2C%20I%27m%20a%20piano%20teacher.%20Can%20I%20have%20the%20Piano%20Quest%20guide%3F%20I%20teach%20in%20(city)%20and%20have%20about%20(number)%20students." rel="noopener">Get the free teacher guide on WhatsApp</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" data-ch="end" data-len="200">
+    <div class="copy">
+      <p class="eyebrow">Ready when they are</p>
+      <h2>The Noise King <em>is waiting.</em></h2>
+      <p class="lede">Free. No ads. No sign-up. Their progress stays on your device.</p>
+      <div class="cta"><a class="pill big" data-play href="#">Play free</a></div>
+      <p class="fine follow">Follow along on Instagram at <a href="https://www.instagram.com/playpianoquest/" rel="noopener">@playpianoquest</a></p>
+      <p class="fine foot"><a data-game="privacy.html" href="#">Privacy</a> · <a data-game="credits.html" href="#">Credits</a></p>
+    </div>
+  </section>
 </main>
-<footer>The sound from the microphone stays on the student's device.</footer>
-<script data-goatcounter="https://alvacy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
+<div class="keys" id="keys" aria-hidden="true"></div>
+<script type="module" src="app.js?v=1"></script>
 </body>
 </html>

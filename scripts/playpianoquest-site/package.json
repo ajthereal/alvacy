@@ -1,0 +1,11 @@
+{
+  "name": "piano-quest-site",
+  "private": true,
+  "description": "The Piano Quest storybook website (separate from the game). npm install, then npm run build.",
+  "scripts": {
+    "assets": "node build-assets.mjs",
+    "build": "node build-assets.mjs && esbuild src/main.js --bundle --minify --format=esm --target=safari15 --outfile=app.js",
+    "start": "python3 -m http.server 8140"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "^0.183.0" }
+}
