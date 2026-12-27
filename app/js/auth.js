@@ -1,9 +1,9 @@
 /* auth.js - login, invite join, coach sign-up, profile/settings, and loading the signed-in session. */
-import { html, raw, busy, formError, toast, errMsg, resizeImage, waLink, coachName } from './util.js?v=4';
-import * as api from './api.js?v=4';
-import { S, actions, inputs, forms, isCoach, navigate, lede, back, avatar, sheet, reroute, rememberedCoach, setDirty } from './shell.js?v=4';
-import { pushSwitchRow, dropThisDevice } from './push.js?v=4';
-import { inAppBrowser, inAppCard } from './setup.js?v=4';
+import { html, raw, busy, formError, toast, errMsg, resizeImage, waLink, coachName } from './util.js?v=5';
+import * as api from './api.js?v=5';
+import { S, actions, inputs, forms, isCoach, navigate, lede, back, avatar, sheet, reroute, rememberedCoach, setDirty } from './shell.js?v=5';
+import { pushSwitchRow, dropThisDevice } from './push.js?v=5';
+import { inAppBrowser, inAppCard } from './setup.js?v=5';
 
 // Profile and own record are asked for together (and, for a coach, the client list). S changes in one go, so a
 // screen already showing saved data never sees a half loaded person. S.teamReady settles when S.team is in.
