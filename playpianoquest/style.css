@@ -94,3 +94,12 @@ em{color:var(--rust)}
 @media (prefers-reduced-motion:reduce){
   .copy,.lands li,.bar,#stage{transition:none}
 }
+/* No 3D (WebGL missing or pictures failed): a plain page with every chapter visible */
+.flat .ch{height:auto!important;padding:20px 0}
+.flat .copy{position:static;opacity:1;transform:none;pointer-events:auto;width:auto;max-width:600px;margin:0 auto;padding:0 22px}
+.flat .lands{height:auto}
+.flat .lands li{position:static;opacity:1;transform:none;margin-bottom:12px}
+.flat .hint,.flat .keys,.flat #labels{display:none}
+.flat .poster{position:static;display:block;margin:calc(var(--top) + 8px) auto 0;transform:rotate(-2deg);width:min(80vw,420px)}
+.flat .fail{position:static;margin:18px max(22px,calc(50% - 278px)) 8px}
+.flat main{padding-bottom:48px}

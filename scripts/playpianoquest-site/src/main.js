@@ -56,8 +56,11 @@ function load(url) {
 }
 function fail(msg) {
   const f = $('#fail'); f.textContent = msg; f.hidden = false;
-  if (!$('.poster')) document.body.insertAdjacentHTML('beforeend', `<img class="poster" src="${A}promo/poster_1080x1350.png" alt="Piano Quest: the bard and the Noise King">`);
+  if (!$('.poster')) f.insertAdjacentHTML('beforebegin', `<img class="poster" src="${A}promo/poster_1080x1350.png" alt="Piano Quest: the bard and the Noise King">`);
   $('#stage').style.display = 'none';
+  // Without the book, the page becomes a plain scrolling page so every word and button shows.
+  document.body.classList.add('flat');
+  secs.forEach(s => { s.style.height = ''; });
 }
 
 let renderer;
