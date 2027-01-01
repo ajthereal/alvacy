@@ -15,8 +15,8 @@
    chip(label, cls)  lede(first, rest)  esc
    rememberCoach(profile)  rememberedCoach() -> {name, phone} | null   (for the sign-in help)
    Built-in actions: reload, goto (data-to), copy (data-text), sheetClose */
-import { html, str, esc, icon, initials, raw, toast, errMsg } from './util.js?v=5';
-import * as api from './api.js?v=5';
+import { html, str, esc, icon, initials, raw, toast, errMsg } from './util.js?v=6';
+import * as api from './api.js?v=6';
 
 export const S = { me: null, client: null, team: null, teamReady: null, nav: 0, route: '', prev: '', keepScroll: false, dirty: new Set(), typed: false, html: '' };
 export const actions = {};

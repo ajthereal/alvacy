@@ -1,13 +1,13 @@
 /* me.js - the coach's own day, numbers, meals and start screen. It shares log.js and the customer pieces in client.js. */
-import { html, icon, raw, num, fmtNum, fmtDelta, fmtDateY, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=5';
-import * as api from './api.js?v=5';
-import { S, actions, inputs, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=5';
-import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series, OMRON, TAPE } from './plan.js?v=5';
-import { photoImg, SLOT } from './shared.js?v=5';
-import { sticker, trail } from './art.js?v=5';
-import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, chev } from './client.js?v=5';
-import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=5';
-import { enablePush, pushState, quickPushState } from './push.js?v=5';
+import { html, icon, raw, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, today, dayNumber, daysBetween, errMsg, toast, busy } from './util.js?v=6';
+import * as api from './api.js?v=6';
+import { S, actions, inputs, forms, navigate, reroute, back, confirmSheet } from './shell.js?v=6';
+import { planMode, isLifestyle, hasShake, lifeOn, LIFE, doneReviews, series, OMRON, TAPE } from './plan.js?v=6';
+import { photoImg, SLOT } from './shared.js?v=6';
+import { sticker, trail } from './art.js?v=6';
+import { loadDay, day, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, chev } from './client.js?v=6';
+import { mealButton, hasMealDraft, recent, offlineNote, setFieldError } from './log.js?v=6';
+import { enablePush, pushState, quickPushState } from './push.js?v=6';
 
 const isLeader = () => S.team?.leader_id === S.me.id;
 const shared = () => !!S.client?.share_with_leader && !isLeader();
@@ -95,21 +95,32 @@ actions.meRemind = (el) => saveSwitch(el, async (on) => {
 // ---------- My numbers ----------
 // [field, label, is going down good (null: neither way)]
 const unit = (s) => (s.unit ? `${s.label}, ${s.unit}` : s.label);
+// each percent is followed by the same thing in kg
+const KG_ROW = { body_fat: ['fat_kg', 'Body fat, kg', true], muscle: ['muscle_kg', 'Skeletal muscle, kg', false] };
 const GROUPS = [
-  ['Omron', [...OMRON.map((o) => [o.f, unit(o), o.f === 'muscle' ? false : o.f === 'bmr' ? null : true]), ['antioxidant', 'Antioxidant score', false]]],
+  ['Omron', [...OMRON.flatMap((o) => [[o.f, unit(o), o.f === 'muscle' ? false : o.f === 'bmr' ? null : true], ...(KG_ROW[o.f] ? [KG_ROW[o.f]] : [])]), ['antioxidant', 'Antioxidant score', false]]],
   ['Tape', TAPE.map((t) => [t.f, unit(t), true])],
 ];
 const BODY = ['front', 'back', 'left', 'right'];
-function spark(vals) {
-  const lo = Math.min(...vals), r = Math.max(...vals) - lo || 1;
-  const pts = vals.map((v, i) => [vals.length === 1 ? 50 : 4 + i * (92 / (vals.length - 1)), 30 - ((v - lo) / r) * 24]);
-  const end = pts[pts.length - 1];
-  return raw(`<svg class="spark" viewBox="0 0 100 36" aria-hidden="true"><path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="#172554" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="3.6" fill="#EA580C"/></svg>`);
+// drawn 1:1 in CSS px: values along the top, dates along the bottom, the line between them
+function spark(s) {
+  const pts = s.length > 8 ? [s[0], ...s.slice(-7)] : s; // always the true first, which the change counts from
+  const a = pts[0], b = pts[pts.length - 1], one = pts.length === 1;
+  const vs = pts.map((p) => p.v); const lo = Math.min(...vs), r = Math.max(...vs) - lo;
+  const xy = pts.map((p, i) => [one ? 66 : 5 + i * (122 / (pts.length - 1)), r ? 42 - ((p.v - lo) / r) * 22 : 31]);
+  const start = xy[0], end = xy[xy.length - 1];
+  const when = (p) => (p.date === today() ? 'Today' : fmtDate(p.date));
+  const said = (p) => `${fmtNum(p.v)} ${p.date === today() ? 'today' : 'on ' + fmtDate(p.date)}`;
+  const text = (x, y, anchor, t, cls) => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${t}</text>`;
+  const labels = one ? text(66, 12, 'middle', fmtNum(a.v), 'v') + text(66, 59, 'middle', when(a), 'd')
+    : text(0, 12, 'start', fmtNum(a.v), 'v') + text(132, 12, 'end', fmtNum(b.v), 'v')
+      + (a.date === b.date ? text(66, 59, 'middle', when(a), 'd') : text(0, 59, 'start', when(a), 'd') + text(132, 59, 'end', when(b), 'd'));
+  return raw(`<svg class="spark" viewBox="0 0 132 62" role="img" aria-label="${one ? said(a) : `From ${said(a)} to ${said(b)}`}"><path d="${xy.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="#172554" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${one ? '' : `<circle cx="${start[0]}" cy="${start[1].toFixed(1)}" r="2.6" fill="#172554"/>`}<circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="3.6" fill="#EA580C"/>${labels}</svg>`);
 }
 function sparkRow([, label, down], s) {
   const d = s.length > 1 ? Math.round((s[s.length - 1].v - s[0].v) * 10) / 10 : null;
   const good = d === null || d === 0 || (down !== null && (down ? d < 0 : d > 0));
-  return html`<li class="b-row spark-row"><span class="grow"><span class="b-sub block">${label}</span><span class="spark-v">${fmtNum(s[s.length - 1].v)}</span></span>${spark(s.slice(-8).map((p) => p.v))}<span class="spark-d ${good ? '' : 'flat'}">${d === null ? '' : fmtDelta(d)}</span></li>`;
+  return html`<li class="b-row spark-row"><span class="grow"><span class="b-sub block">${label}</span><span class="spark-v">${fmtNum(s[s.length - 1].v)}</span></span>${spark(s)}<span class="spark-d ${good ? '' : 'flat'}">${d === null ? '' : fmtDelta(d)}</span></li>`;
 }
 // the newest reading that has body photos; they stay private even when numbers are shared
 async function photoBlock(reviews, loading) {

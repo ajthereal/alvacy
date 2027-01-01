@@ -138,7 +138,9 @@ p.agreed { margin-top: 4px; font: 400 21px/29px var(--serif); overflow-wrap: any
 /* me */
 .me-head .lock-line { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .lock-line .b-ic { width: 16px; height: 16px; }
-.spark { width: 100px; height: 36px; flex: none; }
+.spark { width: 132px; height: 62px; flex: none; }
+.spark .v { font-size: 12px; font-weight: 500; fill: #172554; }
+.spark .d { font-size: 11px; fill: #5B6478; }
 .spark-v { font: 400 24px/30px var(--serif); }
 .me-shot { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; background: var(--fill); font-size: 11px; }
 .spark-d { min-width: 44px; text-align: right; font-size: 13px; color: var(--teal-text); font-weight: 500; flex: none; }

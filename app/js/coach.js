@@ -4,15 +4,15 @@
    Exports homeView clientsView newClientView clientView({id, tab}) planView sheetView loadCoach loadFaces
    coachable(client) weekday(day)
    Home and Clients paint as soon as the rows are in; shell.hydrate() adds the photos afterwards. */
-import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, addMonths, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=5';
-import * as api from './api.js?v=5';
-import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty, hydrate } from './shell.js?v=5';
-import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode, isLifestyle, LIFE, lifeOn, lifePlan } from './plan.js?v=5';
-import { photoImg, sheetTable, SLOT } from './shared.js?v=5';
-import { pushCard } from './push.js?v=5';
-import { STICKERS, sticker } from './art.js?v=5';
-import { weekFor, weekGrid, weekDots } from './week.js?v=5';
-import { parseNum } from './checks.js?v=5';
+import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, fmtTime, fmtDow, dateOfIso, parseYmd, today, dayNumber, daysBetween, addDays, addMonths, waLink, firstName, coachName, errMsg, formError, icon } from './util.js?v=6';
+import * as api from './api.js?v=6';
+import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty, hydrate } from './shell.js?v=6';
+import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode, isLifestyle, LIFE, lifeOn, lifePlan } from './plan.js?v=6';
+import { photoImg, sheetTable, SLOT } from './shared.js?v=6';
+import { pushCard } from './push.js?v=6';
+import { STICKERS, sticker } from './art.js?v=6';
+import { weekFor, weekGrid, weekDots } from './week.js?v=6';
+import { parseNum } from './checks.js?v=6';
 
 const repaint = () => { closeSheet(); S.keepScroll = true; reroute(); };
 export const weekday = (day) => parseYmd(day).toLocaleDateString('en-GB', { weekday: 'long' });
@@ -386,13 +386,13 @@ function weightLine(reviews) {
 const byDate = (rs) => [...rs].sort((a, b) => (a.review_date + a.created_at).localeCompare(b.review_date + b.created_at));
 const nextPlanned = (rs) => byDate(rs).find((r) => r.status === 'planned');
 
-const NUMBERS = [['weight', 'Weight, kg', 1], ['body_fat', 'Body fat, %', 1], ['muscle', 'Muscle, %', 1], ['visceral', 'Visceral fat', 0], ['body_age', 'Body age', 0], ['navel', 'Waist, cm', 1]];
+const NUMBERS = [['weight', 'Weight, kg', 1], ['body_fat', 'Body fat, %', 1], ['fat_kg', 'Body fat, kg', 1], ['muscle', 'Muscle, %', 1], ['muscle_kg', 'Muscle, kg', 1], ['visceral', 'Visceral fat', 0], ['body_age', 'Body age', 0], ['navel', 'Waist, cm', 1]];
 function changeTable(reviews) {
   const rows = NUMBERS.map(([f, label, d]) => ({ f, label, d, ...firstLast(reviews, f) })).filter((r) => r.n);
   if (!rows.length) return '';
   return html`<div class="b-card">${rows.map((r) => {
     const ch = r.n > 1 ? Number((r.last - r.first).toFixed(r.d)) : null;
-    const worse = ch !== null && ch !== 0 && (r.f === 'muscle' ? ch < 0 : ch > 0);
+    const worse = ch !== null && ch !== 0 && (r.f === 'muscle' || r.f === 'muscle_kg' ? ch < 0 : ch > 0);
     return html`<div class="b-row num-line"><span class="grow">${r.label}</span><span class="big b-num">${fmtNum(r.last, r.d)}</span><span class="delta chg ${worse ? 'bad' : ''}">${ch === null ? '' : fmtDelta(ch, r.d)}</span></div>`;
   })}</div><p class="b-sub note-line">The latest number, and the change since the first one.</p>`;
 }

@@ -24,8 +24,8 @@
    Photos    getPhotos(clientId, reviewId?) getPhotosForClients(ids, kind?) insertPhoto(row | rows) uploadBlob(clientId, blob) -> path
              signedUrls(paths) -> {path: url}   photoUrl(path) sync, '' until signed
              removeReviewPhotos(reviewId, kind, keepPath?) -> {warning}  a review's photos of one kind, but keepPath */
-import { addDays, today, uuid, errMsg } from './util.js?v=5';
-import * as store from './saved.js?v=5';
+import { addDays, today, uuid, errMsg } from './util.js?v=6';
+import * as store from './saved.js?v=6';
 
 export const SUPABASE_URL = 'https://hcxebnkhpzhlaizfoske.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_h_3wQh0YGqAS0DfFIaoQVA_lsuruGj0';
@@ -39,10 +39,10 @@ let mockApi = null;
 export async function initBackend() {
   try {
     if (MOCK) {
-      mockApi = await import('./mock.js?v=5');
+      mockApi = await import('./mock.js?v=6');
       sb = mockApi.createMock();
     } else {
-      const { createClient } = await import('../vendor/supabase.js?v=5');
+      const { createClient } = await import('../vendor/supabase.js?v=6');
       sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     }
   } catch (e) {

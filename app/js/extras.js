@@ -1,10 +1,10 @@
 /* extras.js - coach screens added later: the Nu Skin challenge pack (compare day 0 with the latest review and
    build a ZIP in the browser) and the Day 90 lifestyle step. */
-import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, today, dayNumber, daysBetween, addMonths, addDays, firstName, errMsg, esc, icon } from './util.js?v=5';
-import * as api from './api.js?v=5';
-import { coachable } from './coach.js?v=5';
-import { S, actions, inputs, back, lede, chip, navigate, reroute } from './shell.js?v=5';
-import { OMRON, TAPE, coachDone, rawReorder, lifePlan } from './plan.js?v=5';
+import { html, raw, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, today, dayNumber, daysBetween, addMonths, addDays, firstName, errMsg, esc, icon } from './util.js?v=6';
+import * as api from './api.js?v=6';
+import { coachable } from './coach.js?v=6';
+import { S, actions, inputs, back, lede, chip, navigate, reroute } from './shell.js?v=6';
+import { OMRON, TAPE, coachDone, rawReorder, lifePlan } from './plan.js?v=6';
 
 export function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);

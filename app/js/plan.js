@@ -5,10 +5,11 @@
    LIFE [[planKey, name, dose]]  lifeOn(client, planKey)  lifePlan(client) -> the six booleans  hasShake(client)
      The lifestyle checklist (Breakfast, Lunch, Dinner) has only the products switched on; its item keys are the 90-day ones.
    rawReorder shownReorder KIND_LABEL doneReviews coachDone autoKind reviewLabel previousValues(reviews, beforeId)
-   OMRON TAPE FIELDS buildSheet METRICS series firstLast lineChart
+   OMRON TAPE FIELDS KG reading buildSheet METRICS series firstLast lineChart
+   reading(review, field) also takes the derived KG fields (fat_kg, muscle_kg): weight x percent, 1 decimal.
    computeNeeds(data, me) -> {review, meals:[{client, post}], quiet:[{client, text, tag, gap, invite}], answer, stalled, reorder, close, lifeReorder}
      data: {clients, reviews, posts, comments, reactions, helpers?, ticks?} (never pass is_self records) */
-import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, dayNumberOn, html, raw, esc } from './util.js?v=5';
+import { addDays, addMonths, today, daysBetween, parseYmd, dateOfIso, num, fmtDate, dayNumber, dayNumberOn, html, raw, esc } from './util.js?v=6';
 
 // ---------- Checklist ----------
 export const planMode = (client) => ((client.plan || {}).mode === 'free' ? 'free' : client.status === 'lifestyle' || (client.plan || {}).mode === 'lifestyle' ? 'lifestyle' : 'program');
@@ -142,6 +143,14 @@ export const TAPE = [
 ];
 export const FIELDS = [...OMRON.map((o) => o.f), 'antioxidant', ...TAPE.map((t) => t.f)];
 
+// Derived from the weight and percent of the SAME reading; not database columns, so not in FIELDS.
+export const KG = { fat_kg: 'body_fat', muscle_kg: 'muscle' };
+export function reading(r, f) {
+  if (!KG[f]) return num(r[f]);
+  const w = num(r.weight), pct = num(r[KG[f]]);
+  return w === null || pct === null ? null : Math.round((w * pct) / 10) / 10;
+}
+
 // ---------- Monitoring sheet ----------
 export function buildSheet(client, reviews) {
   const weeks = Array.from({ length: 13 }, () => null);
@@ -150,7 +159,7 @@ export function buildSheet(client, reviews) {
     if (w >= 0 && w <= 12) weeks[w] = r; // later entries in the same week replace earlier ones
   });
   const val = (r, f) => (r ? num(r[f]) : null);
-  const kg = (r, pf) => (r && num(r.weight) !== null && num(r[pf]) !== null ? Math.round(num(r.weight) * num(r[pf])) / 100 : null);
+  const kg = (r, f) => (r ? reading(r, f) : null);
   const rows = [
     { label: 'Date', get: (r) => r?.review_date || null, date: true },
     { label: 'Weight (kg)', get: (r) => val(r, 'weight'), d: 1, key: 'weight' },
@@ -158,9 +167,9 @@ export function buildSheet(client, reviews) {
     { label: 'Body age', get: (r) => val(r, 'body_age'), d: 0 },
     { label: 'Antioxidant (Prysm)', get: (r) => val(r, 'antioxidant'), d: 0 },
     { label: 'Muscle %', get: (r) => val(r, 'muscle'), d: 1 },
-    { label: 'Muscle kg', get: (r) => kg(r, 'muscle'), d: 1, auto: true },
+    { label: 'Muscle kg', get: (r) => kg(r, 'muscle_kg'), d: 1, auto: true },
     { label: 'Body fat %', get: (r) => val(r, 'body_fat'), d: 1 },
-    { label: 'Body fat kg', get: (r) => kg(r, 'body_fat'), d: 1, auto: true },
+    { label: 'Body fat kg', get: (r) => kg(r, 'fat_kg'), d: 1, auto: true },
     { label: 'Visceral fat', get: (r) => val(r, 'visceral'), d: 0 },
     { label: 'BMR (kcal)', get: (r) => val(r, 'bmr'), d: 0 },
     { label: 'Navel (0)', get: (r) => val(r, 'navel'), d: 1 },
@@ -189,9 +198,9 @@ export const METRICS = {
   navel: { label: 'Waist', f: 'navel', unit: 'cm', d: 1 },
 };
 export function series(reviews, f) {
-  return doneReviews(reviews).filter((r) => num(r[f]) !== null)
+  return doneReviews(reviews).filter((r) => reading(r, f) !== null)
     .sort((a, b) => (a.review_date + a.created_at).localeCompare(b.review_date + b.created_at))
-    .map((r) => ({ date: r.review_date, v: num(r[f]), self: r.kind === 'self' }));
+    .map((r) => ({ date: r.review_date, v: reading(r, f), self: r.kind === 'self' }));
 }
 export function firstLast(reviews, f) {
   const s = series(reviews, f);

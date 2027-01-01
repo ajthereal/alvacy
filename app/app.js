@@ -5,22 +5,22 @@
    again with fresh data and swapped in only if something changed and nothing is being typed or sent.
    A view is async (match) -> {html, opts, after?}. Route guards: public, client, coach, any, own
    (own = a customer, or a coach who has started their own tracking; other coaches are sent to #/me/start). */
-import { html, toast, clearToasts, errMsg } from './js/util.js?v=5';
-import * as api from './js/api.js?v=5';
-import { S, actions, inputs, forms, setView, loadingView, errorCard, isCoach, navigate, rememberCoach, plain, setSync, hydrate } from './js/shell.js?v=5';
-import * as auth from './js/auth.js?v=5';
-import * as client from './js/client.js?v=5';
-import * as coach from './js/coach.js?v=5';
-import { reviewView, ownCheckView } from './js/review.js?v=5';
-import { postView } from './js/shared.js?v=5';
-import * as push from './js/push.js?v=5';
-import { challengeView, lifestyleView } from './js/extras.js?v=5';
-import { compareView } from './js/compare.js?v=5';
-import { meView, meNumbersView, meMealsView, meStartView } from './js/me.js?v=5';
-import { setupView } from './js/setup.js?v=5';
-import { openLogSheet, weighView, readingsView } from './js/log.js?v=5';
-import { teamView } from './js/team.js?v=5';
-import { guideView, planPageView } from './js/guide.js?v=5';
+import { html, toast, clearToasts, errMsg } from './js/util.js?v=6';
+import * as api from './js/api.js?v=6';
+import { S, actions, inputs, forms, setView, loadingView, errorCard, isCoach, navigate, rememberCoach, plain, setSync, hydrate } from './js/shell.js?v=6';
+import * as auth from './js/auth.js?v=6';
+import * as client from './js/client.js?v=6';
+import * as coach from './js/coach.js?v=6';
+import { reviewView, ownCheckView } from './js/review.js?v=6';
+import { postView } from './js/shared.js?v=6';
+import * as push from './js/push.js?v=6';
+import { challengeView, lifestyleView } from './js/extras.js?v=6';
+import { compareView } from './js/compare.js?v=6';
+import { meView, meNumbersView, meMealsView, meStartView } from './js/me.js?v=6';
+import { setupView } from './js/setup.js?v=6';
+import { openLogSheet, weighView, readingsView } from './js/log.js?v=6';
+import { teamView } from './js/team.js?v=6';
+import { guideView, planPageView } from './js/guide.js?v=6';
 
 // screens for a coach's own record; a coach without one starts it first
 const ownRecord = (view) => { if (S.client) return view(); location.replace('#/me/start'); return { html: '' }; };

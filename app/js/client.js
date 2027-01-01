@@ -1,15 +1,15 @@
 /* client.js - the customer's screens: Today, Meals, Progress, Self-check, Coach.
    The coach's own day (me.js) reuses: loadDay, setDayPaint, moments, productRows, takeButton, coachWord, mealGrid, dayLabel. */
-import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, fmtTime, dateOfIso, today, addDays, dayNumber, daysBetween, parseYmd, waLink, coachName, errMsg } from './util.js?v=5';
-import * as api from './api.js?v=5';
-import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js?v=5';
-import { buildChecklist, doseText, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, buildSheet, hasShake, TAPE, OMRON } from './plan.js?v=5';
-import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js?v=5';
-import { sticker, trail, STICKERS } from './art.js?v=5';
-import { parseNum } from './checks.js?v=5';
-import { mealButton, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js?v=5';
-import { pushCard } from './push.js?v=5';
-import { SC_ORDER, SC_HELP, bodySvg } from './guide.js?v=5';
+import { html, raw, icon, busy, toast, num, fmtNum, fmtDate, fmtDateY, fmtDow, fmtTime, dateOfIso, today, addDays, dayNumber, daysBetween, parseYmd, waLink, coachName, errMsg } from './util.js?v=6';
+import * as api from './api.js?v=6';
+import { S, setView, actions, inputs, forms, back, avatar, navigate, reroute, sheet, setDirty } from './shell.js?v=6';
+import { buildChecklist, doseText, isLifestyle, planMode, shownReorder, doneReviews, coachDone, KIND_LABEL, previousValues, reviewLabel, series, firstLast, KG, buildSheet, hasShake, TAPE, OMRON } from './plan.js?v=6';
+import { mealThread, stickerBadge, reactionLabel, loadPeople, photoImg, sheetTable, SLOT, plateJobs } from './shared.js?v=6';
+import { sticker, trail, STICKERS } from './art.js?v=6';
+import { parseNum } from './checks.js?v=6';
+import { mealButton, hasMealDraft, recent, guardNumbers, setFieldError, offlineNote, todaysSelf } from './log.js?v=6';
+import { pushCard } from './push.js?v=6';
+import { SC_ORDER, SC_HELP, bodySvg } from './guide.js?v=6';
 
 const CHECK = raw('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -292,11 +292,15 @@ export async function progressView() {
   const rows = coachDone(reviews).map((r) => ({ done: true, title: reviewLabel(c, r, reviews), sub: `${fmtDate(r.review_date)}${num(r.weight) !== null ? `, ${fmtNum(r.weight)} kg` : ''}` }));
   reviews.filter((r) => r.status === 'planned' && r.review_date >= today()).forEach((r) => rows.push({ title: r.kind === 'close' ? 'Day 90 close' : KIND_LABEL[r.kind] || 'Review', sub: fmtDate(r.review_date) }));
   if (planMode(c) === 'program' && dayNumber(c) <= 90 && !reviews.some((r) => r.kind === 'close')) rows.push({ title: 'Day 90 close', sub: fmtDateY(addDays(c.start_date, 89)) });
+  const kgField = Object.keys(KG).find((k) => KG[k] === m.f);
+  const kg = kgField ? firstLast(reviews, kgField) : { n: 0 };
+  const what = pr === 'muscle' ? 'muscle' : 'fat';
+  const inKg = !kg.n ? '' : kg.n === 1 ? `In kg: ${fmtNum(kg.first)} kg of ${what}.` : `In kg: ${fmtNum(kg.first)} kg of ${what} at the start, ${fmtNum(kg.last)} kg now.`;
   return { html: html`
     <h1 class="b-display">${head}</h1>
     <p class="b-lede pull">${d === null ? '' : html`<b>${since}</b> `}${rest}</p>
     <div class="seg" role="group" aria-label="Which number">${have.map((k) => html`<button type="button" data-act="progMetric" data-m="${k}" aria-pressed="${pr === k ? 'true' : 'false'}">${PM[k].label}</button>`)}</div>
-    <div class="b-card chart-card">${chart(pts)}<p class="b-sub">Filled dot: measured at a coach review. Open dot: weighed at home.</p></div>
+    <div class="b-card chart-card">${chart(pts)}${inKg ? html`<p class="b-sub">${inKg}</p>` : ''}<p class="b-sub">Filled dot: measured at a coach review. Open dot: weighed at home.</p></div>
     ${next || withPhotos.length ? html`<div class="b-card">${next}
       ${withPhotos.length ? html`<a class="b-row" href="#/compare"><span class="grow"><span class="row-t block">See your photos side by side</span><span class="b-sub block">${withPhotos.length === 1 ? reviewLabel(c, withPhotos[0], reviews) : `${reviewLabel(c, withPhotos[0], reviews)} and ${reviewLabel(c, withPhotos[withPhotos.length - 1], reviews).toLowerCase()}`}</span></span>${chev}</a>` : ''}</div>` : ''}
     ${rows.length ? html`<h2 class="lab">${planMode(c) === 'program' && dayNumber(c) <= 90 ? 'Your 90 days' : 'Your reviews'}</h2>
