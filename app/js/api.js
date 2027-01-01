@@ -16,6 +16,8 @@
              getMyClient(uid?) -> my own record or null            getSharedSelfClients() -> coaches sharing with me
              startMyTracking('program'|'lifestyle'|'free') -> record   setShare(clientId, on)
              getHelpers addHelper removeHelper
+   Book      readBook(clientId, path) -> what the AI read off a monitoring sheet photo (see bookdata.fromRead)
+   Leaders   getUplines() -> [{coach_id, leader_id}] of my team, [] before the book-first migration   setUpline(coachId, leaderId|null)
    Reviews   getReviews(clientId) getReviewsSelf() getAllReviews(ids) saveReview(id|null, row) moveReview(id, date) deleteReview(id)
    Meals     getPosts(clientId, limit) getRecentPosts(ids, sinceIso) getPost insertPost
              updatePost(post, {blob?, slot?}) -> post (new photo clears the plate check)    deletePost(post) -> {warning}
@@ -30,7 +32,9 @@ import * as store from './saved.js?v=6';
 export const SUPABASE_URL = 'https://hcxebnkhpzhlaizfoske.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_h_3wQh0YGqAS0DfFIaoQVA_lsuruGj0';
 export const INVITE_BASE = 'https://alvacy.com/app/#/join/';
-export const MOCK = new URLSearchParams(location.search).get('mock') === '1';
+// Demo data (js/mock.js) with ?mock=1, and always away from alvacy.com, so a preview copy of the app can never touch real clients.
+export const LIVE_HOSTS = ['alvacy.com', 'www.alvacy.com'];
+export const MOCK = new URLSearchParams(location.search).get('mock') === '1' || !LIVE_HOSTS.includes(location.hostname);
 
 export let sb = null;
 export let initError = '';
@@ -328,6 +332,25 @@ export const getHelpers = (clientIds) => memo('helpers:' + ids(clientIds), async
 });
 export const addHelper = write(async function(client_id, coach_id) { must(await need().from('client_helpers').insert({ client_id, coach_id })); });
 export const removeHelper = write(async function(client_id, coach_id) { must(await need().from('client_helpers').delete().eq('client_id', client_id).eq('coach_id', coach_id)); });
+
+// ---------- The paper book and leaders (book-first version) ----------
+export async function readBook(clientId, path, startDate) {
+  return ai({ action: 'book', client_id: clientId, path, start_date: startDate });
+}
+const missingTable = (e) => /coach_uplines|does not exist|schema cache/i.test(errMsg(e));
+export const getUplines = () => memo('uplines', async () => {
+  try { return must(await need().from('coach_uplines').select('coach_id, leader_id').order('coach_id')); }
+  catch (e) { if (missingTable(e)) { console.warn('Leaders are not set up on the server yet:', errMsg(e)); return []; } throw e; }
+});
+export const setUpline = write(async function(coachId, leaderId) {
+  try {
+    if (!leaderId) must(await need().from('coach_uplines').delete().eq('coach_id', coachId));
+    else must(await need().from('coach_uplines').upsert({ coach_id: coachId, leader_id: leaderId }, { onConflict: 'coach_id' }));
+  } catch (e) {
+    if (missingTable(e)) throw new Error('Leaders are not switched on in the database yet, so this was not saved.');
+    throw e;
+  }
+});
 
 // ---------- Reviews ----------
 export const getReviews = (clientId) => memo('reviews:' + clientId, async () =>

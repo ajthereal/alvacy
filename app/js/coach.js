@@ -8,6 +8,8 @@ import { html, raw, esc, busy, toast, num, fmtNum, fmtDelta, fmtDate, fmtDateY, 
 import * as api from './api.js?v=6';
 import { S, actions, inputs, forms, back, avatar, chip, lede, reroute, closeSheet, sheet, confirmSheet, setDirty, hydrate } from './shell.js?v=6';
 import { computeNeeds, rawReorder, checklistCount, buildSheet, reviewLabel, autoKind, coachDone, doneReviews, firstLast, planMode, isLifestyle, LIFE, lifeOn, lifePlan } from './plan.js?v=6';
+import { bookRef, bookSearch, isPaper } from './bookdata.js?v=6';
+import { bookRefSheet } from './book.js?v=6';
 import { photoImg, sheetTable, SLOT } from './shared.js?v=6';
 import { pushCard } from './push.js?v=6';
 import { STICKERS, sticker } from './art.js?v=6';
@@ -35,6 +37,22 @@ export async function loadCoach() {
   const mine = new Set(helpers.filter((h) => h.coach_id === S.me.id).map((h) => h.client_id));
   clients.forEach((c) => { if (c.main_coach_id === S.me.id) mine.add(c.id); });
   return { clients, reviews, posts, comments, reactions, helpers, ticks, mine };
+}
+// Leaders: the coaches under `id` at every level, in the same team (the database rule is downline_coach_ids()).
+export function downlineOf(uplines, id, coaches) {
+  const team = new Set(coaches.map((p) => p.id)); const out = new Set(); let wave = [id];
+  for (let i = 0; i < 12 && wave.length; i++) {
+    wave = uplines.filter((u) => wave.includes(u.leader_id) && team.has(u.coach_id) && u.coach_id !== id && !out.has(u.coach_id)).map((u) => u.coach_id);
+    wave.forEach((x) => out.add(x));
+  }
+  return out;
+}
+export async function myGroup() {
+  const coaches = S.me.team_id ? await api.getTeamCoaches(S.me.team_id).catch((e) => { console.warn(e); return []; }) : [];
+  let uplines = [];
+  try { uplines = await api.getUplines(); } catch (e) { console.warn('Leaders could not be loaded:', e); }
+  const down = downlineOf(uplines, S.me.id, coaches);
+  return { coaches, uplines, down, teamLeader: S.team?.leader_id === S.me.id, leader: S.team?.leader_id === S.me.id || down.size > 0 };
 }
 // client id -> their profile (for the photo); initials when there is none
 export async function loadFaces(clients) {
@@ -251,7 +269,7 @@ function statusLine(c, rs) {
   const day = 'Day ' + dayNumber(c);
   if (planMode(c) === 'lifestyle') return `Lifestyle, reorder ${fmtDate(rawReorder(c))}`;
   if (c.start_date > today()) return 'Starts ' + fmtDate(c.start_date);
-  if (!c.user_id) return day + ', not joined yet';
+  if (!c.user_id) return day + (isPaper(c) ? ', on paper' : ', not joined yet');
   if (!coachDone(rs).length) return day + ', kickstart due';
   const w = firstLast(rs, 'weight');
   if (!w.n) return day + ', not weighed yet';
@@ -261,10 +279,13 @@ function statusLine(c, rs) {
 }
 export async function clientsView() {
   const [d, faces] = await Promise.all([loadCoach(), allFaces(), S.teamReady]);
-  const leader = S.team?.leader_id === S.me.id;
+  const group = await myGroup();
+  const leader = group.leader;
   if (!leader) cl.scope = 'mine';
-  const list = d.clients.filter((c) => cl.scope === 'all' || d.mine.has(c.id));
-  const coaches = cl.scope === 'all' ? await api.getTeamCoaches(S.me.team_id).catch((e) => { console.warn(e); return []; }) : [];
+  // the whole team for the team leader; for a leader inside the team, the clients of the coaches under them
+  const inScope = (c) => d.mine.has(c.id) || group.teamLeader || group.down.has(c.main_coach_id);
+  const list = d.clients.filter((c) => (cl.scope === 'all' ? inScope(c) : d.mine.has(c.id)));
+  const coaches = cl.scope === 'all' ? group.coaches : [];
   const coachOf = new Map(coaches.map((p) => [p.id, p.id === S.me.id ? 'You' : coachName(p.full_name)]));
   const items = list.map((c) => {
     const rs = d.reviews.filter((r) => r.client_id === c.id);
@@ -278,14 +299,15 @@ export async function clientsView() {
   const after = running.filter((x) => x.c.status === 'lifestyle' || dayNumber(x.c) > 90);
   const main = running.filter((x) => !after.includes(x));
   const sub = (x, text) => (cl.scope === 'all' ? `${coachOf.get(x.c.main_coach_id) || 'Coach'} · ${text}` : text);
-  const row = (x, text, right) => html`<a class="b-row linkrow" href="#/client/${x.c.id}" data-name="${x.c.full_name.toLowerCase()}">${face(x.c, faces)}${two(x.c.full_name, sub(x, text))}${right}</a>`;
+  const withBook = (x, text) => (bookRef(x.c) ? `${text} · ${bookRef(x.c)}` : text);
+  const row = (x, text, right) => html`<a class="b-row linkrow" href="#/client/${x.c.id}" data-name="${`${x.c.full_name.toLowerCase()} ${bookSearch(x.c)}`}">${face(x.c, faces)}${two(x.c.full_name, sub(x, withBook(x, text)))}${right}</a>`;
   const section = (label, rows, render) => (rows.length ? html`<section class="stack-sm" data-section>${label}<div class="b-card">${rows.map(render)}</div></section>` : '');
   return { html: html`
     <h1 class="b-display">Your <em>clients</em>.</h1>
-    ${leader ? html`<div class="seg" role="group" aria-label="Whose clients"><button type="button" data-act="clScope" data-s="mine" aria-pressed="${cl.scope === 'mine' ? 'true' : 'false'}">My clients</button><button type="button" data-act="clScope" data-s="all" aria-pressed="${cl.scope === 'all' ? 'true' : 'false'}">Whole team</button></div>` : ''}
-    <div class="find"><input class="search" type="search" placeholder="Search by name" data-on="clientSearch" value="${cl.q}" aria-label="Search clients" autocomplete="off"><a class="b-btn auto" href="#/clients/new" aria-label="Add client">+ Add</a></div>
+    ${leader ? html`<div class="seg" role="group" aria-label="Whose clients"><button type="button" data-act="clScope" data-s="mine" aria-pressed="${cl.scope === 'mine' ? 'true' : 'false'}">My clients</button><button type="button" data-act="clScope" data-s="all" aria-pressed="${cl.scope === 'all' ? 'true' : 'false'}">${group.teamLeader ? 'Whole team' : 'My group'}</button></div>` : ''}
+    <div class="find"><input class="search" type="search" placeholder="Search by name or book page" data-on="clientSearch" value="${cl.q}" aria-label="Search clients" autocomplete="off"><a class="b-btn auto" href="#/clients/new" aria-label="Add client">+ Add</a></div>
     ${list.length ? '' : html`<div class="b-card pad"><p class="b-label"><b>No clients yet.</b></p><p class="b-sub">Tap + Add to add your first one and send them the invite.</p></div>`}
-    <p class="b-sub" data-nomatch hidden role="status">No client with that name.</p>
+    <p class="b-sub" data-nomatch hidden role="status">No client with that name or book page.</p>
     ${section(html`<p class="list-head"><span>Least active first</span><span>Last 7 days</span></p>`, main, (x) => row(x, statusLine(x.c, x.rs), weekDots(x.week)))}
     ${main.length ? html`<p class="dot-key"><i class="full"></i>products and meals<i class="part"></i>only one of them</p>` : ''}
     ${section(html`<h2 class="lab">Lifestyle</h2>`, after, (x) => row(x, statusLine(x.c, x.rs), chev))}
@@ -318,6 +340,10 @@ const planPicks = (value, on) => html`<h2 class="lab">Plan</h2><fieldset class="
 const addSwitches = () => html`<div class="b-card" data-life hidden>${LIFE.map(([k, title, sub]) => html`<label class="b-row switch-row">${two(title, sub)}<input type="checkbox" role="switch" class="swbox" name="${k}" ${lifeOn({}, k) ? raw('checked') : ''}></label>`)}</div>`;
 inputs.addPlan = (el) => { el.form.querySelector('[data-life]').hidden = el.value !== 'lifestyle'; };
 
+// How the client keeps track: the app (with the paper book next to it), or the paper book only, with no login.
+const TRACK_PICKS = [['app', 'App and the book', 'They log meals and weight in the app. You send the invite link.'], ['paper', 'Book only, no app', 'For clients without a smartphone. You keep the numbers from the book.']];
+const trackPicks = () => html`<h2 class="lab">How they keep track</h2><fieldset class="picks"><legend class="vh">How they keep track</legend>${TRACK_PICKS.map(([k, title, sub]) => html`<label class="pick"><input type="radio" name="ctrack" value="${k}" ${k === 'app' ? raw('checked') : ''}>${two(title, sub)}</label>`)}</fieldset>
+  <div class="two"><label class="field"><span>Book number (optional)</span><input name="book_no" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="3"></label><label class="field"><span>Page (optional)</span><input name="book_page" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="12"></label></div>`;
 const sexField = (v = '') => html`<label class="field"><span>Sex</span><select name="sex"><option value="">Choose</option>${[['female', 'Female'], ['male', 'Male']].map(([k, l]) => html`<option value="${k}" ${v === k ? raw('selected') : ''}>${l}</option>`)}</select></label>`;
 const field = (label, name, value = '', type = 'text', extra = '') => html`<label class="field"><span>${label}</span><input name="${name}" type="${type}" value="${value}" ${raw(extra)}></label>`;
 const clientFields = (c = {}) => html`${field('Full name', 'full_name', c.full_name || '', 'text', 'autocomplete="off"')}
@@ -341,6 +367,11 @@ function readClient(form) {
 }
 
 export function newClientView() {
+  if (added && isPaper(added)) {
+    const c = added;
+    return { html: html`<h1 class="b-display">${firstName(c.full_name)} is <em>added</em>.</h1>${lede('On paper only.', `Photograph ${firstName(c.full_name)}'s monitoring sheet, or type the first week from the book.`)}
+      <a class="b-btn" href="#/client/${c.id}/book">Add from the book</a><a class="b-btn ghost" href="#/client/${c.id}">Open ${firstName(c.full_name)}'s page</a><button type="button" class="b-btn ghost" data-act="addAnother">Add another client</button>`, opts: { tab: 'clients' } };
+  }
   if (added) {
     const c = added;
     return { html: html`<h1 class="b-display">${firstName(c.full_name)} is <em>added</em>.</h1>${lede('Now send the invite link.', 'They open it on their phone and create their own account.')}
@@ -351,6 +382,7 @@ export function newClientView() {
       ${clientFields()}
       ${planPicks('program', 'addPlan')}
       ${addSwitches()}
+      ${trackPicks()}
       <p class="b-sub">Main coach: ${S.me.full_name} (you)</p>
       <button class="b-btn" type="submit">Add client</button></form>`, opts: { tab: 'clients' } };
 }
@@ -360,7 +392,11 @@ forms.newclient = async (form) => {
   if (!row) return;
   if (!S.me.team_id) return formError(form, 'Your account is not in a team yet, so a client cannot be added. Ask your team leader.');
   const life = form.querySelector('[name=cplan]:checked').value === 'lifestyle';
-  const plan = { duo: false, reset: false, omega: false, cold_water: !life, ...(life ? { ...Object.fromEntries(LIFE.map(([k]) => [k, form.elements[k].checked])), next_reorder: addMonths(row.start_date, 1) } : {}) };
+  const paper = form.querySelector('[name=ctrack]:checked')?.value === 'paper';
+  const no = form.elements.book_no.value.trim(); const pg = form.elements.book_page.value.trim();
+  if (/[<>]/.test(no + pg)) return formError(form, 'Use only letters and numbers for the book and page.');
+  const plan = { duo: false, reset: false, omega: false, cold_water: !life, ...(life ? { ...Object.fromEntries(LIFE.map(([k]) => [k, form.elements[k].checked])), next_reorder: addMonths(row.start_date, 1) } : {}),
+    ...(paper ? { paper: true } : {}), ...(no ? { book_no: no } : {}), ...(pg ? { book_page: pg } : {}) };
   await busy(form.querySelector('[type=submit]'), async () => {
     added = await api.insertClient({ ...row, team_id: S.me.team_id, main_coach_id: S.me.id, status: life ? 'lifestyle' : 'active', plan });
     reroute();
@@ -408,7 +444,7 @@ function mealLabel(p) {
 }
 function mealsBlock(c) {
   const list = page.allMeals ? page.posts : page.posts.slice(0, 4);
-  if (!list.length) return html`<div class="b-card pad"><p class="b-sub">${c.user_id ? 'No meals yet.' : 'Meals appear after the client joins.'}</p></div>`;
+  if (!list.length) return html`<div class="b-card pad"><p class="b-sub">${c.user_id ? 'No meals yet.' : isPaper(c) ? `${firstName(c.full_name)} is on paper only, so meals are not in the app.` : 'Meals appear after the client joins.'}</p></div>`;
   return html`<div class="mt-grid">${list.map((p) => mealThumb(p, mealLabel(p)))}</div>
     ${page.posts.length > list.length ? html`<button type="button" class="b-btn ghost small" data-act="clMeals">Show earlier meals</button>` : ''}`;
 }
@@ -424,16 +460,19 @@ function lifeCard(c) {
 function weekTab(c) {
   const week = weekFor(c, page.ticks, page.posts, page.reviews);
   const agreed = byDate(coachDone(page.reviews)).filter((r) => r.note).pop();
-  return html`${lifeCard(c)}
+  return html`${lifeCard(c)}${isPaper(c) ? bookLink(c) : ''}
     <div class="b-card pad">${weekGrid(week)}<p class="b-sub grid-note">Dark is a full day (all products, or 2 or more meals), pale is part of it.</p></div>
     ${mealsBlock(c)}
     ${agreed ? html`<a class="b-card pad agreed" href="#/client/${c.id}/review/${agreed.id}"><span class="b-sub block">You agreed on ${fmtDate(agreed.review_date)}</span><span class="agreed-text block">${agreed.note}</span></a>`
     : html`<div class="b-card pad"><p class="b-sub">What you agree on shows here after a review with a note.</p></div>`}`;
 }
 
+// The paper book is always one tap away: photograph or type the monitoring sheet.
+const bookLink = (c) => html`<a class="b-card b-row linkrow book-link" href="#/client/${c.id}/book">${icon('camera')}${two('Update from the book', bookRef(c) ? `${bookRef(c)}. Photograph the sheet or type a week.` : 'Photograph the monitoring sheet or type a week.')}${chev}</a>`;
 function numbersTab(c) {
   const table = changeTable(page.reviews);
-  return html`${table || html`<div class="b-card pad"><p class="b-label"><b>No numbers yet.</b></p><p class="b-sub">They appear after the first review.</p></div>`}
+  return html`${bookLink(c)}
+    ${table || html`<div class="b-card pad"><p class="b-label"><b>No numbers yet.</b></p><p class="b-sub">They appear after the first review, or when you add the book.</p></div>`}
     <a class="b-btn ghost" href="#/client/${c.id}/sheet">13-week sheet</a>
     <a class="b-btn ghost" href="#/client/${c.id}/compare">Photos side by side</a>`;
 }
@@ -477,18 +516,24 @@ function setupTab(c) {
       ? html`<div class="b-row">${two('Reminders on their phone', 'Off, ask them to turn them on')}${askPush(c)}</div>`
       : html`<div class="b-row">${two('Reminders on their phone', 'Your replies and meal reminders reach them')}${chip('On', 'teal')}</div>`;
   return html`
-    ${c.user_id ? '' : html`<div class="b-card pad stack-sm"><p class="b-label"><b>Has not joined yet</b></p><p class="b-sub">Send ${name} this link. It opens the app and creates their account.</p>
+    ${c.user_id ? '' : isPaper(c) ? html`<div class="b-card pad stack-sm"><p class="b-label"><b>On paper only</b></p><p class="b-sub">${name} has no app login. You keep ${possessive(c)} numbers from the book under Numbers. If ${name} wants the app later, switch paper only off to get the invite link.</p></div>`
+    : html`<div class="b-card pad stack-sm"><p class="b-label"><b>Has not joined yet</b></p><p class="b-sub">Send ${name} this link. It opens the app and creates their account. No smartphone? Switch on paper only below.</p>
       ${c.invite_token ? invitePanel(c) : ''}<button type="button" class="b-btn ghost small" data-act="newInvite">Make a new link</button></div>`}
     ${stopped ? '' : planPicks(life ? 'lifestyle' : 'program', 'clPlan')}
     <div class="b-card">${life ? [...LIFE, PLAN[3]].map(sw) : html`<div class="b-row">${two('ageLOC® TRME® pack', 'Always on')}${chip('On', 'teal')}</div>${PLAN.map(sw)}`}</div>
     ${stopped ? '' : html`<p class="b-sub note-line">${n ? `${name} sees ${plural(n, 'item')} a day on Today.` : `${name} sees no products on Today, just meals and weight.`}</p>`}
     <div class="b-card">
       <div class="b-row">${avatar(page.by[c.main_coach_id] || 'Coach')}${two(c.main_coach_id === S.me.id ? 'You coach ' + name : who(c.main_coach_id) + ' coaches ' + name, 'Main coach')}</div>
-      ${page.helpers.map((h) => html`<div class="b-row">${avatar(page.by[h.coach_id] || 'Coach')}${two(h.coach_id === S.me.id ? 'You help' : who(h.coach_id) + ' helps', 'Sees everything you see here')}<button type="button" class="b-btn ghost small auto" data-act="rmHelper" data-coach="${h.coach_id}" aria-label="Remove ${who(h.coach_id)} as helper">Remove</button></div>`)}
-      <button type="button" class="b-row linkrow" data-act="helperAdd">${two('Add a helper coach', 'For when you are away, or to coach together')}${chev}</button>
+      ${page.helpers.map((h) => html`<div class="b-row">${avatar(page.by[h.coach_id] || 'Coach')}${two(h.coach_id === S.me.id ? 'You co-coach' : who(h.coach_id) + ' co-coaches', 'Sees everything you see here')}<button type="button" class="b-btn ghost small auto" data-act="rmHelper" data-coach="${h.coach_id}" aria-label="Remove ${who(h.coach_id)} as co-coach">Remove</button></div>`)}
+      <button type="button" class="b-row linkrow" data-act="helperAdd">${two('Add a co-coach', 'To coach together, for when you are away, or for a new coach to learn by watching')}${chev}</button>
       ${reminders}
       ${c.user_id ? html`<button type="button" class="b-row linkrow" data-act="pwOpen">${two('New password', 'They forgot it, or lost their phone')}${chev}</button>` : ''}
     </div>
+    <h2 class="lab">Paper book and privacy</h2>
+    <div class="b-card">
+      <button type="button" class="b-row linkrow" data-act="clBookRef">${two('Book and page', bookRef(c) || 'Not set yet')}${chev}</button>
+      ${c.user_id ? '' : sw(['paper', 'Paper only', 'No app login for this client. You keep the numbers from the book.'])}
+      ${sw(['photos_leader', 'Leaders above you may see body photos', 'Only switch this on after the client agreed. Numbers and meals are always shared with your leaders.'])}</div>
     <h2 class="lab">Details</h2>
     <div class="b-card"><button type="button" class="b-row linkrow" data-act="editOpen">${two('Name, phone, height, birth year, start date', [c.phone || 'No phone', c.height_cm ? fmtNum(c.height_cm, 0) + ' cm' : '', c.birth_year || '', 'start ' + fmtDateY(c.start_date)].filter(Boolean).join(' · '))}${chev}</button>
       ${c.consent_at ? html`<div class="b-row">${two('Joined the app', 'On ' + fmtDate(dateOfIso(c.consent_at)))}</div>` : ''}</div>
@@ -548,10 +593,10 @@ export async function clientView({ id, tab = 'week' }) {
   const where = c.status === 'paused' ? 'Paused' : c.status === 'done' ? 'Finished' : planMode(c) === 'lifestyle' ? 'Lifestyle' : day > 90 ? 'Day ' + day : `Day ${day} of 90`;
   return { html: html`
     ${back('#/clients', 'Clients')}
-    <div class="profile-head">${avatar(by[c.user_id] ? { full_name: c.full_name, avatar_path: by[c.user_id].avatar_path } : c.full_name, 'lg')}<div><h1 class="b-title">${c.full_name}</h1><p class="b-sub">${where}${weightLine(reviews)}</p></div></div>
+    <div class="profile-head">${avatar(by[c.user_id] ? { full_name: c.full_name, avatar_path: by[c.user_id].avatar_path } : c.full_name, 'lg')}<div><h1 class="b-title">${c.full_name}</h1><p class="b-sub">${where}${weightLine(reviews)}${bookRef(c) ? ' · ' + bookRef(c) : ''}${isPaper(c) ? ' · on paper' : ''}</p></div></div>
     <div class="two">${wa ? html`<a class="b-btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : html`<button type="button" class="b-btn ghost" data-act="noPhone">WhatsApp</button>`}
       <a class="b-btn" href="#/client/${c.id}/review/${startId}">Start review</a></div>
-    ${!c.user_id && tab !== 'setup' ? html`<div class="warn-card"><span class="grow">${firstName(c.full_name)} has not opened the invite yet.</span><a class="b-btn ghost small auto" href="${inviteWa(c)}" target="_blank" rel="noopener">Send again</a></div>` : ''}
+    ${!c.user_id && !isPaper(c) && tab !== 'setup' ? html`<div class="warn-card"><span class="grow">${firstName(c.full_name)} has not opened the invite yet.</span><a class="b-btn ghost small auto" href="${inviteWa(c)}" target="_blank" rel="noopener">Send again</a></div>` : ''}
     ${segment(c, TABS, tab)}
     ${{ week: weekTab, numbers: numbersTab, reviews: reviewsTab, setup: setupTab }[tab](c)}`, opts: { tab: 'clients' } };
 }
@@ -676,6 +721,8 @@ forms.newpw = async (form) => {
     close.click(); toast('Password changed. Tell the client the new password.');
   }, (m) => sheetErr(form, 'The password was not changed: ' + m));
 };
+actions.clBookRef = () => bookRefSheet(page.c, () => repaint());
+const possessive = (c) => (c.sex === 'male' ? 'his' : c.sex === 'female' ? 'her' : 'their');
 actions.editOpen = () => {
   sheet(html`<h2 class="sheet-title">Client <em>details</em></h2>
     <form class="stack-sm" data-form="editclient" novalidate><div class="err" data-err role="alert" hidden></div>
@@ -717,9 +764,9 @@ export async function sheetView({ id }) {
   const age = c.birth_year ? new Date().getFullYear() - c.birth_year : null;
   return { html: html`${back('#/client/' + c.id + '/numbers', c.full_name)}
     <div class="sheet-head"><h1 class="b-title"><em>Monitoring</em> sheet</h1>
-      <p class="b-sub">${c.full_name}${c.height_cm ? ' · ' + fmtNum(c.height_cm, 0) + ' cm' : ''}${age ? ' · ' + age + ' years' : ''} · Coach ${coach || '-'} · Start ${fmtDateY(c.start_date)}</p></div>
+      <p class="b-sub">${c.full_name}${bookRef(c) ? ' · ' + bookRef(c) : ''}${c.height_cm ? ' · ' + fmtNum(c.height_cm, 0) + ' cm' : ''}${age ? ' · ' + age + ' years' : ''} · Coach ${coach || '-'} · Start ${fmtDateY(c.start_date)}</p></div>
     ${sheetTable(buildSheet(c, reviews))}
     <p class="b-sub">Columns are weeks since the start (0 to 12). If there are several entries in a week, the latest is shown. Muscle kg and body fat kg are calculated.</p>
-    <button type="button" class="b-btn no-print" data-act="print">${icon('print')} Print</button>`, opts: { tab: 'clients', wide: true } };
+    <div class="two no-print"><a class="b-btn" href="#/client/${c.id}/book">Update from the book</a><button type="button" class="b-btn ghost" data-act="print">${icon('print')} Print</button></div>`, opts: { tab: 'clients', wide: true } };
 }
 actions.print = () => window.print();

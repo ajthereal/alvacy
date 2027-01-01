@@ -1,4 +1,5 @@
-// Edge function `ai` (verify_jwt true). Actions: omron (read Omron screen photos), plate (ST plate check on a meal post).
+// Edge function `ai` (verify_jwt true). Actions: omron (read Omron screen photos), plate (ST plate check on a meal post),
+// book (read a photo of a page of the paper TRME Monitoring Book; added for version 7, not deployed until go-live).
 // Source kept here for reference; deployed with the Supabase MCP deploy_edge_function.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -115,6 +116,47 @@ Deno.serve(async (req) => {
       const first = results[0];
       if (results.length === 1 && first.error) return fail(first.error, 422);
       return json({ field: first.field, value: first.value, confidence: first.confidence, results });
+    }
+
+    if (b.action === "book") {
+      const clientId = String(b.client_id ?? "");
+      if (!clientId) return fail("Missing client.");
+      // the coach, a helper, the team leader, or (after the book-first migration) a leader above the coach
+      let { data: ok } = await userSb.rpc("can_coach_client", { cid: clientId });
+      if (ok !== true) { const r = await userSb.rpc("can_log_client", { cid: clientId }); ok = r.data; }
+      if (ok !== true) return fail("You are not this client's coach.", 403);
+      const key = await geminiKey();
+      const img = await loadImage(String(b.path ?? ""), clientId);
+      const start = /^\d{4}-\d\d-\d\d$/.test(String(b.start_date ?? "")) ? String(b.start_date) : "";
+      const ROWS = "Tanggal = date; Berat (kg) = weight; BMI = bmi; Usia tubuh = body_age; Nilai Antioksidan = antioxidant; Muscle (%) = muscle; " +
+        "Muscle (kg) = muscle_kg; Body Fat (%) = body_fat; Body Fat (kg) = body_fat_kg; Viseral Fat = visceral; BMR (kalori) = bmr; Pusar (0) = navel; " +
+        "Atas Pusar (+5) = waist_p5; Bawah Pusar (-5) = hips_m5; Bawah Pusar (-10) = hips_m10; Lengan (+12) = arm; Paha (+15) = thigh; Betis (-10) = calf";
+      const prompt = "This is a photo of a handwritten page called \"TRME Monitoring Sheet\" from a paper coaching book. " +
+        "At the top are Nama (name), Tinggi / Usia (height in cm / age), No. Tlp (phone) and Catatan (note). Below is a grid: the columns are " +
+        "\"Hari - 0\" (week 0) and then weeks 1 to 12; the rows, top to bottom, are: " + ROWS + ". " +
+        "Read every handwritten number exactly as written; never guess a cell that is empty or that you cannot read, leave it null. " +
+        "Numbers may use a comma for decimals (72,4 means 72.4). Write `date` exactly as the handwriting shows it (for example \"3/12\"), do not convert it. " +
+        (start ? `For reference, the client started around ${start}. ` : "") +
+        "For each week column that has anything written, return an object with `week` (0 to 12), the row keys above, " +
+        "`unsure` (a list of the row keys you are not sure you read right) and `confidence` (0 to 1 for the whole column). Leave out empty columns. " +
+        "If the photo is not this sheet, return an empty `weeks` list.";
+      const numF = ["weight", "bmi", "body_age", "antioxidant", "muscle", "muscle_kg", "body_fat", "body_fat_kg", "visceral", "bmr", "navel", "waist_p5", "hips_m5", "hips_m10", "arm", "thigh", "calf"];
+      const week = { type: "OBJECT", properties: { week: { type: "INTEGER" }, date: { type: "STRING", nullable: true },
+        ...Object.fromEntries(numF.map((f) => [f, { type: "NUMBER", nullable: true }])),
+        unsure: { type: "ARRAY", items: { type: "STRING" } }, confidence: { type: "NUMBER" } }, required: ["week", "confidence"] };
+      const schema = { type: "OBJECT", properties: { name: { type: "STRING", nullable: true }, height_cm: { type: "NUMBER", nullable: true },
+        age: { type: "NUMBER", nullable: true }, phone: { type: "STRING", nullable: true }, note: { type: "STRING", nullable: true },
+        weeks: { type: "ARRAY", items: week } }, required: ["weeks"] };
+      const out = await gemini(key, prompt, img, schema);
+      const weeks = (Array.isArray(out.weeks) ? out.weeks : []).filter((w: any) => Number.isInteger(w?.week) && w.week >= 0 && w.week <= 12)
+        .map((w: any) => ({ ...Object.fromEntries(numF.map((f) => [f, typeof w[f] === "number" && isFinite(w[f]) ? w[f] : null])),
+          week: w.week, date: typeof w.date === "string" ? w.date.slice(0, 20) : null, fat_kg: typeof w.body_fat_kg === "number" ? w.body_fat_kg : null,
+          unsure: Array.isArray(w.unsure) ? w.unsure.filter((x: any) => typeof x === "string").slice(0, 20) : [],
+          confidence: Math.max(0, Math.min(1, Number(w.confidence) || 0)) }));
+      if (!weeks.length) return fail("No filled-in week was found on this photo. Take the photo again, straight on, with the whole sheet in the picture.", 422);
+      const text = (v: unknown) => (typeof v === "string" ? v.slice(0, 120) : null);
+      return json({ name: text(out.name), phone: text(out.phone), note: text(out.note), height_cm: typeof out.height_cm === "number" ? out.height_cm : null,
+        age: typeof out.age === "number" ? out.age : null, weeks });
     }
 
     if (b.action === "plate") {

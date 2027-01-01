@@ -87,7 +87,7 @@ export function setSync({ busy = false, error = '' } = {}) {
 function header() {
   const me = S.me;
   const right = me ? html`<a class="top-av" href="#/profile" aria-label="Your profile">${avatar(me)}</a>` : '';
-  return html`<header class="b-top"><a class="b-mark" href="${me ? (isCoach() ? '#/home' : '#/today') : '#/login'}">#transformwithST</a>${right}</header>`;
+  return html`<header class="b-top"><a class="b-mark" href="${me ? (isCoach() ? '#/home' : '#/today') : '#/login'}">#transformwithST</a>${api.MOCK ? html`<span class="demo-pill" title="Demo data, nothing is saved">Demo</span>` : ''}${right}</header>`;
 }
 function tabBar(tabs, on) {
   return html`<nav class="b-tabs" aria-label="Main" style="grid-template-columns:repeat(${tabs.length},minmax(0,1fr))">${tabs.map((t) => (t.act

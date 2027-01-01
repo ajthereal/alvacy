@@ -2,8 +2,8 @@
    without Supabase). api.js imports this file lazily, so in normal use it is never downloaded or run.
    It follows the database rules of sql/2026-12-24-coach-tracking-and-privacy.sql for who sees and writes what.
    &as=coach      AJ: admin, leader of Team AJ, has a private own record
-   &as=coach2     Lucky: has an own record shared with the team leader
-   &as=newcoach   Lala: no own record yet
+   &as=coach2     Lucky: has an own record shared with the team leader; leads Lala (coach_uplines)
+   &as=newcoach   Lala: no own record yet; coaches Pak Hendra, who is on paper only (Book 3, page 12)
    &as=client     Rina          &as=newclient   joined today, nothing logged
    &as=dimas      kickstart due &as=maya        lifestyle
    &as=lifeclient Nina, lifestyle from the start with her own product switches
@@ -35,7 +35,7 @@ const db = {
     { id: 'u-coach3', email: 'lala@test.com', password: 'test1234' },
     { id: 'u-rina', email: 'client@test.com', password: 'test1234' },
   ],
-  clients: [], client_helpers: [{ client_id: 'c1', coach_id: 'u-coach2' }],
+  clients: [], client_helpers: [{ client_id: 'c1', coach_id: 'u-coach2' }], coach_uplines: [{ coach_id: 'u-coach3', leader_id: 'u-coach2' }],
   reviews: [], posts: [], photos: [], comments: [], reactions: [], checklist: [],
 };
 const params = new URLSearchParams(location.search);
@@ -56,6 +56,7 @@ client('c10', 'u-coach', 'u-nina', 'Nina Hartati', 3, { status: 'lifestyle', pla
 client('s1', 'u-coach', 'u-coach', 'AJ Jonathan', 60, { sex: 'male', height_cm: 174, status: 'lifestyle', is_self: true, plan: { mode: 'lifestyle', omega: true, duo: false, reset: false, remind: false } });
 client('s2', 'u-coach2', 'u-coach2', 'Lucky Melita', 20, { is_self: true, share_with_leader: true, plan: { mode: 'program', cold_water: true, remind: true } });
 client('c9', 'u-bdg', 'u-other', 'Sinta Maharani', 9, { team_id: 't2' });
+client('c11', 'u-coach3', null, 'Pak Hendra Wijaya', 22, { sex: 'male', birth_year: 1971, height_cm: 168, plan: { paper: true, book_no: '3', book_page: '12' } });
 db.users.push({ id: 'u-dimas', email: 'dimas@test.com', password: 'test1234' }, { id: 'u-maya', email: 'maya@test.com', password: 'test1234' }, { id: 'u-nina', email: 'nina@test.com', password: 'test1234' });
 if (as === 'newclient') { client('c8', 'u-coach', 'u-new', 'Kak Putri Anggraini', 0); db.users.push({ id: 'u-new', email: 'new@test.com', password: 'test1234' }); }
 
@@ -78,6 +79,8 @@ rv('c7', 'close', 'done', 41, { weight: 61.5, body_fat: 28, navel: 78 });
 db.reviews.filter((r) => r.client_id === 's1' && (r.review_date === dstr(56) || r.review_date === dstr(8))).forEach((r) => {
   ['front', 'back', 'left', 'right'].forEach((k) => db.photos.push({ id: uid(), client_id: 's1', review_id: r.id, kind: k, path: `s1/${r.id}-${k}.jpg`, created_by: 'u-coach', created_at: r.created_at }));
 });
+rv('c11', 'kickstart', 'done', 22, { weight: 88.4, body_fat: 31.2, muscle: 27.1, visceral: 13, bmi: 31.3, bmr: 1702, body_age: 61, navel: 104, created_by: 'u-coach3' });
+rv('c11', 'day7', 'done', 15, { weight: 86.9, body_fat: 30.6, muscle: 27.4, navel: 102, created_by: 'u-coach3' });
 rv('s2', 'kickstart', 'done', 20, { weight: 64.5, body_fat: 31, muscle: 26, navel: 80, created_by: 'u-coach2' });
 rv('s2', 'self', 'done', 6, { weight: 63.1, navel: 78, created_by: 'u-coach2' });
 db.reviews.filter((r) => r.client_id === 'c1' && r.status === 'done' && r.kind !== 'self').forEach((r, i) => {
@@ -143,13 +146,26 @@ const me = () => db.profiles.find((p) => p.id === session?.user.id);
 const leads = (teamId) => db.teams.some((t) => t.id === teamId && t.leader_id === session?.user.id);
 const helps = (cid) => db.client_helpers.some((h) => h.client_id === cid && h.coach_id === session?.user.id);
 const canCoach = (c) => !!c && (c.main_coach_id === session?.user.id || helps(c.id) || (!c.is_self && leads(c.team_id)));
+// coaches under me at every level, in my team (sql: downline_coach_ids)
+function downline() {
+  const out = new Set(); const my = me(); if (!my) return out;
+  const sameTeam = (id) => db.profiles.some((p) => p.id === id && p.team_id === my.team_id && p.role !== 'client');
+  let wave = [my.id];
+  for (let i = 0; i < 12 && wave.length; i++) {
+    wave = db.coach_uplines.filter((u) => wave.includes(u.leader_id) && sameTeam(u.coach_id) && !out.has(u.coach_id) && u.coach_id !== my.id).map((u) => u.coach_id);
+    wave.forEach((id) => out.add(id));
+  }
+  return out;
+}
+const leadsCoach = (c) => !!c && !c.is_self && c.team_id === me()?.team_id && downline().has(c.main_coach_id);
 const isPrivate = (c) => !!c && (canCoach(c) || c.user_id === session?.user.id);
-const isVisible = (c) => isPrivate(c) || (!!c && c.is_self && c.share_with_leader && leads(c.team_id));
+const isVisible = (c) => isPrivate(c) || (!!c && c.is_self && c.share_with_leader && leads(c.team_id)) || leadsCoach(c);
 const clientById = (id) => db.clients.find((c) => c.id === id);
 function canSee(t, r) {
   if (t === 'clients') return isVisible(r);
   if (t === 'checklist') return isPrivate(clientById(r.client_id));
-  if (t === 'photos') return isPrivate(clientById(r.client_id)) || (r.kind === 'meal' && isVisible(clientById(r.client_id)));
+  if (t === 'photos') { const c = clientById(r.client_id); return isPrivate(c) || (['meal', 'book'].includes(r.kind) && isVisible(c)) || (leadsCoach(c) && !!(c.plan || {}).photos_leader); }
+  if (t === 'coach_uplines') { const team = (id) => db.profiles.find((p) => p.id === id)?.team_id; return team(r.coach_id) === me()?.team_id && team(r.leader_id) === me()?.team_id; }
   if (t === 'profiles') return r.id === session?.user.id || (r.role !== 'client' && (r.team_id === me()?.team_id || me()?.role === 'admin')) || db.clients.some((c) => c.user_id === r.id && isVisible(c));
   if (t === 'teams') return r.id === me()?.team_id || me()?.role === 'admin';
   if (t === 'client_helpers') return isVisible(clientById(r.client_id));
@@ -158,20 +174,22 @@ function canSee(t, r) {
 function canWrite(t, op, r) {
   const c = clientById(r.client_id);
   const mine = session?.user.id;
-  if (t === 'clients') return op === 'insert' ? r.team_id === me()?.team_id : op === 'delete' ? r.main_coach_id === mine || (!r.is_self && leads(r.team_id)) : canCoach(r);
+  if (t === 'clients') return op === 'insert' ? r.team_id === me()?.team_id : op === 'delete' ? r.main_coach_id === mine || (!r.is_self && leads(r.team_id)) : canCoach(r) || leadsCoach(r);
+  if (t === 'coach_uplines') { const p = db.profiles.find((x) => x.id === r.coach_id); const l = db.profiles.find((x) => x.id === r.leader_id);
+    return (me()?.role === 'admin' || leads(p?.team_id)) && !!p && (op === 'delete' || (!!l && l.team_id === p.team_id && l.id !== p.id)); }
   if (t === 'teams') return me()?.role === 'admin';
   if (t === 'profiles') return r.id === mine || me()?.role === 'admin';
   if (t === 'client_helpers') return canCoach(c);
   if (t === 'checklist') return isPrivate(c);
-  if (t === 'photos') return op === 'insert' ? isPrivate(c) : op === 'delete' && (r.created_by === mine || canCoach(c));
+  if (t === 'photos') return op === 'insert' ? isPrivate(c) || (r.kind === 'book' && leadsCoach(c)) : op === 'delete' && (r.created_by === mine || canCoach(c));
   if (t === 'posts') return op === 'insert' ? isPrivate(c) && r.author_id === mine : op === 'update' ? r.author_id === mine : r.author_id === mine || canCoach(c);
   if (t === 'comments' || t === 'reactions') return op === 'insert' ? isVisible(c) && r.author_id === mine : r.author_id === mine;
-  if (t === 'reviews') return canCoach(c) || (r.kind === 'self' && (op === 'insert' ? c?.user_id === mine : r.created_by === mine));
+  if (t === 'reviews') return canCoach(c) || (r.kind !== 'self' && leadsCoach(c)) || (r.kind === 'self' && (op === 'insert' ? c?.user_id === mine : r.created_by === mine));
   return true;
 }
 const DENIED = 'You do not have access to do that.';
 
-const keyOf = { checklist: ['client_id', 'day', 'item'] };
+const keyOf = { checklist: ['client_id', 'day', 'item'], coach_uplines: ['coach_id'] };
 const CASCADE = { posts: [['comments', 'post_id'], ['reactions', 'post_id'], ['photos', 'post_id']], reviews: [['photos', 'review_id'], ['comments', 'review_id'], ['reactions', 'review_id']] };
 class Q {
   constructor(t) { this.t = t; this.f = []; this.op = 'select'; this.ord = null; this.lim = null; this.rng = null; this.one = null; this.ret = false; }
@@ -201,7 +219,7 @@ class Q {
         const list = Array.isArray(this.payload) ? this.payload : [this.payload];
         list.forEach((p) => {
           const r = { ...p };
-          if (this.t !== 'checklist') r.id = r.id || uid();
+          if (this.t !== 'checklist' && this.t !== 'coach_uplines') r.id = r.id || uid();
           r.created_at = r.created_at || new Date().toISOString();
           if (this.t === 'clients') { r.invite_token = 'tok-' + uid(); r.user_id = null; r.is_self = false; r.share_with_leader = false; }
           if (['posts', 'comments', 'reactions'].includes(this.t) && !r.author_id) r.author_id = session?.user.id;
@@ -331,6 +349,20 @@ export async function fn(name, b) {
     const one = (p, f = order[(window.__reads = (window.__reads || 0) + 1) % order.length]) => ({ path: p, field: f, value: demo[f] ?? null, confidence: 0.93 });
     if (b.photo_paths) return { results: b.photo_paths.map((x) => one(x.path, x.field)) };
     return { ...one(b.path, b.field), results: [one(b.path, b.field)] };
+  }
+  if (name === 'ai' && b.action === 'book') {
+    // a believable monitoring sheet: Day 0 to week 4 filled in, one number the reader was unsure of
+    const c = db.clients.find((x) => x.id === b.client_id); if (!c || !canCoach(c) && !leadsCoach(c)) throw new Error('You are not this client\'s coach.');
+    if (!String(b.path || '').startsWith(c.id + '/')) throw new Error('That photo does not belong to this client.');
+    const start = b.start_date || c.start_date; const dm = (n) => { const d = new Date(start + 'T00:00:00'); d.setDate(d.getDate() + n * 7 + (n === 3 ? 1 : 0)); return `${d.getDate()}/${d.getMonth() + 1}`; };
+    const base = [88.4, 86.9, 85.8, 85.1, 84.0];
+    const shown = (n) => { const d = new Date(start + 'T00:00:00'); d.setDate(d.getDate() + n * 7); return ymd(d) <= dstr(0); };
+    const weeks = base.filter((w, n) => shown(n)).map((w, n) => ({
+      week: n, date: dm(n), weight: w, bmi: Math.round(w / 1.68 / 1.68 * 10) / 10, body_age: 61 - n, antioxidant: n % 2 ? null : 21000 + n * 2000,
+      muscle: 27.1 + n * 0.2, body_fat: 31.2 - n * 0.6, visceral: 13 - (n > 2 ? 1 : 0), bmr: 1702 - n * 4,
+      navel: 104 - n * 1.5, waist_p5: 101 - n, hips_m5: 106 - n, hips_m10: 108 - n, arm: 33 - n * 0.2, thigh: 58 - n * 0.4, calf: 38,
+      confidence: n === 3 ? 0.55 : 0.92, unsure: n === 3 ? ['weight', 'navel'] : [] }));
+    return { name: c.full_name, height_cm: c.height_cm, age: c.birth_year ? new Date().getFullYear() - c.birth_year : null, phone: c.phone, weeks };
   }
   if (name === 'ai' && b.action === 'plate') {
     const p = db.posts.find((x) => x.id === b.post_id); if (!p) throw new Error('This post was not found.');

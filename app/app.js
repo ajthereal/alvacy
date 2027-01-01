@@ -20,6 +20,7 @@ import { meView, meNumbersView, meMealsView, meStartView } from './js/me.js?v=6'
 import { setupView } from './js/setup.js?v=6';
 import { openLogSheet, weighView, readingsView } from './js/log.js?v=6';
 import { teamView } from './js/team.js?v=6';
+import { bookView } from './js/book.js?v=6';
 import { guideView, planPageView } from './js/guide.js?v=6';
 
 // screens for a coach's own record; a coach without one starts it first
@@ -59,6 +60,7 @@ const ROUTES = [
   [/^\/client\/([^/]+)\/challenge$/, 'coach', (m) => challengeView({ id: m[1] })],
   [/^\/client\/([^/]+)\/lifestyle$/, 'coach', (m) => lifestyleView({ id: m[1] })],
   [/^\/client\/([^/]+)\/sheet$/, 'coach', (m) => coach.sheetView({ id: m[1] })],
+  [/^\/client\/([^/]+)\/book$/, 'coach', (m) => bookView({ id: m[1] })],
   [/^\/client\/([^/]+)\/review\/([^/]+)$/, 'coach', (m) => reviewView({ id: m[1], rid: m[2] })],
 ];
 const MOVED = { '/review': '#/clients' };

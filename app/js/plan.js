@@ -274,6 +274,7 @@ export function computeNeeds({ clients: all, reviews, posts, comments, reactions
   clients.filter((c) => c.status === 'active' || c.status === 'lifestyle').forEach((c) => {
     if (c.start_date > t) return;
     const age = daysBetween(c.start_date, t);
+    if (!c.user_id && (c.plan || {}).paper) return; // on paper only: nothing to log in the app, so never quiet
     if (!c.user_id) { out.quiet.push({ client: c, text: 'Has not opened the invite yet', tag: 'Invite', gap: age, invite: true }); return; }
     if (age < 2) return;
     const days = (ps.get(c.id) || []).map((p) => dateOfIso(p.created_at)).concat(lastTick.get(c.id) || []).sort();
